@@ -29,7 +29,7 @@ export interface ProjectTranslation {
 export const projects: Record<string, ProjectTranslation> = {
   sistor: {
     title: 'SISTOR',
-    tagline: 'Biaya FIFO dan pergerakan stok di beberapa gudang.',
+    tagline: 'Manajemen inventaris multi-gudang dengan biaya FIFO dan pelacakan pergerakan stok.',
     problem: 'Biaya FIFO di beberapa gudang membuat satu saldo stok menyembunyikan banyak lapisan biaya; 2 penerimaan dengan harga berbeda mengubah nilai setiap pengeluaran.',
     metric: '1 aturan biaya untuk semua gudang',
     body: [
@@ -40,7 +40,7 @@ export const projects: Record<string, ProjectTranslation> = {
   },
   'order-qr-cafe': {
     title: 'Order QR Cafe',
-    tagline: 'Pemesanan multi-tenant untuk beberapa kafe dalam satu basis data.',
+    tagline: 'Platform pemesanan multi-tenant untuk mengelola banyak kafe dalam satu sistem.',
     problem: 'Beberapa kafe memerlukan menu, meja, dan pesanan sendiri, tetapi 1 deployment bersama harus menjaga data tenant tetap terpisah tanpa basis data per kafe.',
     metric: '1 basis data untuk setiap kafe',
     body: [
@@ -51,7 +51,7 @@ export const projects: Record<string, ProjectTranslation> = {
   },
   binexa: {
     title: 'Binexa',
-    tagline: 'Perangkat pemilah sampah mengirim telemetri ke dashboard.',
+    tagline: 'Telemetri perangkat pemilah sampah dan dashboard pemantauannya.',
     problem: 'Data isi tong dan peristiwa pemilahan harus dikirim dari perangkat ESP32 ke dashboard; 1 pesan MQTT yang hilang dapat membuat pembacaan jadi usang tanpa ada yang melihat.',
     metric: '4 tahap, dari sensor ke dashboard',
     body: [
@@ -122,7 +122,7 @@ export const projects: Record<string, ProjectTranslation> = {
   },
   lokakasir: {
     title: 'LokaKasir',
-    tagline: 'Dari kasir hingga manajemen keuangan, dalam satu sistem operasional untuk bisnis ritel.',
+    tagline: 'POS dan manajemen operasional untuk bisnis ritel.',
     problem: 'Kasir, pengendalian stok, dan pelaporan keuangan harus menjadi 1 sistem operasional bagi bisnis ritel yang membutuhkan total secara real-time.',
     metric: '1 sistem, dari kasir ke buku besar',
     body: [
@@ -141,7 +141,7 @@ export const register: Record<string, string> = {
 
 /** Experience summaries, shared by the home register and the CV. */
 export const experience: Record<string, string> = {
-  'experience-1': 'Membangun sistem POS dan manajemen inventaris yang menjalankan penjualan dan pengendalian stok bisnis, lalu mengembangkannya dengan pelaporan keuangan dan manajemen pelanggan.',
+  'experience-1': 'Membangun dan memelihara aplikasi bisnis, berkontribusi pada layanan backend, implementasi basis data, antarmuka frontend, dan infrastruktur deployment.',
   'experience-2': 'Menyelesaikan program magang yang berfokus pada pengembangan sistem absensi berbasis web.',
 };
 

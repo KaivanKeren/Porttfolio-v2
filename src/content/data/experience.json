@@ -5,7 +5,7 @@
     "organisation": "PT. Lokajaya Surya Mahardika",
     "period": "Jul 2025 – now",
     "kind": "part-time",
-    "summary": "Built the POS and inventory management system that runs the business's sales and stock control, then extended it with financial reporting and customer management.",
+    "summary": "Developing and maintaining business applications, contributing to backend services, database implementation, frontend interfaces, and deployment infrastructure.",
     "stack": ["Docker", "Go", "PostgreSQL", "Astro", "nginx"],
     "order": 1
   },

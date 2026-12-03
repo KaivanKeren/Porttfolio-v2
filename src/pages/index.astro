@@ -47,14 +47,14 @@ const stack = [
     heading: "Interface",
     lineKey: "home.stack-interface-line",
     line: "The screens staff work in, built with a minimal runtime and without unnecessary abstraction. The interface is the product, so the implementation stays close to the platform.",
-    items: ["TypeScript", "React", "Tailwind CSS"],
+    items: ["React", "TypeScript"],
   },
   {
     headingKey: "home.stack-services",
     heading: "Services",
     lineKey: "home.stack-services-line",
     line: "The business logic and data model behind the interface. Services are self-contained, designed to run on a single server without requiring a dedicated operations team.",
-    items: ["ASP.NET", "Node.js", "Laravel"],
+    items: ["ASP.NET", "Go", "Laravel"],
   },
   {
     headingKey: "home.stack-data",
@@ -99,7 +99,7 @@ const contactSpec = [
 
 <Base
   title={`${profile.name} — ${profile.role}`}
-  description="Full-stack developer building vertical SaaS for small businesses: the screens staff work in, and the inventory costing, double-entry ledgers and self-hosted deployments underneath them."
+  description="Software Engineer building and maintaining business software across backend systems, frontend interfaces, databases, and deployment infrastructure, with a growing focus on software architecture."
   sections={sections}
   grid
 >
@@ -299,7 +299,7 @@ const contactSpec = [
           class="entry group border-t border-rule py-s4 transition duration-(--d-base) ease-out"
         >
           <div class="entry-line flex flex-wrap items-baseline gap-x-s3 gap-y-s3">
-            <span class="period font-mono text-micro uppercase text-tx-3 my-s4">
+            <span class="period font-mono text-data uppercase text-tx-2 my-s4">
               {entry.data.period}
             </span>
             <span class="flex-1 font-mono text-data text-tx-1">
@@ -315,7 +315,7 @@ const contactSpec = [
             {experienceText[entry.id] && <span data-lang-only="id">{experienceText[entry.id]}</span>}
           </p>
           {entry.data.stack && entry.data.stack.length > 0 && (
-            <p class="entry-stack font-mono text-micro uppercase text-tx-3">
+            <p class="entry-stack font-mono text-data uppercase text-tx-2">
               {entry.data.stack.join(" · ")}
             </p>
           )}
@@ -698,8 +698,10 @@ const contactSpec = [
     max-width: var(--container-prose-measure);
   }
 
+  /* The technology line is a continuation of the role, not a footnote to it:
+     one spacing step of air after the contribution, never glued to it. */
   .entry .entry-stack {
-    margin-top: var(--spacing-s2);
+    margin-top: var(--spacing-s3);
     margin-left: calc(var(--spacing-s10) + var(--spacing-s4));
   }
 
