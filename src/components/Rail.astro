@@ -16,9 +16,11 @@ export interface RailSection {
 
 interface Props {
   sections?: RailSection[];
+  /** Show the return-to-index control on routes other than the front page. */
+  back?: boolean;
 }
 
-const { sections = [] }: Props = Astro.props;
+const { sections = [], back = false }: Props = Astro.props;
 ---
 
 <nav
@@ -48,7 +50,7 @@ const { sections = [] }: Props = Astro.props;
                 aria-hidden="true"
               />
               <span
-                class="pointer-events-none -translate-x-rail-label whitespace-nowrap bg-page pr-s3 font-mono text-micro uppercase text-tx-3 opacity-0 transition-all duration-(--d-base) ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 group-data-active:text-accent"
+                class="pointer-events-none -translate-x-rail-label whitespace-nowrap bg-page pr-s3 font-mono text-micro uppercase text-tx-3 opacity-0 transition-all duration-(--d-base) ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 group-data-active:translate-x-0 group-data-active:opacity-100 group-data-active:text-accent"
                 data-t={section.t}
               >
                 {section.label}
@@ -62,6 +64,32 @@ const { sections = [] }: Props = Astro.props;
 </nav>
 
 <style>
+  /* Return control. The label is always legible: unlike a section tick, it is
+     a destination rather than a position, and a reader should not have to
+     hover a 14px mark to discover it. */
+  .back-mark {
+    font-family: var(--font-mono);
+    font-size: var(--text-data);
+    line-height: 1;
+    color: var(--tx-3);
+    transition:
+      color var(--d-base) var(--ease-out),
+      translate var(--d-base) var(--ease-out);
+  }
+
+  .back:hover .back-mark,
+  .back:focus-visible .back-mark {
+    color: var(--accent);
+    translate: calc(var(--spacing-s1) * -1) 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .back:hover .back-mark,
+    .back:focus-visible .back-mark {
+      translate: none;
+    }
+  }
+
   /* Motion catalogue row 17 — the spine fills as the page scrolls.
      `animation-timeline: scroll()` and not a scroll listener: it is CSS-only,
      runs off the main thread, costs zero JS, and degrades to the static spine

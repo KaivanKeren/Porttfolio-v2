@@ -35,6 +35,7 @@ interface Props {
 }
 
 const { title, description, type = 'website', sections = [], grid = false }: Props = Astro.props;
+const isHome = Astro.url.pathname === '/';
 
 /* The footer's outbound links. Profiles with no URL set are filtered out, so
    the row never carries a dead link. */
@@ -158,6 +159,8 @@ const links = activeLinks();
             'footer.work': 'Work',
             'footer.cv': 'CV',
             'footer.email': 'Email',
+            'nav.back': 'Index',
+            'nav.back-aria': 'Back to homepage',
             'home.view-work': 'View work',
             'home.email': 'Email',
             'home.cv': 'CV',
@@ -272,6 +275,8 @@ const links = activeLinks();
             'footer.work': 'Karya',
             'footer.cv': 'CV',
             'footer.email': 'Email',
+            'nav.back': 'Beranda',
+            'nav.back-aria': 'Kembali ke beranda',
             'home.view-work': 'Lihat karya',
             'home.email': 'Email',
             'home.cv': 'CV',
@@ -475,7 +480,7 @@ const links = activeLinks();
       aria-hidden="true"
       transition:persist="cursor-rule"></span>
 
-    <Rail sections={sections} />
+    <Rail sections={sections} back={!isHome} />
 
     {/* REVISION-06 — the note gutter is applied here, and it had never been
         applied anywhere. --spacing-note-gutter has existed in @theme since
@@ -494,6 +499,19 @@ const links = activeLinks();
         minmax(0, 1fr). Measured at 1180 / 1280 / 1440 / 1600 — document
         scrollWidth equals innerWidth at all four. */}
     <main id="main" tabindex="-1" class="main relative flex-1 px-s5 rail:pl-rail note:pl-note-gutter">
+      {/* Every route but the front page opens with a way back. The rail has one
+          too, but it is hidden below --breakpoint-rail, so the sheet itself has
+          to carry the control on a phone. */}
+      {!isHome && (
+        <a
+          href="/"
+          class="back-home link mt-s6 inline-flex items-center gap-s2 font-mono text-micro uppercase text-tx-2"
+          data-t-aria="nav.back-aria"
+        >
+          <span aria-hidden="true">←</span>
+          <span data-t="nav.back">Index</span>
+        </a>
+      )}
       <slot />
     </main>
 

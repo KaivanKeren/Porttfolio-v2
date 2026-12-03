@@ -3,10 +3,10 @@
  * CLAUDE.md §4 forbids scattering IntersectionObserver instances across
  * components.
  *
- * Exactly two observers:
+ * Exactly one observer:
  *   1. the .reveal and .rule primitives — rows 2 and 3
- *   2. the rail scroll spy             — docs/DESIGN.md §7
- * Plus one rAF loop driving the cursor readout on both axes — rows 10 and 38.
+ * Plus one scroll listener for the rail spy — docs/DESIGN.md §7 — and one rAF
+ * loop driving the cursor readout on both axes — rows 10 and 38.
  */
 
 /* Motion catalogue row 10 fixes both of these. They are frame maths rather
@@ -15,8 +15,11 @@
 const CURSOR_LERP = 0.12;
 const CURSOR_STOP_PX = 0.4;
 
-/* docs/DESIGN.md §7: a section becomes active as it crosses viewport centre. */
-const SPY_ROOT_MARGIN = '-45% 0px -45% 0px';
+/* docs/DESIGN.md §7: the rail reports which section the reader is in. A line
+   35% down the viewport is the test, computed on scroll rather than inferred
+   from a narrow intersection band — that band put the active tick one section
+   AHEAD of the heading the reader had reached, and a click did not move it. */
+const SPY_READING_LINE = 0.35;
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -26,7 +29,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
    The cursor tick is bound once and only once: its element is
    transition:persist, so it survives navigation along with its listener. */
 let revealObserver: IntersectionObserver | null = null;
-let spyObserver: IntersectionObserver | null = null;
+let spyCleanup: (() => void) | null = null;
 let cursorBound = false;
 
 /** 1 — the reveal and rule primitives. Both rows fire once. */
@@ -60,8 +63,10 @@ function initReveals(): void {
 
 /** 2 — rail scroll spy. Drives motion catalogue row 8. */
 function initRailSpy(): void {
-  spyObserver?.disconnect();
-  spyObserver = null;
+  /* A module script runs once for the whole session with <ClientRouter />, so
+     the previous page's listeners have to go before this page binds its own. */
+  spyCleanup?.();
+  spyCleanup = null;
 
   const links = Array.from(
     document.querySelectorAll<HTMLAnchorElement>('[data-rail-link]'),
@@ -82,12 +87,12 @@ function initRailSpy(): void {
     for (const link of links) {
       const active = link.getAttribute('href') === `#${id}`;
       link.toggleAttribute('data-active', active);
-      if (active) link.setAttribute('aria-current', 'true');
+      if (active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
 
     /* The section carries the state too, so the number in the left gutter can
-       answer the rail without a second observer. The rail says where the
+       answer the rail without a second listener. The rail says where the
        reader is at the edge of the sheet; the gutter number says it beside the
        section itself, which is where the eye already is. */
     for (const section of sections) {
@@ -95,17 +100,52 @@ function initRailSpy(): void {
     }
   };
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) setActive(entry.target.id);
-      }
-    },
-    { rootMargin: SPY_ROOT_MARGIN },
-  );
+  const update = (): void => {
+    const line = innerHeight * SPY_READING_LINE;
+    /* The last section can be shorter than the reading line. Without this,
+       reaching the foot of the page would leave the penultimate one active. */
+    const atEnd =
+      scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
 
-  spyObserver = observer;
-  sections.forEach((section) => observer.observe(section));
+    let current: HTMLElement = sections[0];
+    if (atEnd) {
+      current = sections[sections.length - 1];
+    } else {
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top > line) break;
+        current = section;
+      }
+    }
+    setActive(current.id);
+  };
+
+  /* Passive, and deliberately not rAF-throttled. A frame loop pauses in a
+     hidden tab, which would leave the rail reporting the last page position
+     until the reader came back; five rect reads and ten attribute writes per
+     scroll event are cheaper than a wrong instrument. Browsers coalesce scroll
+     events to the frame boundary anyway. */
+  const onScroll = (): void => {
+    update();
+  };
+
+  const onClick = (event: Event): void => {
+    const href = (event.currentTarget as HTMLAnchorElement).getAttribute('href');
+    const id = href?.startsWith('#') ? href.slice(1) : '';
+    /* The link is the control. Answer the click now instead of waiting for the
+       document to finish moving; update() keeps the state honest as it goes. */
+    if (id !== '') setActive(id);
+  };
+
+  links.forEach((link) => link.addEventListener('click', onClick));
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll, { passive: true });
+  update();
+
+  spyCleanup = (): void => {
+    links.forEach((link) => link.removeEventListener('click', onClick));
+    removeEventListener('scroll', onScroll);
+    removeEventListener('resize', onScroll);
+  };
 }
 
 /* REVISION-06 row 38 — what counts as "something the pointer can act on".
