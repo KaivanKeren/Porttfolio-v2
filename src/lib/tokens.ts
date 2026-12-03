@@ -20,7 +20,7 @@ export const colour = {
   raised: '#171A19',
   tx1: '#E9E7E1',
   tx2: '#8B8A84',
-  tx3: '#5A5B58',
+  tx3: '#7A7B77',
   rule: '#1F2322',
   ruleStrong: '#2E3331',
   accent: '#D8A657',

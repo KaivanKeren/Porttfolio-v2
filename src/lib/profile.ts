@@ -7,9 +7,9 @@
  */
 export const profile = {
   name: 'Ismail',
-  role: 'Full-stack developer',
-  discipline: 'Interface and infrastructure',
-  focus: 'Vertical SaaS, self-hosting',
+  role: 'Software Engineer',
+  discipline: 'Software engineering',
+  focus: 'Full-stack, backend & architecture',
   location: 'Kudus, Central Java',
   country: 'Indonesia',
   email: 'x.iml.7122@gmail.com',

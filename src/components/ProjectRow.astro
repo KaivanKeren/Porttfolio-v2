@@ -71,6 +71,12 @@ const {
       class="shrink-0 font-mono text-data text-tx-3 transition duration-(--d-slow) ease-out group-hover:text-tx-2 group-focus-within:text-tx-2"
       >{year}</span
     >
+
+    {/* The row is a link, and a large one. A small arrow says so before the
+        pointer finds the wash: it is present but quiet at rest, and answers
+        the same hover/focus state as the leading tick. aria-hidden — the link
+        already carries its own accessible name. */}
+    <span class="arrow" aria-hidden="true">→</span>
   </div>
 
   <p
@@ -155,6 +161,46 @@ const {
   .group:hover::before,
   .group:focus-within::before {
     opacity: 1;
+  }
+
+  /* ── The open indicator ────────────────────────────────────────────────
+     A mono arrow beside the year. It is present but quiet at rest so a
+     reader can tell the row is a link before pointing at it, and it takes
+     the accent on the same hover/focus trigger as the leading tick. Not
+     colour alone: the glyph travels one step into the row as well.
+     aria-hidden keeps it out of the link's accessible name. */
+  .arrow {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-data);
+    line-height: 1;
+    color: var(--tx-3);
+    opacity: 0.55;
+    translate: calc(var(--spacing-s1) * -1) 0;
+    transition:
+      color var(--d-base) var(--ease-out),
+      opacity var(--d-base) var(--ease-out),
+      translate var(--d-base) var(--ease-out);
+  }
+
+  .group:hover .arrow,
+  .group:focus-within .arrow {
+    color: var(--accent);
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (prefers-contrast: more) {
+    .arrow {
+      color: var(--tx-1);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arrow {
+      translate: none;
+    }
   }
 
   /* Motion catalogue row 4 — grid-template-rows 0fr→1fr, never a measured

@@ -36,7 +36,9 @@
     --raised: #171A19;
     --tx-1: #E9E7E1;
     --tx-2: #8B8A84;
-    --tx-3: #5A5B58;
+    /* 4.60:1 against --page. The old #5A5B58 was 2.87:1 — decorative, but it
+       carried dates, tags and chip labels, which are information. */
+    --tx-3: #7A7B77;
     --rule: #1F2322;
     --rule-strong: #2E3331;
     --accent: #D8A657;
@@ -434,7 +436,8 @@
     --paper-raised: #DFDBD1;
     --paper-tx-1: #14171A;
     --paper-tx-2: #63625C;
-    --paper-tx-3: #96958E;
+    /* 4.59:1 against --paper-page; the old #96958E was 2.66:1. */
+    --paper-tx-3: #6E6D68;
     --paper-rule: #D6D2C7;
     --paper-rule-strong: #BAB5A7;
     --paper-accent: #8A5E12;      /* darkened brass — the dark value fails AA on paper */

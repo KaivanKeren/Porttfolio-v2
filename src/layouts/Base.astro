@@ -35,6 +35,7 @@ interface Props {
 }
 
 const { title, description, type = 'website', sections = [], grid = false }: Props = Astro.props;
+const isHome = Astro.url.pathname === '/';
 
 /* The footer's outbound links. Profiles with no URL set are filtered out, so
    the row never carries a dead link. */
@@ -158,6 +159,8 @@ const links = activeLinks();
             'footer.work': 'Work',
             'footer.cv': 'CV',
             'footer.email': 'Email',
+            'nav.back': 'Index',
+            'nav.back-aria': 'Back to homepage',
             'home.view-work': 'View work',
             'home.email': 'Email',
             'home.cv': 'CV',
@@ -167,16 +170,19 @@ const links = activeLinks();
             'home.selected-work-desc': 'Four systems, each with a screenshot and the stack',
             'home.experience': 'Experience',
             'home.experience-desc': 'The roles behind the work',
+            'home.education': 'Education',
+            'home.education-desc': 'The academic record',
+            'home.edu-full-record': 'The full academic record is on ',
             'home.stack': 'Stack',
             'home.stack-desc': 'Chosen to be run by one person',
             'home.contact': 'Contact',
             'home.all-work': 'All work',
             'home.about-lede': 'I work at both ends of a system.',
-            'home.lede': 'I build the systems small businesses actually run on \u2014 the screens their staff work in, and the inventory costing, double-entry ledgers and deployments underneath them. The interesting decisions are almost always about which end absorbs the complexity.',
-            'home.about-p1': 'Knowing what a screen is promising the database is what makes the screen worth designing \u2014 a filter that reads well and locks the write path is not a good filter. The constraint is usually the same on every project I take: one server, no operations team, and a process that already works on paper.',
-            'home.about-p2': 'I came to software from networks, which is where I learned that most outages are configuration rather than code, and that the person tracing one at midnight is a user like any other. It is why the systems I build are boring to deploy and why every project page shows the interface and explains how it is built. The ',
+            'home.lede': 'I build and maintain business software, working across backend systems, frontend interfaces, databases, and deployment infrastructure.',
+            'home.about-p1': 'I work across both ends of a system, from backend logic and data models to the interfaces people use every day. My work involves building business applications, designing APIs, structuring databases, and managing deployment workflows. I care about how these pieces fit together, not just whether they work independently.',
+            'home.about-p2': 'Currently, I am developing a deeper understanding of software architecture, with an interest in designing modular, scalable, and maintainable systems. I came to software from networking, where I learned that many outages are configuration problems rather than code problems. That background continues to shape how I approach infrastructure and software development. The ',
             'home.about-p2-link-text': 'project pages',
-            'home.about-p2-mid': ' carry that account; education and certifications are on the ',
+            'home.about-p2-mid': ' show the work; education and certifications are on the ',
             'home.about-p2-cv-text': 'CV',
             'home.about-p2-end': '.',
             'home.exp-full-record': 'The full record, with education and certifications, is on ',
@@ -201,7 +207,7 @@ const links = activeLinks();
             'cv.desc': 'The record in one sheet. The work itself, and the reasoning behind it, is on ',
             'cv.desc-link': 'work',
             'cv.summary': 'Summary',
-            'cv.summary-text': 'Full-stack developer building vertical SaaS and internal tools for small businesses and schools. Works at both ends of a system: typed, accessible interfaces in TypeScript and Astro, Go and Python services, and costing and balance rules enforced in PostgreSQL. Deploys on a single server with Docker Compose and nginx, with restores that have actually been tested.',
+            'cv.summary-text': 'Software Engineer building and maintaining business software for small businesses and schools. Works at both ends of a system: typed, accessible interfaces in TypeScript and Astro, Go and Python services, and costing and balance rules enforced in PostgreSQL. Deploys on a single server with Docker Compose and nginx, with restores that have actually been tested.',
             'cv.skills': 'Skills',
             'cv.skills-languages': 'Languages and frameworks',
             'cv.skills-data': 'Data',
@@ -272,6 +278,8 @@ const links = activeLinks();
             'footer.work': 'Karya',
             'footer.cv': 'CV',
             'footer.email': 'Email',
+            'nav.back': 'Beranda',
+            'nav.back-aria': 'Kembali ke beranda',
             'home.view-work': 'Lihat karya',
             'home.email': 'Email',
             'home.cv': 'CV',
@@ -281,16 +289,19 @@ const links = activeLinks();
             'home.selected-work-desc': 'Empat sistem, masing-masing dengan tangkapan layar dan teknologi',
             'home.experience': 'Pengalaman',
             'home.experience-desc': 'Peran di balik karya',
+            'home.education': 'Pendidikan',
+            'home.education-desc': 'Catatan akademik',
+            'home.edu-full-record': 'Catatan akademik lengkap ada di ',
             'home.stack': 'Teknologi',
             'home.stack-desc': 'Dipilih untuk dijalankan satu orang',
             'home.contact': 'Kontak',
             'home.all-work': 'Semua karya',
             'home.about-lede': 'Saya bekerja di kedua ujung sebuah sistem.',
-            'home.lede': 'Saya membangun sistem yang benar-benar dijalankan bisnis kecil \u2014 layar yang dikerjakan staf mereka, serta biaya persediaan, pembukuan double-entry, dan deployment di bawahnya. Keputusan yang menarik hampir selalu tentang ujung mana yang menyerap kompleksitas.',
-            'home.about-p1': 'Mengetahui apa yang dijanjikan layar ke basis data adalah yang membuat layar layak dirancang \u2014 filter yang terbaca baik dan mengunci jalur tulis bukanlah filter yang baik. Kendalanya biasanya sama di setiap proyek yang saya kerjakan: satu server, tanpa tim operasional, dan proses yang sudah berjalan di atas kertas.',
-            'home.about-p2': 'Saya datang ke perangkat lunak dari jaringan, di situlah saya belajar bahwa sebagian besar gangguan adalah konfigurasi daripada kode, dan bahwa orang yang melacaknya tengah malam adalah pengguna seperti lainnya. Itulah mengapa sistem yang saya bangun membosankan untuk di-deploy dan mengapa setiap halaman proyek menampilkan antarmuka dan menjelaskan bagaimana ia dibangun. ',
+            'home.lede': 'Saya membangun dan memelihara perangkat lunak bisnis, mencakup sistem backend, antarmuka frontend, basis data, dan infrastruktur deployment.',
+            'home.about-p1': 'Saya bekerja di kedua ujung sistem, dari logika backend dan model data hingga antarmuka yang digunakan orang setiap hari. Pekerjaan saya mencakup membangun aplikasi bisnis, merancang API, menyusun basis data, dan mengelola alur deployment. Saya peduli bagaimana bagian-bagian ini saling terhubung, bukan hanya apakah masing-masing berfungsi.',
+            'home.about-p2': 'Saat ini saya memperdalam pemahaman tentang arsitektur perangkat lunak, dengan ketertarikan pada sistem yang modular, skalabel, dan mudah dipelihara. Saya berasal dari bidang jaringan, tempat saya belajar bahwa banyak gangguan merupakan masalah konfigurasi, bukan kode. Latar belakang itu terus membentuk cara saya memandang infrastruktur dan pengembangan perangkat lunak. ',
             'home.about-p2-link-text': 'Halaman proyek',
-            'home.about-p2-mid': ' membawa catatan tersebut; pendidikan dan sertifikasi ada di ',
+            'home.about-p2-mid': ' menampilkan pekerjaannya; pendidikan dan sertifikasi ada di ',
             'home.about-p2-cv-text': 'CV',
             'home.about-p2-end': '.',
             'home.exp-full-record': 'Catatan lengkap, dengan pendidikan dan sertifikasi, ada di ',
@@ -315,7 +326,7 @@ const links = activeLinks();
             'cv.desc': 'Rekam jejak dalam satu lembar. Pekerjaannya sendiri, dan alasan di baliknya, ada di ',
             'cv.desc-link': 'karya',
             'cv.summary': 'Ringkasan',
-            'cv.summary-text': 'Pengembang full-stack yang membangun SaaS vertikal dan alat internal untuk bisnis kecil dan sekolah. Bekerja di kedua ujung sistem: antarmuka yang diketik dan dapat diakses dengan TypeScript dan Astro, layanan Go dan Python, serta aturan biaya dan saldo yang ditegakkan di PostgreSQL. Deploy di satu server dengan Docker Compose dan nginx, dengan pemulihan yang benar-benar telah diuji.',
+            'cv.summary-text': 'Software Engineer yang membangun dan memelihara perangkat lunak bisnis untuk usaha kecil dan sekolah. Bekerja di kedua ujung sistem: antarmuka yang diketik dan dapat diakses dengan TypeScript dan Astro, layanan Go dan Python, serta aturan biaya dan saldo yang ditegakkan di PostgreSQL. Deploy di satu server dengan Docker Compose dan nginx, dengan pemulihan yang benar-benar telah diuji.',
             'cv.skills': 'Keahlian',
             'cv.skills-languages': 'Bahasa dan framework',
             'cv.skills-data': 'Data',
@@ -475,7 +486,7 @@ const links = activeLinks();
       aria-hidden="true"
       transition:persist="cursor-rule"></span>
 
-    <Rail sections={sections} />
+    <Rail sections={sections} back={!isHome} />
 
     {/* REVISION-06 — the note gutter is applied here, and it had never been
         applied anywhere. --spacing-note-gutter has existed in @theme since
@@ -494,6 +505,19 @@ const links = activeLinks();
         minmax(0, 1fr). Measured at 1180 / 1280 / 1440 / 1600 — document
         scrollWidth equals innerWidth at all four. */}
     <main id="main" tabindex="-1" class="main relative flex-1 px-s5 rail:pl-rail note:pl-note-gutter">
+      {/* Every route but the front page opens with a way back. The rail has one
+          too, but it is hidden below --breakpoint-rail, so the sheet itself has
+          to carry the control on a phone. */}
+      {!isHome && (
+        <a
+          href="/"
+          class="back-home link mt-s6 inline-flex items-center gap-s2 font-mono text-micro uppercase text-tx-2"
+          data-t-aria="nav.back-aria"
+        >
+          <span aria-hidden="true">←</span>
+          <span data-t="nav.back">Index</span>
+        </a>
+      )}
       <slot />
     </main>
 

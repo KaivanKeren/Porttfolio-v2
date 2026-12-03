@@ -21,7 +21,11 @@ import SpecTable from "../components/SpecTable.astro";
 import Brackets from "../components/Brackets.astro";
 import SignalFlow from "../components/SignalFlow.astro";
 import { profile, activeLinks } from "../lib/profile";
-import { projects as projectText, experience as experienceText } from "../lib/translations";
+import {
+  projects as projectText,
+  experience as experienceText,
+  education as educationText,
+} from "../lib/translations";
 
 const links = activeLinks();
 
@@ -29,6 +33,7 @@ const sections = [
   { id: "about", label: "About", t: "home.about" },
   { id: "work", label: "Work", t: "home.work" },
   { id: "experience", label: "Experience", t: "home.experience" },
+  { id: "education", label: "Education", t: "home.education" },
   { id: "stack", label: "Stack", t: "home.stack" },
   { id: "contact", label: "Contact", t: "home.contact" },
 ];
@@ -47,14 +52,14 @@ const stack = [
     heading: "Interface",
     lineKey: "home.stack-interface-line",
     line: "The screens staff work in, built with a minimal runtime and without unnecessary abstraction. The interface is the product, so the implementation stays close to the platform.",
-    items: ["TypeScript", "React", "Tailwind CSS"],
+    items: ["React", "TypeScript"],
   },
   {
     headingKey: "home.stack-services",
     heading: "Services",
     lineKey: "home.stack-services-line",
     line: "The business logic and data model behind the interface. Services are self-contained, designed to run on a single server without requiring a dedicated operations team.",
-    items: ["ASP.NET", "Node.js", "Laravel"],
+    items: ["ASP.NET", "Go", "Laravel"],
   },
   {
     headingKey: "home.stack-data",
@@ -84,6 +89,10 @@ const experience = (await getCollection("experience")).sort(
   (a, b) => a.data.order - b.data.order,
 );
 
+/* Education has no order field — the CV holds the same record, and there is
+   one entry. The register below reads it directly. */
+const education = await getCollection("education");
+
 const contactSpec = [
   {
     key: "Email",
@@ -99,7 +108,7 @@ const contactSpec = [
 
 <Base
   title={`${profile.name} — ${profile.role}`}
-  description="Full-stack developer building vertical SaaS for small businesses: the screens staff work in, and the inventory costing, double-entry ledgers and self-hosted deployments underneath them."
+  description="Software Engineer building and maintaining business software across backend systems, frontend interfaces, databases, and deployment infrastructure, with a growing focus on software architecture."
   sections={sections}
   grid
 >
@@ -299,7 +308,7 @@ const contactSpec = [
           class="entry group border-t border-rule py-s4 transition duration-(--d-base) ease-out"
         >
           <div class="entry-line flex flex-wrap items-baseline gap-x-s3 gap-y-s3">
-            <span class="period font-mono text-micro uppercase text-tx-3 my-s4">
+            <span class="period font-mono text-data uppercase text-tx-2 my-s4">
               {entry.data.period}
             </span>
             <span class="flex-1 font-mono text-data text-tx-1">
@@ -315,7 +324,7 @@ const contactSpec = [
             {experienceText[entry.id] && <span data-lang-only="id">{experienceText[entry.id]}</span>}
           </p>
           {entry.data.stack && entry.data.stack.length > 0 && (
-            <p class="entry-stack font-mono text-micro uppercase text-tx-3">
+            <p class="entry-stack font-mono text-data uppercase text-tx-2">
               {entry.data.stack.join(" · ")}
             </p>
           )}
@@ -331,10 +340,68 @@ const contactSpec = [
     </div>
   </section>
 
-  {/* 04 — one sentence of judgement per group, then the tools. */}
-  <section id="stack" class="annotated mt-s9 max-w-wide">
+  {/* 04 — the academic record, in the same register as Experience. The row
+      is a link for the same reason the experience rows are: the CV carries
+      the fuller account and the homepage stays a summary. */}
+  <section id="education" class="annotated bay-in mt-s9 max-w-col">
     <span class="section-no" aria-hidden="true">
       04
+    </span>
+    <hr class="rule rule-mark" />
+    <div class="mt-s4 flex flex-wrap items-baseline justify-between gap-s4">
+      <h2 class="font-mono text-h3 text-tx-1" data-t="home.education">
+        Education
+      </h2>
+      <p
+        class="max-w-prose-measure font-mono text-micro uppercase text-tx-3"
+        data-t="home.education-desc"
+      >
+        The academic record
+      </p>
+    </div>
+    <div class="education reveal mt-s5 transition duration-(--d-slow) ease-out">
+      {education.map((entry) => (
+        <a
+          href="/cv"
+          class="entry group border-t border-rule py-s4 transition duration-(--d-base) ease-out"
+        >
+          <div class="entry-line flex flex-wrap items-baseline gap-x-s3 gap-y-s3">
+            <span class="period font-mono text-data uppercase text-tx-2 my-s4">
+              {entry.data.period}
+            </span>
+            <span class="flex-1 font-mono text-data text-tx-1">
+              <span data-lang-only="en">{entry.data.program}</span>
+              <span data-lang-only="id">{educationText[entry.id]?.program}</span>
+              {entry.data.status === "in progress" && (
+                <span class="tag" data-t="cv.in-progress">in progress</span>
+              )}
+            </span>
+            <span class="font-mono text-data text-tx-2">
+              {entry.data.institution}
+            </span>
+          </div>
+          {entry.data.focus && (
+            <p class="entry-note text-small text-tx-2">
+              <span data-lang-only="en">{entry.data.focus}</span>
+              <span data-lang-only="id">{educationText[entry.id]?.focus}</span>
+            </p>
+          )}
+        </a>
+      ))}
+      <p class="mt-s4 border-t border-rule pt-s3 text-small text-tx-2">
+        <span data-t="home.edu-full-record"></span>
+        <a href="/cv" class="link" data-t="home.cv">
+          the CV
+        </a>
+        .
+      </p>
+    </div>
+  </section>
+
+  {/* 05 — one sentence of judgement per group, then the tools. */}
+  <section id="stack" class="annotated mt-s9 max-w-wide">
+    <span class="section-no" aria-hidden="true">
+      05
     </span>
     <hr class="rule rule-mark" />
     <div class="mt-s4 flex flex-wrap items-baseline justify-between gap-s4">
@@ -384,7 +451,7 @@ const contactSpec = [
   {/* 05 — the argument, beside its specification. */}
   <section id="contact" class="annotated mt-s9 mb-s10 max-w-wide">
     <span class="section-no" aria-hidden="true">
-      05
+      06
     </span>
     <hr class="rule rule-mark" />
     <h2 class="mt-s4 font-mono text-h3 text-tx-1" data-t="home.contact">
@@ -698,8 +765,10 @@ const contactSpec = [
     max-width: var(--container-prose-measure);
   }
 
+  /* The technology line is a continuation of the role, not a footnote to it:
+     one spacing step of air after the contribution, never glued to it. */
   .entry .entry-stack {
-    margin-top: var(--spacing-s2);
+    margin-top: var(--spacing-s3);
     margin-left: calc(var(--spacing-s10) + var(--spacing-s4));
   }
 
