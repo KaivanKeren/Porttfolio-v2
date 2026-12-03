@@ -16,10 +16,13 @@ const CURSOR_LERP = 0.12;
 const CURSOR_STOP_PX = 0.4;
 
 /* docs/DESIGN.md §7: the rail reports which section the reader is in. A line
-   35% down the viewport is the test, computed on scroll rather than inferred
+   15% down the viewport is the test, computed on scroll rather than inferred
    from a narrow intersection band — that band put the active tick one section
-   AHEAD of the heading the reader had reached, and a click did not move it. */
-const SPY_READING_LINE = 0.35;
+   AHEAD of the heading the reader had reached, and a click did not move it.
+   The line sits high because a short section (Education) is only ~200px: at
+   35% the reader's own line had already crossed into the next section while
+   its heading was still at the top of the sheet. */
+const SPY_READING_LINE = 0.15;
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -106,13 +109,29 @@ function initRailSpy(): void {
        reaching the foot of the page would leave the penultimate one active. */
     const atEnd =
       scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-
-    let current: HTMLElement = sections[0];
     if (atEnd) {
-      current = sections[sections.length - 1];
-    } else {
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top > line) break;
+      setActive(sections[sections.length - 1].id);
+      return;
+    }
+
+    /* The section containing the line wins outright. When the line falls in
+       the gap between two sections, the nearer edge wins — a rule that also
+       covers the top of the page, where the line is still inside the hero. */
+    let current: HTMLElement = sections[0];
+    let nearest = Infinity;
+    for (const section of sections) {
+      const rect = section.getBoundingClientRect();
+      if (rect.top <= line && rect.bottom > line) {
+        current = section;
+        nearest = -1;
+        break;
+      }
+      const distance = Math.min(
+        Math.abs(rect.top - line),
+        Math.abs(rect.bottom - line),
+      );
+      if (distance < nearest) {
+        nearest = distance;
         current = section;
       }
     }

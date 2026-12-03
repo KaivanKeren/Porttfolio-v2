@@ -146,3 +146,12 @@ export const experience: Record<string, string> = {
 };
 
 export const educationFocus = 'Sistem informasi untuk proses bisnis dan data';
+
+/** Indonesian counterparts for the education register on the front page.
+    Kept beside the CV's `educationFocus` so the two stay in step. */
+export const education: Record<string, { program: string; focus: string }> = {
+  current: {
+    program: 'Sistem Informasi',
+    focus: 'Sistem informasi untuk proses bisnis dan data',
+  },
+};
