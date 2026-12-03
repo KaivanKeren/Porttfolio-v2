@@ -1,0 +1,111 @@
+---
+/**
+ * Language toggle — two side-by-side buttons (ID / EN), fixed chrome
+ * positioned above the theme toggle. Same registration vocabulary:
+ * 30px square, 1px rule, corner brackets, control primitive.
+ *
+ * The state is owned by the blocking script in Base.astro, not here.
+ * This component dispatches `sheet:lang` and lets that one place do the
+ * work — exactly the same pattern as ThemeToggle and `sheet:theme`.
+ *
+ * `transition:persist` keeps the buttons (and their bound listener)
+ * across client-side navigations, so the language choice survives
+ * every swap without re-binding.
+ */
+---
+
+<div
+  class="lang-toggle"
+  data-lang-toggle
+  transition:persist="lang-toggle"
+  role="group"
+  aria-label="Language"
+  data-t-aria="lang.label"
+>
+  <button
+    type="button"
+    class="control z-30 grid w-toggle h-toggle items-center border border-rule bg-page font-mono text-micro uppercase text-tx-1"
+    data-lang="id"
+    aria-pressed="false"
+    title="Bahasa Indonesia"
+    data-t-title="lang.id"
+  >
+    <span class="sr-only">Bahasa Indonesia</span>
+    ID
+  </button>
+  <button
+    type="button"
+    class="control z-30 grid w-toggle h-toggle items-center border border-rule bg-page font-mono text-micro uppercase text-tx-1"
+    data-lang="en"
+    aria-pressed="true"
+    title="English"
+    data-t-title="lang.en"
+  >
+    <span class="sr-only">English</span>
+    EN
+  </button>
+</div>
+
+<style>
+  /* Fixed chrome, inset clear of the bottom-right registration tick and
+     sitting above the theme toggle. Same derivation pattern as
+     ThemeToggle.astro — the inset is offset from the theme toggle's
+     own position by one spacing step + the toggle size. */
+  .lang-toggle {
+    position: fixed;
+    right: var(--toggle-inset);
+    bottom: calc(var(--toggle-inset) + var(--spacing-s3) + var(--toggle-size));
+    display: flex;
+    gap: var(--spacing-s1);
+    z-index: 30;
+    /* The `.control` primitive reads these for its corner brackets. Each
+       button is a 30px square; 7px arms read as registration marks. */
+    --control-arm: var(--toggle-arm);
+    --control-arm-active: var(--toggle-arm-active);
+  }
+
+  /* The active language is visually distinct: taken border, key colour. */
+  .lang-toggle [aria-pressed='true'] {
+    border-color: var(--key);
+    color: var(--key);
+  }
+
+  /* Without JS the toggle is a dead control — same gating as ThemeToggle. */
+  @media not (scripting: enabled) {
+    .lang-toggle {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  /**
+   * Language toggle click handler. Owns the switch and nothing else:
+   * reads the target locale, persists it, and asks the blocking script
+   * in Base.astro to re-apply via `sheet:lang`.
+   *
+   * `transition:persist` keeps this element and its listener across
+   * navigation, so the binding guard prevents duplicate handlers.
+   */
+  function bind(): void {
+    const group = document.querySelector<HTMLElement>('[data-lang-toggle]');
+    if (group === null) return;
+    if (group.dataset.bound !== undefined) return;
+    group.dataset.bound = '';
+
+    group.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-lang]');
+      if (btn === null) return;
+
+      const next = btn.dataset.lang as 'en' | 'id';
+      try {
+        localStorage.setItem('lang', next);
+      } catch {
+        /* Private mode — the choice applies now but does not persist. */
+      }
+      document.dispatchEvent(new Event('sheet:lang'));
+    });
+  }
+
+  document.addEventListener('astro:page-load', bind);
+</script>

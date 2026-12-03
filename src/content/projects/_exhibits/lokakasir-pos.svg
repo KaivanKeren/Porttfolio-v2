@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Wireframe exhibit — LokaKasir, the POS screen.
+  REVISION-03 §4.2. Token colours only; inlined by src/lib/svg.ts.
+
+  The structural argument: the register stays fast to ring at peak while the
+  finance entry is written invisibly beneath — the line item is the source of
+  both the sale and the books, so nothing has to be re-entered at close.
+
+-->
+<svg viewBox="0 0 640 400" role="img" aria-labelledby="wf-lokakasir-pos-title"
+     xmlns="http://www.w3.org/2000/svg" class="wf">
+  <title id="wf-lokakasir-pos-title">POS: line items on the left, a running total and tender on the right, finance written underneath.</title>
+
+  <!-- header -->
+  <rect x="0.5" y="0.5" width="639" height="36" fill="none" stroke="var(--rule-strong)" />
+  <text x="16" y="23" class="h">Kasir · Pusat</text>
+  <text x="470" y="23" class="l">KASIR 02</text>
+
+  <!-- line items -->
+  <text x="16" y="64" class="l">ITEM</text>
+  <text x="200" y="64" class="l">QTY</text>
+  <text x="270" y="64" class="l">JUMLAH</text>
+  <path d="M16 72 H420" stroke="var(--rule-strong)" />
+  <text x="16" y="100" class="h">Nasi Goreng</text>
+  <text x="200" y="100" class="h">2</text>
+  <text x="270" y="100" class="h">30.000</text>
+  <path d="M16 112 H420" stroke="var(--rule)" />
+  <text x="16" y="140" class="h">Es Teh</text>
+  <text x="200" y="140" class="h">2</text>
+  <text x="270" y="140" class="h">8.000</text>
+  <path d="M16 152 H420" stroke="var(--rule)" />
+  <text x="16" y="180" class="h">Keripik</text>
+  <text x="200" y="180" class="h">1</text>
+  <text x="270" y="180" class="h">12.000</text>
+
+  <!-- total -->
+  <path d="M428 56 V344" stroke="var(--rule-strong)" />
+  <text x="444 " y="100" class="l">JUMLAH</text>
+  <text x="444" y="128" class="h">50.000</text>
+  <path d="M444 148 H600" stroke="var(--rule)" />
+  <text x="444" y="176" class="l">TUNAI</text>
+  <text x="444" y="204" class="h">100.000</text>
+  <text x="444" y="232" class="l">KEMBALI</text>
+  <text x="444" y="260" class="h">50.000</text>
+
+  <rect x="444" y="284" width="176" height="30" fill="var(--key)" />
+  <text x="456" y="304" class="key">SELESAIKAN</text>
+
+  <path d="M0 356 H640" stroke="var(--rule-strong)" />
+  <text x="16" y="380" class="l">ENTRI KEWANGAN DITULIS BERSAMA JUALAN · TIADA JURANG</text>
+
+  <style>
+    .wf { font-family: var(--font-mono); }
+    .wf path, .wf rect { stroke-width: 1; }
+    .h { font-size: 13px; fill: var(--tx-1); }
+    .t { font-size: 11px; fill: var(--tx-2); }
+    .l { font-size: 9px; letter-spacing: 0.16em; fill: var(--tx-3); }
+    .key { font-size: 11px; letter-spacing: 0.16em; fill: var(--key); }
+  </style>
+</svg>

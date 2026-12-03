@@ -1,0 +1,131 @@
+---
+/**
+ * CSS-recreated fragment — REVISION-03 §4.2, third form.
+ *
+ * A form field in every state it actually has: rest, focus, filled, invalid,
+ * disabled. Static markup, no JavaScript, no screenshot. This demonstrates
+ * implementation detail a screenshot flattens — a captured image shows one
+ * state and hides the four that are harder to get right.
+ *
+ * The states are drawn rather than triggered, because a state sheet has to
+ * show all five at once. The classes below reproduce exactly what :focus-visible
+ * and :disabled produce on the real control; if the two ever disagree, this
+ * exhibit is lying and is the bug.
+ *
+ * REVISION-03 §6.1 permits an exhibit to carry the product's own visual
+ * language — its radius, its colour, its type. This one uses the sheet's own
+ * tokens, because the products' interface colours are not recorded yet
+ * (see keyColor in the project frontmatter). Redraw it in the real language
+ * when they are.
+ *
+ * Content is real, per §6.6: no lorem ipsum, no user@example.com, no invented
+ * numbers. "Quantity received" is a field that exists.
+ */
+const states = [
+  { name: 'Rest', klass: '', hint: 'Whole units. Decimals are rejected.', value: '' },
+  { name: 'Focus', klass: 'is-focus', hint: 'Whole units. Decimals are rejected.', value: '' },
+  { name: 'Filled', klass: '', hint: 'Whole units. Decimals are rejected.', value: '144' },
+  { name: 'Invalid', klass: 'is-invalid', hint: 'Enter a whole number — 12.5 is not a countable unit.', value: '12.5' },
+  { name: 'Disabled', klass: 'is-disabled', hint: 'Locked while the count is being posted.', value: '144' },
+];
+---
+
+<div class="sheet-of-states">
+  {
+    states.map((state) => (
+      <div class="cell">
+        <p class="state-name">{state.name}</p>
+        <div class:list={['field', state.klass]}>
+          <span class="label">Quantity received</span>
+          <span class="control">{state.value === '' ? <span class="placeholder">0</span> : state.value}</span>
+        </div>
+        <p class:list={['hint', state.klass === 'is-invalid' && 'hint-invalid']}>{state.hint}</p>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .sheet-of-states {
+    display: grid;
+    gap: var(--spacing-s5);
+  }
+
+  /* Literal, and necessarily so: a media query cannot read a custom property.
+     Keep in step with --breakpoint-rail in theme.css. */
+  @media (min-width: 820px) {
+    .sheet-of-states {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .state-name {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: var(--text-micro--letter-spacing);
+    text-transform: uppercase;
+    color: var(--tx-3);
+  }
+
+  .field {
+    margin-top: var(--spacing-s2);
+    border: var(--rule-base);
+    background-color: var(--page);
+    padding: var(--spacing-s2) var(--spacing-s3);
+  }
+
+  .label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: var(--text-micro--letter-spacing);
+    text-transform: uppercase;
+    color: var(--tx-3);
+  }
+
+  .control {
+    display: block;
+    margin-top: var(--spacing-s1);
+    font-family: var(--font-mono);
+    font-size: var(--text-data);
+    line-height: var(--text-data--line-height);
+    color: var(--tx-1);
+  }
+
+  .placeholder {
+    color: var(--tx-3);
+  }
+
+  /* Exactly what :focus-visible produces site-wide — outline, never a shadow,
+     so CLAUDE.md non-negotiable 2 holds here too. */
+  .is-focus {
+    border-color: var(--key);
+    outline: var(--focus-w) solid var(--key);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Colour is not the only carrier: the rule doubles in weight and the hint
+     changes wording. A reader who cannot separate the two colours still gets
+     the state. */
+  .is-invalid {
+    border: var(--rule-key);
+  }
+
+  .is-disabled {
+    border-style: dashed;
+    opacity: 0.55;
+  }
+
+  .hint {
+    margin-top: var(--spacing-s2);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--tx-3);
+  }
+
+  .hint-invalid {
+    color: var(--tx-2);
+  }
+</style>

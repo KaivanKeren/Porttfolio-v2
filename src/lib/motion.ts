@@ -1,0 +1,225 @@
+/**
+ * Shared client behaviour for the sheet. Imported once by Base.astro —
+ * CLAUDE.md §4 forbids scattering IntersectionObserver instances across
+ * components.
+ *
+ * Exactly two observers:
+ *   1. the .reveal and .rule primitives — rows 2 and 3
+ *   2. the rail scroll spy             — docs/DESIGN.md §7
+ * Plus one rAF loop driving the cursor readout on both axes — rows 10 and 38.
+ */
+
+/* Motion catalogue row 10 fixes both of these. They are frame maths rather
+   than design values — no colour, size, spacing step, duration or easing —
+   so they belong here and not in theme.css. */
+const CURSOR_LERP = 0.12;
+const CURSOR_STOP_PX = 0.4;
+
+/* docs/DESIGN.md §7: a section becomes active as it crosses viewport centre. */
+const SPY_ROOT_MARGIN = '-45% 0px -45% 0px';
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* With <ClientRouter /> a module script runs once for the whole session, so
+   everything below re-binds on astro:page-load. Observers from the previous
+   page are disconnected first — otherwise each navigation leaks another pair.
+   The cursor tick is bound once and only once: its element is
+   transition:persist, so it survives navigation along with its listener. */
+let revealObserver: IntersectionObserver | null = null;
+let spyObserver: IntersectionObserver | null = null;
+let cursorBound = false;
+
+/** 1 — the reveal and rule primitives. Both rows fire once. */
+function initReveals(): void {
+  revealObserver?.disconnect();
+  revealObserver = null;
+
+  /* Both rows share one observer: the trigger is identical and the difference
+     between them is entirely in CSS. */
+  const targets = document.querySelectorAll<HTMLElement>('.reveal, .rule');
+  if (targets.length === 0) return;
+
+  // Nothing may be left invisible under reduced motion, so resolve every
+  // target immediately and never construct the observer at all.
+  if (reducedMotion.matches) {
+    targets.forEach((el) => el.classList.add('is-visible'));
+    return;
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    }
+  });
+
+  revealObserver = observer;
+  targets.forEach((el) => observer.observe(el));
+}
+
+/** 2 — rail scroll spy. Drives motion catalogue row 8. */
+function initRailSpy(): void {
+  spyObserver?.disconnect();
+  spyObserver = null;
+
+  const links = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-rail-link]'),
+  );
+  if (links.length === 0) return;
+
+  const sections = links
+    .map((link) => {
+      const href = link.getAttribute('href');
+      return href?.startsWith('#')
+        ? document.querySelector<HTMLElement>(href)
+        : null;
+    })
+    .filter((el): el is HTMLElement => el !== null);
+  if (sections.length === 0) return;
+
+  const setActive = (id: string): void => {
+    for (const link of links) {
+      const active = link.getAttribute('href') === `#${id}`;
+      link.toggleAttribute('data-active', active);
+      if (active) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+
+    /* The section carries the state too, so the number in the left gutter can
+       answer the rail without a second observer. The rail says where the
+       reader is at the edge of the sheet; the gutter number says it beside the
+       section itself, which is where the eye already is. */
+    for (const section of sections) {
+      section.toggleAttribute('data-active', section.id === id);
+    }
+  };
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      }
+    },
+    { rootMargin: SPY_ROOT_MARGIN },
+  );
+
+  spyObserver = observer;
+  sections.forEach((section) => observer.observe(section));
+}
+
+/* REVISION-06 row 38 — what counts as "something the pointer can act on".
+   Deliberately the interactive set and not `[class*=hover]`: the tick has to
+   agree with what the reader can actually click, and an element is clickable
+   because of what it IS, not because of how it is styled. */
+const INTERACTIVE = 'a[href], button, summary, [role="button"], input, select, textarea';
+
+/** 3 — the cursor readout. Motion catalogue rows 10 and 38.
+ *
+ * Two marks, one loop: a tick on the left rail tracking Y, and a rule on the
+ * top edge tracking X. A drafting machine carries a scale on both axes and the
+ * sheet only ever had one, which made the rail tick read as a decoration that
+ * followed the mouse rather than as an instrument reporting a position.
+ *
+ * Both take `data-over` from the same closest() call, so the readout says what
+ * the pointer is ON as well as where it is — and it says it on both axes at
+ * once, which is what makes the pair read as one instrument.
+ *
+ * Still not a cursor replacement: the system cursor is untouched, and every
+ * control keeps its own hover state. These are marks at the edges of the sheet,
+ * which is where a drawing puts its instruments.
+ */
+function initCursorTick(): void {
+  if (cursorBound) return;
+  if (!matchMedia('(pointer: fine)').matches) return;
+  if (reducedMotion.matches) return;
+
+  const marks: { el: HTMLElement; axis: 'x' | 'y' }[] = [];
+  const y = document.querySelector<HTMLElement>('[data-cursor-tick]');
+  const x = document.querySelector<HTMLElement>('[data-cursor-rule]');
+  if (y !== null) marks.push({ el: y, axis: 'y' });
+  if (x !== null) marks.push({ el: x, axis: 'x' });
+  if (marks.length === 0) return;
+
+  cursorBound = true;
+
+  const state = marks.map((mark) => ({ ...mark, target: 0, current: 0 }));
+
+  const paint = (mark: (typeof state)[number]): void => {
+    mark.el.style.transform =
+      mark.axis === 'y'
+        ? `translateY(${mark.current}px)`
+        : `translateX(${mark.current}px)`;
+  };
+
+  let frame = 0;
+  let primed = false;
+
+  const step = (): void => {
+    let moving = false;
+
+    for (const mark of state) {
+      const delta = mark.target - mark.current;
+
+      // Rule 10: stop the loop rather than run a permanent animation frame.
+      if (Math.abs(delta) < CURSOR_STOP_PX) {
+        mark.current = mark.target;
+      } else {
+        mark.current += delta * CURSOR_LERP;
+        moving = true;
+      }
+
+      paint(mark);
+    }
+
+    frame = moving ? requestAnimationFrame(step) : 0;
+  };
+
+  addEventListener(
+    'mousemove',
+    (event: MouseEvent) => {
+      for (const mark of state) {
+        mark.target = mark.axis === 'y' ? event.clientY : event.clientX;
+      }
+
+      /* Row 38. One closest() call on a move that was already being handled,
+         and the attribute is only written when the answer changes — an
+         attribute write on every frame of a mouse move would invalidate style
+         on every frame of a mouse move, which is the expensive way to do this
+         and the reason it is usually done with a rAF of its own. */
+      const node = event.target;
+      const over = node instanceof Element && node.closest(INTERACTIVE) !== null;
+      for (const mark of state) {
+        if (over !== ('over' in mark.el.dataset)) {
+          if (over) mark.el.dataset.over = '';
+          else delete mark.el.dataset.over;
+        }
+      }
+
+      // First move places both marks outright, so neither slides in from the
+      // corner of the sheet on page load.
+      if (!primed) {
+        primed = true;
+        for (const mark of state) {
+          mark.current = mark.target;
+          paint(mark);
+          mark.el.dataset.live = '';
+        }
+        return;
+      }
+
+      if (frame === 0) frame = requestAnimationFrame(step);
+    },
+    { passive: true },
+  );
+}
+
+function init(): void {
+  initReveals();
+  initRailSpy();
+  initCursorTick();
+}
+
+/* astro:page-load fires on the first load as well as after every view
+   transition, so this is the only entry point needed. */
+document.addEventListener('astro:page-load', init);

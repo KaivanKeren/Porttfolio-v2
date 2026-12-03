@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Architecture diagram — AbsensiPlus.
+  Hand-authored, token colours only. This file is inlined into the page by
+  src/lib/svg.ts, which is what lets `var(--…)` resolve; a hex code here would
+  breach CLAUDE.md §4.
+
+  Nodes are the parts that can fail independently, edges are what they say to
+  each other.
+-->
+<svg viewBox="0 0 900 300" role="img" aria-labelledby="absensi-plus-diagram-title"
+     xmlns="http://www.w3.org/2000/svg" class="diagram">
+  <title id="absensi-plus-diagram-title">Terminals and phones report check-ins to one service that records them and ships reports.</title>
+  <g class="boundary">
+    <rect x="300" y="40" width="580" height="230" fill="none"
+          stroke="var(--rule)" stroke-width="1" stroke-dasharray="3 5" />
+    <text x="310" y="58" class="boundary-label">ONE HOST</text>
+  </g>
+  <g class="node">
+    <rect x="20" y="66" width="250" height="70" fill="var(--sheet)"
+          stroke="var(--rule-strong)" stroke-width="1" />
+    <text x="34" y="96" class="label">Terminal</text>
+    <text x="34" y="116" class="sub">QR/NFC/PIN</text>
+  </g>
+  <g class="node">
+    <rect x="320" y="66" width="250" height="70" fill="var(--sheet)"
+          stroke="var(--rule-strong)" stroke-width="1" />
+    <text x="334" y="96" class="label">Phone</text>
+    <text x="334" y="116" class="sub">offline queue</text>
+  </g>
+  <g class="node">
+    <rect x="610" y="66" width="250" height="70" fill="var(--sheet)"
+          stroke="var(--rule-strong)" stroke-width="1" />
+    <text x="624" y="96" class="label">Service</text>
+    <text x="624" y="116" class="sub">record, notify</text>
+  </g>
+  <g class="node">
+    <rect x="610" y="200" width="250" height="70" fill="var(--sheet)"
+          stroke="var(--rule-strong)" stroke-width="1" />
+    <text x="624" y="230" class="label">Database</text>
+    <text x="624" y="250" class="sub">attendance, audit</text>
+  </g>
+  <g class="node">
+    <rect x="320" y="200" width="250" height="70" fill="var(--sheet)"
+          stroke="var(--rule-strong)" stroke-width="1" />
+    <text x="334" y="230" class="label">Reports</text>
+    <text x="334" y="250" class="sub">CSV/Excel/PDF</text>
+  </g>
+  <g class="edge">
+    <path d="M270 101 H313" fill="none" stroke="var(--rule-strong)" stroke-width="1" />
+    <path d="M307 96 L314 101 L307 106" fill="none" stroke="var(--rule-strong)" stroke-width="1" />
+  </g>
+  <g class="edge">
+    <path d="M570 101 H603" fill="none" stroke="var(--rule-strong)" stroke-width="1" />
+    <path d="M597 96 L604 101 L597 106" fill="none" stroke="var(--rule-strong)" stroke-width="1" />
+  </g>
+  <g class="edge">
+    <path d="M735 136 V193" fill="none" stroke="var(--rule-strong)" stroke-width="1" />
+    <path d="M730 187 L735 194 L740 187" fill="none" stroke="var(--rule-strong)" stroke-width="1" />
+  </g>
+  <g class="edge">
+    <path d="M570 235 H423" fill="none" stroke="var(--rule-strong)" stroke-width="1" />
+    <path d="M429 230 L422 235 L429 240" fill="none" stroke="var(--rule-strong)" stroke-width="1" />
+  </g>
+  <text x="424" y="222" class="edge-label">QUEUED</text>
+  <style>
+    .diagram { font-family: var(--font-mono); }
+    .label {
+      font-size: 14px;
+      fill: var(--tx-1);
+    }
+    .sub, .edge-label {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      fill: var(--tx-3);
+    }
+    .boundary-label { font-size: 11px; letter-spacing: 0.16em; fill: var(--tx-3); }
+  </style>
+</svg>

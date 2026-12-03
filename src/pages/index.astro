@@ -1,0 +1,945 @@
+---
+/**
+ * The front page.
+ *
+ * Section order: header → 01 about → 02 selected work → 03 experience → 04 stack → 05 contact.
+ *
+ * About leads, because nothing else on the page decides whether to keep
+ * reading before the question "who is this" is answered. The work then proves
+ * the claim, the record confirms the career, and the stack and contact frames
+ * close the page. Education, certifications and the rest of the record live on
+ * /cv, where someone who wants them will go looking.
+ *
+ * One editable block of facts sits at the top of this file. Nothing else on the
+ * page hard-codes a personal detail, so keeping the site current is one edit.
+ */
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import TitleBlock from "../components/TitleBlock.astro";
+import ProjectRow from "../components/ProjectRow.astro";
+import SpecTable from "../components/SpecTable.astro";
+import Brackets from "../components/Brackets.astro";
+import SignalFlow from "../components/SignalFlow.astro";
+import { profile, activeLinks } from "../lib/profile";
+import { projects as projectText, experience as experienceText } from "../lib/translations";
+
+const links = activeLinks();
+
+const sections = [
+  { id: "about", label: "About", t: "home.about" },
+  { id: "work", label: "Work", t: "home.work" },
+  { id: "experience", label: "Experience", t: "home.experience" },
+  { id: "stack", label: "Stack", t: "home.stack" },
+  { id: "contact", label: "Contact", t: "home.contact" },
+];
+
+/* The title block: four facts that change, never adjectives. */
+const cells = [
+  { label: "Discipline", value: profile.discipline, t: "label.discipline" },
+  { label: "Focus", value: profile.focus, t: "label.focus" },
+  { label: "Location", value: profile.location, t: "label.location" },
+  { label: "Available", value: profile.availability, t: "label.available" },
+];
+
+const stack = [
+  {
+    headingKey: "home.stack-interface",
+    heading: "Interface",
+    lineKey: "home.stack-interface-line",
+    line: "The screens staff work in, built with a minimal runtime and without unnecessary abstraction. The interface is the product, so the implementation stays close to the platform.",
+    items: ["TypeScript", "React", "Tailwind CSS"],
+  },
+  {
+    headingKey: "home.stack-services",
+    heading: "Services",
+    lineKey: "home.stack-services-line",
+    line: "The business logic and data model behind the interface. Services are self-contained, designed to run on a single server without requiring a dedicated operations team.",
+    items: ["ASP.NET", "Node.js", "Laravel"],
+  },
+  {
+    headingKey: "home.stack-data",
+    heading: "Data",
+    lineKey: "home.stack-data-line",
+    line: "Costing and balance rules enforced in the database rather than above it, so a second client cannot break the invariant.",
+    items: ["PostgreSQL", "MariaDB", "MySQL"],
+  },
+  {
+    headingKey: "home.stack-infra",
+    heading: "Infrastructure",
+    lineKey: "home.stack-infra-line",
+    line: "Single-server deployments that stay up without an operations team: one VPS, nginx in front, and a nightly restore that has actually been tested.",
+    items: ["Docker Compose", "Nginx", "Ubuntu"],
+  },
+];
+
+/* Four rows maximum on the front page; the rest are on /work. */
+const projects = (await getCollection("projects"))
+  .filter((project) => project.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
+
+/* Experience, one role per entry, newest first. The front page shows the
+   record; the CV is where the empty groups are allowed to stay empty. */
+const experience = (await getCollection("experience")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const contactSpec = [
+  {
+    key: "Email",
+    value: profile.email,
+    href: `mailto:${profile.email}`,
+    t: "contact.email-label",
+  },
+  { key: "Response", value: profile.response, t: "contact.response" },
+  { key: "Timezone", value: "WIB · UTC+7", t: "contact.timezone" },
+  { key: "Available", value: profile.availability, t: "contact.available" },
+];
+---
+
+<Base
+  title={`${profile.name} — ${profile.role}`}
+  description="Full-stack developer building vertical SaaS for small businesses: the screens staff work in, and the inventory costing, double-entry ledgers and self-hosted deployments underneath them."
+  sections={sections}
+  grid
+>
+  <header class="header relative">
+    <div class="header-stack relative">
+      <hr style="--i:0" class="rule-draw rule-hair max-w-wide" />
+
+      <p
+        style="--i:1"
+        class="meta mt-s4 font-mono text-micro uppercase text-tx-3"
+      >
+        <span>{profile.domain}</span>
+        <span class="meta-end" data-local-time data-tz={profile.timezone}>
+          UTC+7
+        </span>
+      </p>
+
+      <h1 style="--i:2" class="name mt-s3 font-mono text-display text-tx-1">
+        <span class="name-ink">{profile.name}</span>
+      </h1>
+
+      {/* The one typographic moment on the site. A second use of text-hero would
+          make it a style rather than a moment. */}
+      <p
+        style="--i:3"
+        class="hero-line mt-s6 max-w-wide font-serif text-hero font-medium text-tx-1"
+      >
+        <span class="hero-ink">
+          <span class="hero-mark left" aria-hidden="true" />
+          {profile.role}
+          <span class="hero-mark right" aria-hidden="true" />
+        </span>
+      </p>
+
+      <p
+        style="--i:4"
+        class="lede-block mt-s6 max-w-prose-measure text-lede text-tx-2"
+        data-t="home.lede"
+      >
+        I build the systems small businesses actually run on — the screens their
+        staff work in, and the inventory costing, double-entry ledgers and
+        deployments underneath them. The interesting decisions are almost always
+        about which end absorbs the complexity.
+      </p>
+
+      <div
+        style="--i:5"
+        class="actions lede-block mt-s6 flex flex-wrap items-center gap-s3"
+      >
+        <a
+          href="#work"
+          class="control border border-rule px-s4 py-s2 font-mono text-micro uppercase text-tx-1"
+          data-t="home.view-work"
+        >
+          View work
+        </a>
+        <a
+          href={`mailto:${profile.email}`}
+          class="control border border-rule px-s4 py-s2 font-mono text-micro uppercase text-tx-2"
+          data-t="home.email"
+        >
+          Email
+        </a>
+        <a
+          href="/cv"
+          class="control border border-rule px-s4 py-s2 font-mono text-micro uppercase text-tx-2"
+          data-t="home.cv"
+        >
+          CV
+        </a>
+        {links.map((entry) => (
+          <a
+            href={entry.href}
+            rel="me noopener"
+            class="control border border-rule px-s4 py-s2 font-mono text-micro uppercase text-tx-2"
+          >
+            {entry.label}
+          </a>
+        ))}
+      </div>
+
+      <div style="--i:6" class="lede-block mt-s7 max-w-col">
+        <TitleBlock cells={cells} brackets />
+      </div>
+    </div>
+    <!-- <div class="*:absolute left-0 pointer-events-none">
+      {/* The left-hand space of the hero, which the centred hero line and the
+          indented lede leave open at the note breakpoint. A drawing, not a
+          constellation: hairline routes between plotted stations. */}
+      <SignalFlow side="left" />
+    </div> -->
+
+    {/* The right-hand space of the hero, which the centred hero line and the
+        indented lede leave open at the note breakpoint. A drawing, not a
+        constellation: hairline routes between plotted stations. */}
+    <SignalFlow />
+  </header>
+
+  {/* 01 — who this is. */}
+  <section id="about" class="annotated bay-in mt-s9 max-w-col">
+    <span class="section-no" aria-hidden="true">
+      01
+    </span>
+    <hr class="rule rule-mark" />
+    <h2 class="mt-s4 font-mono text-h3 text-tx-1" data-t="home.about">
+      About
+    </h2>
+    <div class="reveal mt-s4 max-w-prose-measure transition duration-(--d-slow) ease-out">
+      {/* The section opens on its own claim, at lede weight, before the
+          argument for it. Three paragraphs of identical body copy is what made
+          this block read as a wall rather than as a position. */}
+      <p class="text-lede text-tx-1" data-t="home.about-lede">
+        I work at both ends of a system.
+      </p>
+      <p class="mt-s4 text-body text-tx-2" data-t="home.about-p1"></p>
+      <p class="mt-s4 text-body text-tx-2">
+        <span data-t="home.about-p2"></span>
+        <a href="/work" class="link" data-t="home.about-p2-link-text">
+          project pages
+        </a>
+        <span data-t="home.about-p2-mid"></span>
+        <a href="/cv" class="link" data-t="home.about-p2-cv-text">
+          CV
+        </a>
+        <span data-t="home.about-p2-end"></span>
+      </p>
+    </div>
+  </section>
+
+  {/* 02 — the work leads. */}
+  <section id="work" class="annotated mt-s9 max-w-wide">
+    <span class="section-no" aria-hidden="true">
+      02
+    </span>
+    <hr class="rule rule-mark" />
+    <div class="mt-s4 flex flex-wrap items-baseline justify-between gap-s4">
+      <h2 class="font-mono text-h3 text-tx-1" data-t="home.selected-work">
+        Selected work
+      </h2>
+      <p
+        class="max-w-prose-measure font-mono text-micro uppercase text-tx-3"
+        data-t="home.selected-work-desc"
+      >
+        Four systems, each with a screenshot and the stack
+      </p>
+    </div>
+    <div class="reveal mt-s5 transition duration-(--d-slow) ease-out">
+      {projects.map((project) => (
+        <ProjectRow
+          title={project.data.title}
+          titleId={projectText[project.id]?.title}
+          tagline={project.data.tagline}
+          taglineId={projectText[project.id]?.tagline}
+          year={project.data.year}
+          href={`/work/${project.id}`}
+          tags={project.data.stack}
+          detail={project.data.problem}
+          detailId={projectText[project.id]?.problem}
+          metric={project.data.metric}
+          metricId={projectText[project.id]?.metric}
+          slug={project.id}
+        />
+      ))}
+      <a
+        href="/work"
+        class="control mt-s5 inline-block border border-rule px-s4 py-s2 font-mono text-micro uppercase text-tx-2"
+        data-t="home.all-work"
+      >
+        All work
+      </a>
+    </div>
+  </section>
+
+  {/* 03 — the record, one ruled line per role. A tight register, not a
+      paragraph list: the CV already carries the full account, so the front page
+      proves the work led above is a real career and moves on. */}
+  <section id="experience" class="annotated bay-in mt-s9 max-w-col">
+    <span class="section-no" aria-hidden="true">
+      03
+    </span>
+    <hr class="rule rule-mark" />
+    <div class="mt-s4 flex flex-wrap items-baseline justify-between gap-s4">
+      <h2 class="font-mono text-h3 text-tx-1" data-t="home.experience">
+        Experience
+      </h2>
+      <p
+        class="max-w-prose-measure font-mono text-micro uppercase text-tx-3"
+        data-t="home.experience-desc"
+      >
+        The roles behind the work
+      </p>
+    </div>
+    <div class="experience reveal mt-s5 transition duration-(--d-slow) ease-out">
+      {experience.map((entry) => (
+        <a
+          href="/cv"
+          class="entry group border-t border-rule py-s4 transition duration-(--d-base) ease-out"
+        >
+          <div class="entry-line flex flex-wrap items-baseline gap-x-s3 gap-y-s3">
+            <span class="period font-mono text-micro uppercase text-tx-3 my-s4">
+              {entry.data.period}
+            </span>
+            <span class="flex-1 font-mono text-data text-tx-1">
+              {entry.data.role}
+              <span class="tag">{entry.data.kind}</span>
+            </span>
+            <span class="font-mono text-data text-tx-2">
+              {entry.data.organisation}
+            </span>
+          </div>
+          <p class="entry-note text-small text-tx-2">
+            <span data-lang-only="en">{entry.data.summary}</span>
+            {experienceText[entry.id] && <span data-lang-only="id">{experienceText[entry.id]}</span>}
+          </p>
+          {entry.data.stack && entry.data.stack.length > 0 && (
+            <p class="entry-stack font-mono text-micro uppercase text-tx-3">
+              {entry.data.stack.join(" · ")}
+            </p>
+          )}
+        </a>
+      ))}
+      <p class="mt-s4 border-t border-rule pt-s3 text-small text-tx-2">
+        <span data-t="home.exp-full-record"></span>
+        <a href="/cv" class="link" data-t="home.cv">
+          the CV
+        </a>
+        .
+      </p>
+    </div>
+  </section>
+
+  {/* 04 — one sentence of judgement per group, then the tools. */}
+  <section id="stack" class="annotated mt-s9 max-w-wide">
+    <span class="section-no" aria-hidden="true">
+      04
+    </span>
+    <hr class="rule rule-mark" />
+    <div class="mt-s4 flex flex-wrap items-baseline justify-between gap-s4">
+      <h2 class="font-mono text-h3 text-tx-1" data-t="home.stack">
+        Stack
+      </h2>
+      <p
+        class="max-w-prose-measure font-mono text-micro uppercase text-tx-3"
+        data-t="home.stack-desc"
+      >
+        Chosen to be run by one person
+      </p>
+    </div>
+    <div class="stack reveal mt-s5 transition duration-(--d-slow) ease-out">
+      {stack.map((group, index) => (
+        <div class="group">
+          <span class="mark" aria-hidden="true" />
+          <div class="flex items-baseline justify-between gap-s3">
+            <h3
+              class="heading font-mono text-micro uppercase text-tx-1"
+              data-t={group.headingKey}
+            >
+              {group.heading}
+            </h3>
+            <span
+              class="index font-mono text-micro text-tx-3"
+              aria-hidden="true"
+            >
+              {String(index + 1).padStart(2, "0")}
+            </span>
+          </div>
+          <p class="mt-s3 text-small text-tx-2" data-t={group.lineKey}>
+            {group.line}
+          </p>
+          <ul class="mt-s4 flex flex-wrap gap-s2">
+            {group.items.map((item) => (
+              <li class="chip border border-rule px-s2 py-tag font-mono text-micro uppercase text-tx-3">
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {/* 05 — the argument, beside its specification. */}
+  <section id="contact" class="annotated mt-s9 mb-s10 max-w-wide">
+    <span class="section-no" aria-hidden="true">
+      05
+    </span>
+    <hr class="rule rule-mark" />
+    <h2 class="mt-s4 font-mono text-h3 text-tx-1" data-t="home.contact">
+      Contact
+    </h2>
+    <div class="contact-grid reveal mt-s4 transition duration-(--d-slow) ease-out">
+      <div>
+        <p
+          class="max-w-prose-measure text-body text-tx-2"
+          data-t="home.contact-desc"
+        ></p>
+
+        <div class="mt-s5 flex flex-wrap items-center gap-s3">
+          <a
+            href={`mailto:${profile.email}`}
+            class="control border border-rule px-s4 py-s2 font-mono text-data text-tx-1"
+          >
+            {profile.email}
+          </a>
+          <button
+            type="button"
+            class="copy control flex items-center gap-s2 border border-rule px-s4 py-s2 font-mono text-micro uppercase text-tx-2"
+            data-copy={profile.email}
+          >
+            <span class="glyph" aria-hidden="true">
+              <span class="bar bar-a"></span>
+              <span class="bar bar-b"></span>
+            </span>
+            <span class="label" data-t="home.contact-copy">
+              Copy
+            </span>
+            <span class="sr-only" data-copy-status role="status"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="contact-spec relative">
+        <Brackets />
+        <SpecTable rows={contactSpec} />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Header stack, staggered on load. --i is a position, not a design value. */
+  /* The signal-flow drawing is absolutely positioned later in the header, so
+     it would otherwise paint over the type. The stack sits in its own layer
+     above it. Its box is full width, so it also has to let the pointer through
+     where there is no content — only its children take the pointer back. */
+  .header-stack {
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .header-stack > * {
+    pointer-events: auto;
+    animation: rise var(--d-slow) var(--ease-out) both;
+    animation-delay: calc(var(--stagger) * var(--i));
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--header-shift));
+    }
+  }
+
+  /* The sheet's first rule is ruled, not faded. It is the first mark on the
+     page and a drawn line is what a drafting sheet opens with; the shared
+     `.rule` primitive cannot be used here because the stagger above already
+     owns `transform` on every child of .header-stack, so this overrides it the
+     same way `.name` does. */
+  .rule-draw {
+    transform-origin: left;
+    animation: draw var(--d-draw) var(--ease-out) both;
+    animation-delay: calc(var(--stagger) * var(--i));
+  }
+  @keyframes draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  /* The name wipes in left to right — one element, once per visit, at the
+     moment the reader's attention is already on it. */
+  .name {
+    animation: wipe var(--d-draw) var(--ease-out) both;
+    animation-delay: calc(var(--stagger) * var(--i));
+  }
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  /* text-wrap: balance stops the phrase breaking one word onto its own line at
+     96px, which is the failure mode of every large display line. */
+  .hero-line {
+    text-wrap: balance;
+  }
+
+  /* ── Hover reading of the two display lines ──────────────────────────
+     Both effects are drawn marks, not fills: a hairline rules itself under the
+     text and two registration ticks rise at the ends. The ink spans are
+     inline-block so the effect answers the words, not the whole full-width
+     block, and no property that affects layout or the load animations is
+     touched — the stagger still owns `transform` on every direct child. */
+  .name-ink,
+  .hero-ink {
+    position: relative;
+    display: inline-block;
+    /* The ink itself answers the pointer, not only the marks around it. Colour
+       is the one property that can change here without moving a glyph: no
+       weight, no tracking, no sizing — the variable font stays at its set
+       weight and the centred line keeps its exact measure. */
+    transition: color var(--d-base) var(--ease-out);
+  }
+
+  .name-ink:hover,
+  .hero-ink:hover {
+    color: var(--accent);
+  }
+
+  .name-ink {
+    padding-bottom: var(--spacing-s1);
+  }
+
+  .name-ink::after,
+  .hero-ink::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--hairline);
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transition: transform var(--d-slow) var(--ease-out);
+  }
+
+  /* The name draws from its leading edge, like the sheet's first rule. */
+  .name-ink::after {
+    transform-origin: left;
+  }
+
+  /* The display line draws from its centre, the one axis it is set on. */
+  .hero-ink::after {
+    transform-origin: center;
+  }
+
+  .name-ink::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: var(--spacing-s1);
+    height: var(--spacing-s1);
+    background-color: var(--accent);
+    opacity: 0;
+    transition: opacity var(--d-base) var(--ease-out);
+  }
+
+  .hero-mark {
+    position: absolute;
+    bottom: calc(var(--spacing-s1) * -1);
+    width: var(--hairline);
+    height: var(--spacing-s3);
+    background-color: var(--accent);
+    transform: scaleY(0);
+    transition: transform var(--d-base) var(--ease-out);
+  }
+
+  .hero-mark.left {
+    left: 0;
+    transform-origin: bottom;
+  }
+
+  .hero-mark.right {
+    right: 0;
+    transform-origin: bottom;
+  }
+
+  .name-ink:hover::after,
+  .hero-ink:hover::after {
+    transform: scaleX(1);
+  }
+
+  .name-ink:hover::before {
+    opacity: 1;
+  }
+
+  .hero-ink:hover .hero-mark {
+    transform: scaleY(1);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-s3);
+    max-width: var(--container-wide);
+  }
+
+  .meta-end {
+    margin-left: auto;
+  }
+
+  /* ── The stack grid ───────────────────────────────────────────────────
+     Four groups on one --sheet surface, separated by a 2px gap that reads as
+     the rule between them. This is the TitleBlock's construction deliberately
+     reused rather than a new one: the page had a single flat plane and every
+     block sat directly on it, which is most of what made this section read as
+     four columns of text rather than as a specification.
+
+     min(...) is load-bearing: a bare minmax(--stack-col, 1fr) floors the track
+     above the viewport on a phone, and a floor wider than its container
+     overflows rather than wrapping. */
+  .stack {
+    display: grid;
+    gap: var(--spacing-hair);
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(var(--stack-col), 100%), 1fr)
+    );
+  }
+
+  .stack .group {
+    position: relative;
+    background-color: var(--sheet);
+    padding: var(--spacing-s5);
+  }
+
+  /* The ruled-row gesture from SpecTable and TitleBlock, third use and
+     deliberately identical: a 2px key mark drawing across the block's top edge
+     while the pointer is inside it. A ruled block behaves the same way
+     wherever it appears, and a third variant would make it a decoration
+     rather than a language.
+
+     Absolutely positioned and scaled from the left, so it draws rather than
+     fades and nothing in the block moves when it appears. */
+  .stack .mark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--row-mark-w);
+    background-color: var(--key-dim);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--d-base) var(--ease-out);
+  }
+
+  .stack .group:hover .mark,
+  .stack .group:focus-within .mark {
+    transform: scaleX(1);
+  }
+
+  /* One step each, and no more. The heading is a label and the index is a
+     reference; neither may start competing with the sentence between them. */
+  .stack .heading,
+  .stack .index,
+  .stack .chip {
+    transition:
+      color var(--d-base) var(--ease-out),
+      border-color var(--d-base) var(--ease-out);
+  }
+
+  .stack .group:hover .index,
+  .stack .group:focus-within .index {
+    color: var(--tx-2);
+  }
+
+  /* The chips answer as a set, not one at a time. They are <li>, not controls:
+     lighting one under the pointer would promise a click that does not exist,
+     so the whole row lifts one step when the block it belongs to is entered. */
+  .stack .group:hover .chip,
+  .stack .group:focus-within .chip {
+    border-color: var(--rule-strong);
+    color: var(--tx-2);
+  }
+
+  /* ── Experience ──────────────────────────────────────────────────────
+     The record as a ruled register, one line per role, reusing the CV's
+     geometry so the two read as one account. The whole row is a link to the
+     CV, and the two hover gestures — a top rule that turns from hair to key,
+     and the role stepping up one contrast — borrow from the stack groups so
+     the page keeps a single interaction language. */
+  .entry .period {
+    width: var(--spacing-s10);
+    flex-shrink: 0;
+  }
+
+  .entry .tag {
+    display: inline-block;
+    margin-left: var(--spacing-s3);
+    border: var(--rule-hair);
+    padding: var(--spacing-tag) var(--spacing-s2);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: var(--text-micro--letter-spacing);
+    text-transform: uppercase;
+    color: var(--tx-3);
+    vertical-align: middle;
+  }
+
+  .entry .entry-note {
+    margin-top: var(--spacing-s2);
+    margin-left: calc(var(--spacing-s10) + var(--spacing-s4));
+    max-width: var(--container-prose-measure);
+  }
+
+  .entry .entry-stack {
+    margin-top: var(--spacing-s2);
+    margin-left: calc(var(--spacing-s10) + var(--spacing-s4));
+  }
+
+  .entry:hover .period,
+  .entry:focus-visible .period {
+    color: var(--tx-2);
+  }
+
+  .entry .tag,
+  .entry .entry-stack {
+    transition: border-color var(--d-base) var(--ease-out);
+  }
+
+  .entry:hover .tag,
+  .entry:focus-visible .tag {
+    border-color: var(--rule-strong);
+    color: var(--tx-2);
+  }
+
+  @media (max-width: 819px) {
+    .entry .period {
+      width: auto;
+    }
+
+    .entry .entry-note,
+    .entry .entry-stack {
+      margin-left: 0;
+    }
+  }
+
+  /* Contact: the argument beside its specification. Below the rail breakpoint
+     it stacks, argument first — the spec is supporting detail and must never
+     precede the sentence it supports. */
+  .contact-grid {
+    display: grid;
+    gap: var(--spacing-s7);
+  }
+
+  /* Literal, and necessarily so: a media query cannot read a custom property.
+     Keep in step with --breakpoint-rail in theme.css. */
+  @media (min-width: 820px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+      align-items: start;
+      gap: var(--spacing-s8);
+    }
+  }
+
+  /* ── Composition ──────────────────────────────────────────────────────
+     The rhythm only exists where there is room for it. Below the note
+     breakpoint every offset collapses and the page is the single column it
+     always was: an indent on a 380px screen is not a composition, it is a
+     narrower column.
+
+     Keep in step with --breakpoint-note in theme.css. */
+  @media (min-width: 1180px) {
+    .hero-line {
+      text-align: center;
+    }
+
+    /* The lede picks up the hero's axis instead of snapping back to the left
+       edge. It stops short of centring the prose itself: centred body copy is a
+       readability failure, not a composition. */
+    .lede-block {
+      margin-left: var(--indent-wide);
+    }
+
+    .bay-in {
+      margin-left: var(--indent);
+    }
+  }
+
+  /* Section numbers in the left gutter, aligned to the section's first line.
+     They carry no information the headings do not, so below --breakpoint-note,
+     where there is no gutter, they simply go. */
+  .section-no {
+    display: none;
+    transition: color var(--d-base) var(--ease-out);
+  }
+
+  /* src/lib/motion.ts marks the section the rail spy has made current. The
+     rail reports the reader's position at the edge of the sheet; this reports
+     it beside the section itself, which is where the eye already is. It costs
+     one attribute write in an observer that was already running. */
+  section[data-active] .section-no {
+    color: var(--accent);
+  }
+
+  @media (min-width: 1180px) {
+    .section-no {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: calc((var(--marginalia-w) + var(--marginalia-gap)) * -1);
+      width: var(--marginalia-w);
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: var(--text-title);
+      line-height: 1;
+      letter-spacing: var(--text-title--letter-spacing);
+      color: var(--tx-3);
+    }
+  }
+
+  /* The copy glyph: a plus that rotates into a check. */
+  .glyph {
+    position: relative;
+    display: block;
+    width: var(--tick-size);
+    height: var(--tick-size);
+    transition: rotate var(--d-base) var(--ease-out);
+  }
+  .bar {
+    position: absolute;
+    background-color: currentColor;
+    transition: all var(--d-base) var(--ease-out);
+  }
+  .bar-a {
+    inset-inline: 0;
+    top: 50%;
+    height: var(--hairline);
+  }
+  .bar-b {
+    inset-block: 0;
+    left: 50%;
+    width: var(--hairline);
+  }
+  .copy[data-copied] .glyph {
+    rotate: -45deg;
+  }
+  .copy[data-copied] .bar-a {
+    top: 100%;
+  }
+  .copy[data-copied] .bar-b {
+    inset-block: 50% 0;
+    left: 0;
+  }
+
+  /* `animation: none` resolves each element to its own resting state, which
+     for .rule-draw means the un-transformed rule — nothing is left invisible
+     or left at scaleX(0). */
+  @media (prefers-reduced-motion: reduce) {
+    .header-stack > *,
+    .rule-draw,
+    .name {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  /* Re-binds after every view transition; neither element is transition:persist. */
+  document.addEventListener("astro:page-load", () => {
+    /* Resolve the copy-control's transient label for the current locale.
+       The blocking script owns the dictionary; this page only needs the two
+       states of the copy button, so it reads the locale off <html> and picks
+       the pair itself rather than duplicating the whole dict. */
+    const isId = document.documentElement.getAttribute("data-lang") === "id";
+    const copyCopy = isId ? "Salin" : "Copy";
+    const copyCopied = isId ? "Tersalin" : "Copied";
+    const copiedClipboard = isId
+      ? "disalin ke papan klip"
+      : "copied to clipboard";
+    const localLabel = isId ? "lokal" : "local";
+
+    /* The markup ships "UTC+7", which is true with or without JavaScript; this
+       upgrades it to the actual local time, which is the part that reads as a
+       real person in a real place. A build-time timestamp would be a lie by the
+       time anyone read it, so it is never rendered on the server. */
+    const clock = document.querySelector<HTMLElement>("[data-local-time]");
+    if (clock !== null) {
+      const zone = clock.dataset.tz ?? "Asia/Jakarta";
+      const format = new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: zone,
+      });
+      const paint = (): void => {
+        clock.textContent = `${format.format(new Date())} ${localLabel}`;
+      };
+      paint();
+      setInterval(paint, 30_000);
+    }
+
+    const button = document.querySelector<HTMLButtonElement>(".copy");
+    const status = document.querySelector<HTMLElement>("[data-copy-status]");
+
+    if (button !== null) {
+      const label = button.querySelector<HTMLElement>(".label");
+
+      const HOLD_FALLBACK = 2400;
+
+      /* The unit is NOT optional to parse, and getting this wrong is silent.
+         theme.css authors the token as `2400ms`, but the CSS minifier rewrites
+         it to the equivalent `2.4s` in the build — so a bare parseFloat returns
+         2.4 and the confirmation resets after two and a half MILLISECONDS. It
+         reads as the click having done nothing, and only in the built site. */
+      const readMs = (token: string, fallback: number): number => {
+        const raw = getComputedStyle(document.documentElement)
+          .getPropertyValue(token)
+          .trim();
+        const value = Number.parseFloat(raw);
+        if (!Number.isFinite(value)) return fallback;
+        if (raw.endsWith("ms")) return value;
+        if (raw.endsWith("s")) return value * 1000;
+        return fallback;
+      };
+
+      const hold = readMs("--copied-hold", HOLD_FALLBACK);
+
+      let reset = 0;
+
+      button.addEventListener("click", async () => {
+        const address = button.dataset.copy ?? "";
+        try {
+          await navigator.clipboard.writeText(address);
+        } catch {
+          return; // Clipboard denied — the address is a mailto link beside this.
+        }
+
+        /* A second click restarts the hold rather than queuing another timer,
+           so the label cannot revert while the control still says "Copied". */
+        clearTimeout(reset);
+
+        button.toggleAttribute("data-copied", true);
+        if (label !== null) label.textContent = copyCopied;
+        /* Cleared and rewritten, so a repeat copy is announced again — a status
+           region whose text does not change announces nothing. */
+        if (status !== null) {
+          status.textContent = "";
+          status.textContent = `${address} ${copiedClipboard}`;
+        }
+
+        reset = window.setTimeout(() => {
+          button.toggleAttribute("data-copied", false);
+          if (label !== null) label.textContent = copyCopy;
+          if (status !== null) status.textContent = "";
+        }, hold);
+      });
+    }
+  });
+</script>

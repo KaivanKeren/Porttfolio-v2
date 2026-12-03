@@ -1,0 +1,662 @@
+---
+/**
+ * The sheet. Every route renders through this layout.
+ * docs/BUILD.md §3 — blocking theme script, SEO, skip link, registration
+ * ticks, rail, slot, title-block footer, theme toggle.
+ */
+import '../styles/global.css';
+
+/* Self-hosted fonts, docs/BUILD.md §2. IBM Plex Mono has no variable release,
+   so the three weights DESIGN.md §3 uses are three static latin files.
+   Newsreader ships variable with both the opsz and wght axes. */
+import '@fontsource-variable/newsreader/standard.css';
+import '@fontsource-variable/newsreader/standard-italic.css';
+import '@fontsource/ibm-plex-mono/latin-300.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import SEO from '../components/SEO.astro';
+import Rail from '../components/Rail.astro';
+import type { RailSection } from '../components/Rail.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import LangToggle from '../components/LangToggle.astro';
+import Grain from '../components/Grain.astro';
+import Drift from '../components/Drift.astro';
+import { ClientRouter } from 'astro:transitions';
+import { profile, activeLinks } from '../lib/profile';
+
+interface Props {
+  title: string;
+  description: string;
+  /** 'article' for case studies and posts; see SEO.astro. */
+  type?: 'website' | 'article';
+  sections?: RailSection[];
+  /** REVISION-03 §6.2 — the drafting grid is the home page's, not the site's. */
+  grid?: boolean;
+}
+
+const { title, description, type = 'website', sections = [], grid = false }: Props = Astro.props;
+
+/* The footer's outbound links. Profiles with no URL set are filtered out, so
+   the row never carries a dead link. */
+const links = activeLinks();
+---
+
+<!doctype html>
+<html lang="en" data-lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {/* Kept in step with the resolved theme by the script below, so the
+        browser's own chrome — the mobile address bar, the tab strip — matches
+        the sheet instead of sitting in the OS default against it. It carries no
+        content until the script fills it from the computed --page, which is how
+        the palette stays declared exactly once in theme.css (CLAUDE.md §4).
+        It must precede the script that writes to it. */}
+    <meta name="theme-color" />
+
+    <script is:inline>
+      /* Blocking and inline, before any paint — CLAUDE.md §6 requires no flash
+         of the wrong theme. The data-theme="dark" on <html> is the no-JS
+         default.
+
+         THIS SCRIPT OWNS THE THEME. It used to resolve the theme once, on a
+         full page load, and ThemeToggle.astro kept its own copy of the same
+         logic. That split is what broke, and it broke in the worst possible
+         way — silently, and only on the built site:
+
+           1. <ClientRouter /> copies the incoming document's <html> attributes
+              on every swap. Every page ships data-theme="dark", so ANY
+              client-side navigation threw away the reader's choice and
+              repainted the whole site dark. A reader on the light theme lost it
+              the moment they clicked a footer link, on every route, every time.
+           2. The toggle carries transition:persist, so the BUTTON survived that
+              swap with its old aria-pressed intact — leaving the control
+              announcing "light, pressed" while the sheet was dark.
+
+         `astro:after-swap` fires after the new DOM is in place and before it is
+         painted, which is the only hook that can undo (1) without a flash.
+
+         The other three bindings are what "owns the theme" has to mean:
+         `astro:page-load` re-syncs the button and the meta once stylesheets are
+         parsed and --page actually resolves; `sheet:theme` is how the toggle
+         asks for a re-apply, so the flip logic exists in one place rather than
+         two; and the matchMedia listener follows the OS while the reader has
+         made no explicit choice, which is the whole point of not storing one. */
+      (function () {
+        var root = document.documentElement;
+        var query = window.matchMedia('(prefers-color-scheme: light)');
+
+        /* null means "no explicit choice", which is different from "dark" —
+           only a null lets the OS listener below do anything. */
+        function stored() {
+          try {
+            var value = localStorage.getItem('theme');
+            return value === 'light' || value === 'dark' ? value : null;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function apply() {
+          var theme = stored() || (query.matches ? 'light' : 'dark');
+          root.setAttribute('data-theme', theme);
+
+          /* Both are absent on the blocking pass — <body> is not parsed yet and
+             the stylesheet may not be either — so both are guarded and both are
+             filled in on astro:page-load. */
+          var toggle = document.querySelector('[data-theme-toggle]');
+          if (toggle) toggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            var page = getComputedStyle(root).getPropertyValue('--page').trim();
+            if (page) meta.setAttribute('content', page);
+          }
+        }
+
+        apply();
+
+        /* This script re-executes on every swap, so the listeners are bound
+           once for the session or each navigation would add another set. */
+        if (!window.__sheetThemeBound) {
+          window.__sheetThemeBound = true;
+          document.addEventListener('astro:after-swap', apply);
+          document.addEventListener('astro:page-load', apply);
+          document.addEventListener('sheet:theme', apply);
+          query.addEventListener('change', function () {
+            if (stored() === null) apply();
+          });
+        }
+      })();
+    </script>
+
+    <script is:inline>
+      /* Blocking and inline, before any paint — the language script.
+         Mirrors the theme script's pattern: reads localStorage, applies
+         the locale to <html>, syncs the toggle buttons, and translates
+         all [data-t] elements in the DOM.
+
+         The data-lang="en" on <html> is the no-JS default. */
+      (function () {
+        var root = document.documentElement;
+
+        function stored() {
+          try {
+            var value = localStorage.getItem('lang');
+            return value === 'en' || value === 'id' ? value : 'en';
+          } catch (e) {
+            return 'en';
+          }
+        }
+
+        /* ── The dictionary. One key set, both locales in step. ──────── */
+        var dict = {
+          en: {
+            'skip': 'Skip to content',
+            'footer.index': 'Index',
+            'footer.work': 'Work',
+            'footer.cv': 'CV',
+            'footer.email': 'Email',
+            'home.view-work': 'View work',
+            'home.email': 'Email',
+            'home.cv': 'CV',
+            'home.about': 'About',
+            'home.work': 'Work',
+            'home.selected-work': 'Selected work',
+            'home.selected-work-desc': 'Four systems, each with a screenshot and the stack',
+            'home.experience': 'Experience',
+            'home.experience-desc': 'The roles behind the work',
+            'home.stack': 'Stack',
+            'home.stack-desc': 'Chosen to be run by one person',
+            'home.contact': 'Contact',
+            'home.all-work': 'All work',
+            'home.about-lede': 'I work at both ends of a system.',
+            'home.lede': 'I build the systems small businesses actually run on \u2014 the screens their staff work in, and the inventory costing, double-entry ledgers and deployments underneath them. The interesting decisions are almost always about which end absorbs the complexity.',
+            'home.about-p1': 'Knowing what a screen is promising the database is what makes the screen worth designing \u2014 a filter that reads well and locks the write path is not a good filter. The constraint is usually the same on every project I take: one server, no operations team, and a process that already works on paper.',
+            'home.about-p2': 'I came to software from networks, which is where I learned that most outages are configuration rather than code, and that the person tracing one at midnight is a user like any other. It is why the systems I build are boring to deploy and why every project page shows the interface and explains how it is built. The ',
+            'home.about-p2-link-text': 'project pages',
+            'home.about-p2-mid': ' carry that account; education and certifications are on the ',
+            'home.about-p2-cv-text': 'CV',
+            'home.about-p2-end': '.',
+            'home.exp-full-record': 'The full record, with education and certifications, is on ',
+            'home.stack-interface': 'Interface',
+            'home.stack-interface-line': 'The screens staff work in, built with a minimal runtime and without unnecessary abstraction. The interface is the product, so the implementation stays close to the platform.',
+            'home.stack-services': 'Services',
+            'home.stack-services-line': 'The business logic and data model behind the interface. Services are self-contained, designed to run on a single server without requiring a dedicated operations team.',
+            'home.stack-data': 'Data',
+            'home.stack-data-line': 'Costing and balance rules enforced in the database rather than above it, so a second client cannot break the invariant.',
+            'home.stack-infra': 'Infrastructure',
+            'home.stack-infra-line': 'Single-server deployments that stay up without an operations team: one VPS, nginx in front, and a nightly restore that has actually been tested.',
+            'home.contact-desc': 'I take on vertical SaaS, internal tools and self-hosted infrastructure \u2014 the work where one person owning both the interface and the deployment is an advantage rather than a compromise. Tell me what the process looks like on paper today and I will tell you honestly whether it needs software.',
+            'home.contact-copy': 'Copy',
+            'home.contact-copied': 'Copied',
+            'work.title': 'Work',
+            'work.desc': 'Systems built for small businesses and schools that had to keep running on one server without an operations team. Each project page shows the interface as it ships, explains what it is and how it is built, and closes with the stack.',
+            'work.case-studies': 'Case studies',
+            'work.no-studies': 'No case studies published yet.',
+            'work.other-projects': 'Other projects',
+            'work.other-projects-desc': 'Shipped and in use, listed for completeness. One line each.',
+            'cv.title': 'CV',
+            'cv.desc': 'The record in one sheet. The work itself, and the reasoning behind it, is on ',
+            'cv.desc-link': 'work',
+            'cv.summary': 'Summary',
+            'cv.summary-text': 'Full-stack developer building vertical SaaS and internal tools for small businesses and schools. Works at both ends of a system: typed, accessible interfaces in TypeScript and Astro, Go and Python services, and costing and balance rules enforced in PostgreSQL. Deploys on a single server with Docker Compose and nginx, with restores that have actually been tested.',
+            'cv.skills': 'Skills',
+            'cv.skills-languages': 'Languages and frameworks',
+            'cv.skills-data': 'Data',
+            'cv.skills-infra': 'Infrastructure and tools',
+            'cv.technologies': 'Technologies',
+            'cv.projects': 'Projects',
+            'cv.download': 'Download PDF',
+            'cv.download-hint': 'Opens the print dialog \u2014 choose Save as PDF',
+            'cv.experience': 'Experience',
+            'cv.selected-projects': 'Selected projects',
+            'cv.selected-projects-note': 'The architecture decisions behind each are on ',
+            'cv.education': 'Education',
+            'cv.in-progress': 'in progress',
+            'cv.certs': 'Certifications',
+            'cv.certs-note': 'Credential IDs link to verification where the issuer provides one.',
+            '404.status': 'Status',
+            '404.not-found': 'Not found',
+            '404.site': 'Site',
+            '404.action': 'Return to index',
+            '404.error': 'Error 404',
+            '404.heading': 'Page not found',
+            '404.desc': 'There is nothing at this address. It may have been moved, or it may never have existed.',
+            '404.index': 'Index',
+            '404.work': 'Work',
+            'label.discipline': 'Discipline',
+            'label.focus': 'Focus',
+            'label.location': 'Location',
+            'label.available': 'Available',
+            'label.name': 'Name',
+            'label.role': 'Role',
+            'label.email': 'Email',
+            'label.site': 'Site',
+            'rail.sections': 'Sections',
+            'instrument.station': 'Station, an occupied control point (STN 01)',
+            'instrument.open': 'Open point, computed but not occupied (OPN 02)',
+            'instrument.cross': 'Grid cross, a line intersection (X 03)',
+            'instrument.bench': 'Benchmark, a point with a centre dot (BNC 04)',
+            'instrument.tri': 'Triangulation station (TRI 05)',
+            'footer.site': 'Site',
+            'theme.toggle': 'Light theme',
+            'lang.label': 'Language',
+            'lang.id': 'Bahasa Indonesia',
+            'lang.en': 'English',
+            'contact.email-label': 'Email',
+            'contact.response': 'Response',
+            'contact.timezone': 'Timezone',
+            'contact.available': 'Available',
+            'contact.local': 'local',
+            'contact.copied-clipboard': 'copied to clipboard',
+            'work.project': 'project',
+            'work.projects': 'projects',
+            'work.back': 'Work',
+            'work.stack-heading': 'Stack',
+            'work.prev': 'Previous',
+            'work.next': 'Next',
+            'work.case-studies-aria': 'Case studies',
+            'work.section-link': 'Link to this section',
+            'credential.expired': 'expired',
+            'credential.verify': 'Verify',
+            'decision.rejected': 'Rejected',
+            'decision.link': 'Link to decision',
+            'exhibit.rejected': 'Rejected',
+            'exhibit.shipped': 'Shipped'
+          },
+          id: {
+            'skip': 'Loncat ke konten',
+            'footer.index': 'Beranda',
+            'footer.work': 'Karya',
+            'footer.cv': 'CV',
+            'footer.email': 'Email',
+            'home.view-work': 'Lihat karya',
+            'home.email': 'Email',
+            'home.cv': 'CV',
+            'home.about': 'Tentang',
+            'home.work': 'Karya',
+            'home.selected-work': 'Karya pilihan',
+            'home.selected-work-desc': 'Empat sistem, masing-masing dengan tangkapan layar dan teknologi',
+            'home.experience': 'Pengalaman',
+            'home.experience-desc': 'Peran di balik karya',
+            'home.stack': 'Teknologi',
+            'home.stack-desc': 'Dipilih untuk dijalankan satu orang',
+            'home.contact': 'Kontak',
+            'home.all-work': 'Semua karya',
+            'home.about-lede': 'Saya bekerja di kedua ujung sebuah sistem.',
+            'home.lede': 'Saya membangun sistem yang benar-benar dijalankan bisnis kecil \u2014 layar yang dikerjakan staf mereka, serta biaya persediaan, pembukuan double-entry, dan deployment di bawahnya. Keputusan yang menarik hampir selalu tentang ujung mana yang menyerap kompleksitas.',
+            'home.about-p1': 'Mengetahui apa yang dijanjikan layar ke basis data adalah yang membuat layar layak dirancang \u2014 filter yang terbaca baik dan mengunci jalur tulis bukanlah filter yang baik. Kendalanya biasanya sama di setiap proyek yang saya kerjakan: satu server, tanpa tim operasional, dan proses yang sudah berjalan di atas kertas.',
+            'home.about-p2': 'Saya datang ke perangkat lunak dari jaringan, di situlah saya belajar bahwa sebagian besar gangguan adalah konfigurasi daripada kode, dan bahwa orang yang melacaknya tengah malam adalah pengguna seperti lainnya. Itulah mengapa sistem yang saya bangun membosankan untuk di-deploy dan mengapa setiap halaman proyek menampilkan antarmuka dan menjelaskan bagaimana ia dibangun. ',
+            'home.about-p2-link-text': 'Halaman proyek',
+            'home.about-p2-mid': ' membawa catatan tersebut; pendidikan dan sertifikasi ada di ',
+            'home.about-p2-cv-text': 'CV',
+            'home.about-p2-end': '.',
+            'home.exp-full-record': 'Catatan lengkap, dengan pendidikan dan sertifikasi, ada di ',
+            'home.stack-interface': 'Antarmuka',
+            'home.stack-interface-line': 'Layar yang dikerjakan staf, dibangun dengan runtime minimal dan tanpa abstraksi yang tidak perlu. Antarmuka adalah produknya, sehingga implementasinya tetap dekat dengan platform.',
+            'home.stack-services': 'Layanan',
+            'home.stack-services-line': 'Logika bisnis dan model data di balik antarmuka. Layanan bersifat mandiri, dirancang untuk berjalan di satu server tanpa memerlukan tim operasional khusus.',
+            'home.stack-data': 'Data',
+            'home.stack-data-line': 'Aturan biaya dan saldo ditegakkan di basis data daripada di atasnya, sehingga klien kedua tidak dapat melanggar invarian.',
+            'home.stack-infra': 'Infrastruktur',
+            'home.stack-infra-line': 'Deploy server tunggal yang tetap berjalan tanpa tim operasional: satu VPS, nginx di depan, dan pemulihan malam yang benar-benar telah diuji.',
+            'home.contact-desc': 'Saya menerima pekerjaan SaaS vertikal, alat internal, dan infrastruktur self-hosted \u2014 pekerjaan di mana satu orang memiliki antarmuka dan deploy sekaligus merupakan keunggulan daripada kompromi. Ceritakan seperti apa prosesnya di atas kertas hari ini dan saya akan memberitahu Anda dengan jujur apakah itu membutuhkan perangkat lunak.',
+            'home.contact-copy': 'Salin',
+            'home.contact-copied': 'Tersalin',
+            'work.title': 'Karya',
+            'work.desc': 'Sistem yang dibangun untuk bisnis kecil dan sekolah yang harus tetap berjalan di satu server tanpa tim operasional. Setiap halaman proyek menampilkan antarmuka saat dikirim, menjelaskan apa itu dan bagaimana ia dibangun, dan diakhiri dengan teknologi.',
+            'work.case-studies': 'Studi kasus',
+            'work.no-studies': 'Belum ada studi kasus yang diterbitkan.',
+            'work.other-projects': 'Proyek lain',
+            'work.other-projects-desc': 'Sudah dikirim dan digunakan, dicantumkan untuk kelengkapan. Satu baris masing-masing.',
+            'cv.title': 'CV',
+            'cv.desc': 'Rekam jejak dalam satu lembar. Pekerjaannya sendiri, dan alasan di baliknya, ada di ',
+            'cv.desc-link': 'karya',
+            'cv.summary': 'Ringkasan',
+            'cv.summary-text': 'Pengembang full-stack yang membangun SaaS vertikal dan alat internal untuk bisnis kecil dan sekolah. Bekerja di kedua ujung sistem: antarmuka yang diketik dan dapat diakses dengan TypeScript dan Astro, layanan Go dan Python, serta aturan biaya dan saldo yang ditegakkan di PostgreSQL. Deploy di satu server dengan Docker Compose dan nginx, dengan pemulihan yang benar-benar telah diuji.',
+            'cv.skills': 'Keahlian',
+            'cv.skills-languages': 'Bahasa dan framework',
+            'cv.skills-data': 'Data',
+            'cv.skills-infra': 'Infrastruktur dan alat',
+            'cv.technologies': 'Teknologi',
+            'cv.projects': 'Proyek',
+            'cv.download': 'Unduh PDF',
+            'cv.download-hint': 'Membuka dialog cetak \u2014 pilih Simpan sebagai PDF',
+            'cv.experience': 'Pengalaman',
+            'cv.selected-projects': 'Proyek pilihan',
+            'cv.selected-projects-note': 'Keputusan arsitektur di balik masing-masing ada di ',
+            'cv.education': 'Pendidikan',
+            'cv.in-progress': 'sedang berlangsung',
+            'cv.certs': 'Sertifikasi',
+            'cv.certs-note': 'ID kredensial tertaut ke verifikasi jika penyedia menyediakannya.',
+            '404.status': 'Status',
+            '404.not-found': 'Tidak ditemukan',
+            '404.site': 'Situs',
+            '404.action': 'Kembali ke beranda',
+            '404.error': 'Kesalahan 404',
+            '404.heading': 'Halaman tidak ditemukan',
+            '404.desc': 'Tidak ada yang ada di alamat ini. Mungkin telah dipindahkan, atau mungkin tidak pernah ada.',
+            '404.index': 'Beranda',
+            '404.work': 'Karya',
+            'label.discipline': 'Disiplin',
+            'label.focus': 'Fokus',
+            'label.location': 'Lokasi',
+            'label.available': 'Tersedia',
+            'label.name': 'Nama',
+            'label.role': 'Peran',
+            'label.email': 'Email',
+            'label.site': 'Situs',
+            'rail.sections': 'Bagian',
+            'instrument.station': 'Stasiun, titik kontrol yang ditempati (STN 01)',
+            'instrument.open': 'Titik terbuka, dihitung tetapi tidak ditempati (OPN 02)',
+            'instrument.cross': 'Persilangan grid, titik potong dua garis (X 03)',
+            'instrument.bench': 'Benchmark, titik dengan titik pusat (BNC 04)',
+            'instrument.tri': 'Stasiun triangulasi (TRI 05)',
+            'footer.site': 'Situs',
+            'theme.toggle': 'Tema terang',
+            'lang.label': 'Bahasa',
+            'lang.id': 'Bahasa Indonesia',
+            'lang.en': 'Bahasa Inggris',
+            'contact.email-label': 'Email',
+            'contact.response': 'Respons',
+            'contact.timezone': 'Zona waktu',
+            'contact.available': 'Tersedia',
+            'contact.local': 'lokal',
+            'contact.copied-clipboard': 'disalin ke papan klip',
+            'work.project': 'proyek',
+            'work.projects': 'proyek',
+            'work.back': 'Karya',
+            'work.stack-heading': 'Stack',
+            'work.prev': 'Sebelumnya',
+            'work.next': 'Berikutnya',
+            'work.case-studies-aria': 'Studi kasus',
+            'work.section-link': 'Tautan ke bagian ini',
+            'credential.expired': 'kedaluwarsa',
+            'credential.verify': 'Verifikasi',
+            'decision.rejected': 'Ditolak',
+            'decision.link': 'Tautan ke keputusan',
+            'exhibit.rejected': 'Ditolak',
+            'exhibit.shipped': 'Dikirim'
+          }
+        };
+
+        function applyLang() {
+          var lang = stored();
+          root.setAttribute('data-lang', lang);
+          root.setAttribute('lang', lang === 'id' ? 'id' : 'en');
+
+          /* Sync toggle buttons. */
+          var btns = document.querySelectorAll('[data-lang]');
+          btns.forEach(function (btn) {
+            var match = btn.dataset.lang === lang;
+            btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+          });
+
+          /* Translate every [data-t] element in the document. */
+          var strings = dict[lang] || dict.en;
+          document.querySelectorAll('[data-t]').forEach(function (el) {
+            var key = el.getAttribute('data-t');
+            if (key && key in strings) {
+              el.textContent = strings[key];
+            }
+          });
+
+          /* Translate title attributes via data-t-title. */
+          document.querySelectorAll('[data-t-title]').forEach(function (el) {
+            var key = el.getAttribute('data-t-title');
+            if (key && key in strings) {
+              el.setAttribute('title', strings[key]);
+            }
+          });
+
+          /* Translate aria-label attributes via data-t-aria. */
+          document.querySelectorAll('[data-t-aria]').forEach(function (el) {
+            var key = el.getAttribute('data-t-aria');
+            if (key && key in strings) {
+              el.setAttribute('aria-label', strings[key]);
+            }
+          });
+        }
+
+        applyLang();
+
+        /* Listeners are bound once for the session — same guard pattern
+           as the theme script. */
+        if (!window.__sheetLangBound) {
+          window.__sheetLangBound = true;
+          document.addEventListener('astro:after-swap', applyLang);
+          document.addEventListener('astro:page-load', applyLang);
+          document.addEventListener('sheet:lang', applyLang);
+        }
+      })();
+    </script>
+
+    <SEO title={title} description={description} type={type} />
+
+    <ClientRouter />
+  </head>
+
+  <body class="flex min-h-svh flex-col bg-page font-serif text-body text-tx-1">
+    {/* REVISION-03 §6.2 — FIRST child of <body>, and it has to stay first.
+        Both texture layers are fixed at z-index 0; `main` and `footer` below
+        are position:relative with z-index auto, which puts them in the same
+        painting layer and lets tree order decide. Move this after them and the
+        grain lands on top of the type. */}
+    <Grain grid={grid} />
+    {/* CLAUDE.md §2.1 — the drift field rides with the drafting grid: both are
+        the home page's, not the site's, and both are masked to the header. */}
+    {grid && <Drift />}
+
+    <a
+      href="#main"
+      class="absolute left-s4 top-s4 z-50 -translate-y-s10 border border-rule bg-sheet px-s4 py-s2 font-mono text-micro uppercase text-tx-1 focus:translate-y-0"
+      data-t="skip"
+    >
+      Skip to content
+    </a>
+
+    <div class="ticks" aria-hidden="true" transition:persist="ticks">
+      <span></span><span></span><span></span><span></span>
+    </div>
+
+    {/* The X half of the cursor readout. Its Y counterpart lives on the rail
+        (Rail.astro), and one rAF loop in src/lib/motion.ts drives both — see
+        the note there on why the sheet needs a scale on each axis rather than
+        one tick that follows the mouse.
+
+        Hidden below --breakpoint-rail so it never appears without the rail
+        tick it is one half of. transition:persist keeps the loop's element
+        across navigation, exactly as the rail tick does. */}
+    <span
+      class="cursor-rule hidden rail:block"
+      data-cursor-rule
+      aria-hidden="true"
+      transition:persist="cursor-rule"></span>
+
+    <Rail sections={sections} />
+
+    {/* REVISION-06 — the note gutter is applied here, and it had never been
+        applied anywhere. --spacing-note-gutter has existed in @theme since
+        REVISION-01 A8 (rail + marginalia + gap = 204px) and no template ever
+        consumed it, so `main` kept the plain 64px rail padding at every width.
+
+        The consequence was that every marginalia note and every section number
+        on the site rendered at `left: -76px` — present in the DOM, correctly
+        styled, display:block, and clipped entirely off the left edge by
+        `.main { overflow-x: clip }`. Two components whose whole purpose is to
+        hang in a left gutter, on a sheet that had no left gutter to hang them
+        in. They have never once been visible.
+
+        Nothing overflows as a result: every wide element is `max-width`, which
+        caps rather than forces, and the exhibit block's first track is
+        minmax(0, 1fr). Measured at 1180 / 1280 / 1440 / 1600 — document
+        scrollWidth equals innerWidth at all four. */}
+    <main id="main" tabindex="-1" class="main relative flex-1 px-s5 rail:pl-rail note:pl-note-gutter">
+      <slot />
+    </main>
+
+    <footer class="relative mt-s9 border-t border-rule px-s5 rail:pl-rail">
+      <div class="flex flex-wrap items-baseline justify-between gap-s4 py-s5">
+        <p class="flex flex-wrap gap-x-s3 gap-y-s2 font-mono text-micro uppercase text-tx-3">
+          <span class="text-tx-2">{profile.name}</span>
+          <span aria-hidden="true">·</span>
+          <span>{profile.role}</span>
+          <span aria-hidden="true">·</span>
+          <span>{profile.location}, {profile.country}</span>
+        </p>
+
+        <nav class="flex flex-wrap gap-s5 font-mono text-micro uppercase text-tx-3" aria-label="Site">
+          <a href="/" class="link text-tx-2" data-t="footer.index">Index</a>
+          <a href="/work" class="link text-tx-2" data-t="footer.work">Work</a>
+          <a href="/cv" class="link text-tx-2" data-t="footer.cv">CV</a>
+          <a href={`mailto:${profile.email}`} class="link text-tx-2" data-t="footer.email">Email</a>
+          {links.map((entry) => (
+            <a href={entry.href} rel="me noopener" class="link text-tx-2">
+              {entry.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </footer>
+
+    {/* REVISION-06 — fixed chrome, not footer content. It sat at the end of the
+        row above, where the footer's own padding landed it inside the
+        bottom-right registration tick. It is an instrument like the rail and
+        the corner ticks, and it now sits in the same layer as them. */}
+    <ThemeToggle />
+    <LangToggle />
+
+    <script>
+      import '../lib/motion';
+    </script>
+  </body>
+</html>
+
+<style>
+  /* No route may scroll sideways. The exhibits and diagrams are deliberately
+     wider than a phone and scroll inside their own frames, which is correct —
+     but a table's intrinsic width still leaks into the page's scrollable
+     overflow even when an ancestor clips it, and /work/sistor scrolled 71px at
+     390px because of the ledger exhibit.
+
+     `clip` rather than `hidden`: hidden would make <main> a scroll container,
+     which would break the sticky spec strip on every case study. `clip` clips
+     without creating one, so the strip keeps sticking to the viewport.
+
+     This is containment, not a cure. The frames still scroll their own content;
+     this only guarantees the document itself never does. */
+  .main {
+    overflow-x: clip;
+  }
+
+  /* docs/DESIGN.md §4 — registration ticks: 11px corner marks at all four
+     corners, 18px inset, accent at 50% opacity.
+
+     ── REVISION-06, motion catalogue row 35 ────────────────────────────
+     The arms draw out of each corner once, after the header stack has
+     finished. This is one of the two rows in this revision that is NOT a
+     response to the reader, so it owes an argument:
+
+     The ticks are the frame of the sheet. A drawing is drawn and then framed,
+     never framed and then drawn, and on this page the frame was the only thing
+     that arrived already finished while the content it registers was still
+     coming in — which is precisely backwards. --tick-draw-delay is set past
+     the end of the header stagger for that reason.
+
+     It costs nothing beyond first paint: the element carries
+     transition:persist, so it survives navigation and the animation plays once
+     per session, not once per page. Width and height rather than a transform,
+     because a scaled 1px border renders as a grey smear at fractional
+     lengths — the same reason the drift field plots on whole pixels. */
+  .ticks span {
+    position: fixed;
+    width: var(--tick-size);
+    height: var(--tick-size);
+    border: 0 solid var(--accent);
+    opacity: var(--tick-opacity);
+    pointer-events: none;
+    animation: tick-draw var(--tick-draw) var(--ease-out) var(--tick-draw-delay) both;
+  }
+
+  /* `both` holds the opening frame through the delay and lands on the resting
+     values declared above, so the 11px and the 0.5 are still written once. */
+  @keyframes tick-draw {
+    from {
+      width: 0;
+      height: 0;
+      opacity: 0;
+    }
+  }
+
+  /* ── The X scale of the cursor readout ───────────────────────────────
+     A hairline hanging from the top edge of the sheet, tracking the pointer's
+     X while the rail tick tracks its Y. Both lengthen over anything clickable,
+     so the pair reports position and target at once.
+
+     `top: 0` rather than an inset: it reads as a mark on the sheet's edge,
+     which is where a drawing carries its scale. z-10 puts it with the rail and
+     under the skip link. */
+  .cursor-rule {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    width: var(--hairline);
+    height: var(--rail-tick-w);
+    background-color: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform;
+    /* Never `all`: the rAF loop writes `transform` every frame, and a
+       transition on it would fight the lerp and turn a tracking mark into a
+       lagging one. */
+    transition:
+      height var(--d-base) var(--ease-out),
+      background-color var(--d-base) var(--ease-out);
+  }
+
+  /* Hidden until the first mousemove primes it, so it never sits in the
+     top-left corner waiting. */
+  .cursor-rule[data-live] {
+    opacity: 1;
+  }
+
+  .cursor-rule[data-over] {
+    height: var(--cursor-w-active);
+  }
+
+  /* The loop never starts under reduced motion, so the mark never gets
+     `data-live` and is already absent. This makes that explicit rather than
+     leaving it to an implementation detail in motion.ts. */
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-rule {
+      display: none;
+    }
+  }
+
+  /* Nothing may be left invisible: under reduced motion the global rule
+     collapses the duration to --d-instant, and `both` resolves to the final
+     frame — the ticks are simply there, which is the correct resting state. */
+  .ticks span:nth-child(1) {
+    top: var(--tick-inset);
+    left: var(--tick-inset);
+    border-width: var(--hairline) 0 0 var(--hairline);
+  }
+  .ticks span:nth-child(2) {
+    top: var(--tick-inset);
+    right: var(--tick-inset);
+    border-width: var(--hairline) var(--hairline) 0 0;
+  }
+  .ticks span:nth-child(3) {
+    bottom: var(--tick-inset);
+    left: var(--tick-inset);
+    border-width: 0 0 var(--hairline) var(--hairline);
+  }
+  .ticks span:nth-child(4) {
+    bottom: var(--tick-inset);
+    right: var(--tick-inset);
+    border-width: 0 var(--hairline) var(--hairline) 0;
+  }
+</style>

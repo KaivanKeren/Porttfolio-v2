@@ -1,0 +1,215 @@
+---
+/**
+ * An interface exhibit — REVISION-03 §4.2.
+ *
+ * The site claims interface ability and, before this revision, showed no
+ * interface. It also ships no images at all (§6.8), so an exhibit is one of
+ * three things, in descending order of how much it proves:
+ *
+ *   live       a real, working fragment of the interface
+ *   wireframe  hand-authored SVG line art — structure and intent
+ *   fragment   a component rebuilt in markup: real error, focus and disabled
+ *              states, static, no JS
+ *
+ * The frame is deliberately the quietest thing on the page: flat on --sheet,
+ * one hairline, no radius, no shadow, no device frame, no tilt. REVISION-03
+ * §6.1 is what makes that work — the non-negotiables in CLAUDE.md §2 govern
+ * site chrome, not displayed work, so a component reproducing a product's
+ * interface may carry that product's own radius and colour. The frame stays
+ * square and quiet, which is exactly what makes the work inside it read as the
+ * subject.
+ *
+ * The caption is required by the schema and is not decoration: it states what
+ * the exhibit is and which decision it shows. An uncaptioned exhibit is
+ * ornament, and REVISION-03 §10 says ornament gets cut.
+ *
+ * The container reserves its height before anything paints or mounts. This is
+ * where CLS breaks on a page like this, and CLS stays at exactly 0.
+ */
+import { exhibit as wireframeSource } from '../lib/svg';
+import FieldStates from './exhibits/FieldStates.astro';
+import SortHeader from './exhibits/SortHeader.astro';
+import StockLedger from './exhibits/StockLedger.astro';
+import OrderFlow from './exhibits/OrderFlow.astro';
+
+export interface ExhibitSpec {
+  kind: 'live' | 'wireframe' | 'fragment';
+  slug: string;
+  caption: string;
+  pairs?: string;
+  note?: string;
+}
+
+interface Props {
+  exhibit: ExhibitSpec;
+  /** Set on the "before" half of a pair, which is drawn one step quieter. */
+  muted?: boolean;
+}
+
+const { exhibit, muted = false }: Props = Astro.props;
+
+/* Static registries rather than a dynamic import: these are the two forms that
+   are components rather than files, there are four of them, and a lookup table
+   that fails at build is better than one that fails at request time. */
+const FRAGMENTS = {
+  'field-states': FieldStates,
+  'sort-header': SortHeader,
+} as const;
+
+const LIVE = {
+  'stock-ledger': StockLedger,
+  'order-flow': OrderFlow,
+} as const;
+
+const Fragment = FRAGMENTS[exhibit.slug as keyof typeof FRAGMENTS];
+const Live = LIVE[exhibit.slug as keyof typeof LIVE];
+
+if (exhibit.kind === 'fragment' && Fragment === undefined) {
+  throw new Error(
+    `Unknown fragment exhibit "${exhibit.slug}". Add it to the FRAGMENTS ` +
+      'registry in src/components/Exhibit.astro and build the component in ' +
+      'src/components/exhibits/.',
+  );
+}
+
+if (exhibit.kind === 'live' && Live === undefined) {
+  throw new Error(
+    `Unknown live exhibit "${exhibit.slug}". Add it to the LIVE registry in ` +
+      'src/components/Exhibit.astro, and put its behaviour in ' +
+      'src/lib/exhibits/<slug>.ts so it stays out of the page bundle.',
+  );
+}
+
+const wireframe = exhibit.kind === 'wireframe' ? wireframeSource(exhibit.slug) : null;
+---
+
+<figure class:list={['exhibit', muted && 'muted']}>
+  <div class="frame">
+    {wireframe !== null && <div class="drawing" set:html={wireframe} />}
+    {Fragment !== undefined && exhibit.kind === 'fragment' && <Fragment />}
+    {Live !== undefined && exhibit.kind === 'live' && <Live />}
+  </div>
+  <figcaption class="caption">{exhibit.caption}</figcaption>
+</figure>
+
+<script>
+  /* The `client:visible` equivalent for a site with no component runtime.
+     CLAUDE.md §3 rules out React, and Astro's client:* directives only apply to
+     framework components — so hydration here is a nine-line loader plus a
+     dynamic import, which is what client:visible is underneath anyway.
+
+     import.meta.glob is deliberately NOT eager: each behaviour module becomes
+     its own chunk and is fetched only when its exhibit approaches the viewport.
+     A case-study route therefore ships this loader and nothing else until the
+     reader scrolls to the exhibit, and / — which has no exhibits — ships
+     neither. That is what keeps the §7 budget of zero added JS on / true.
+
+     The loader is inert on a page with no live exhibit, which is every page but
+     two, so importing Exhibit.astro for a wireframe costs a few hundred bytes
+     and no work. */
+  const behaviours = import.meta.glob<{ mount: (host: HTMLElement) => void }>(
+    '../lib/exhibits/*.ts',
+  );
+
+  /* One observer for the page, disconnected before each rebind: with
+     <ClientRouter /> this module runs once for the whole session, and a fresh
+     observer per navigation would leak one per page visited. */
+  let observer: IntersectionObserver | null = null;
+
+  function arm(): void {
+    observer?.disconnect();
+    observer = null;
+
+    const hosts = document.querySelectorAll<HTMLElement>('[data-live-exhibit]');
+    if (hosts.length === 0) return;
+
+    /* Mount slightly before the frame is on screen, so the reader never sees
+       the resting markup swap under them. The frame's height is reserved by
+       --exhibit-min-h either way, so nothing moves. */
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          io.unobserve(entry.target);
+
+          const host = entry.target as HTMLElement;
+          const name = host.dataset.liveExhibit;
+          const load = behaviours[`../lib/exhibits/${name}.ts`];
+          if (load === undefined) continue;
+
+          void load().then((module) => {
+            module.mount(host);
+          });
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+
+    observer = io;
+    hosts.forEach((host) => io.observe(host));
+  }
+
+  document.addEventListener('astro:page-load', arm);
+</script>
+
+<style>
+  /* §6.6 — flat on --sheet, 1px rule, no radius, no shadow, no device frame.
+     The height floor is the CLS guarantee: a live exhibit mounts on visibility
+     and a wireframe paints after its SVG, and neither may move the page. */
+  .frame {
+    min-height: var(--exhibit-min-h);
+    padding: var(--exhibit-pad);
+    background-color: var(--sheet);
+    border: var(--rule-hair);
+    overflow-x: auto;
+    transition: border-color var(--d-base) var(--ease-out);
+  }
+
+  /* REVISION-04, motion catalogue row 30. A live exhibit is a set of controls
+     embedded in a document, and a keyboard reader who tabs into one currently
+     gets a focus ring on a button with no signal that they have entered a
+     different context — and no signal, when they tab out again, that they have
+     left it. The frame's own hairline takes the key colour while focus is
+     inside it, which is the container-level state the ring cannot express.
+
+     This is the one exhibit interaction that is not for the mouse: it is
+     :focus-within only, deliberately, because a hover version would light the
+     frame up every time the pointer crossed the page.
+
+     Non-negotiable 16 holds — it is still a flat 1px rule and still has no
+     shadow and no glow. Only the colour of the existing rule changes. */
+  .frame:focus-within {
+    border-color: var(--key-dim);
+  }
+
+  /* The "before" half of a before/after pair. One step quieter, so the eye
+     lands on the shipped version — the difference is the argument, and in
+     wireframe form it is not obscured by styling. */
+  .muted .frame {
+    background-color: transparent;
+  }
+
+  .drawing :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .caption {
+    margin-top: var(--spacing-s3);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: var(--text-micro--letter-spacing);
+    text-transform: uppercase;
+    color: var(--tx-3);
+    text-wrap: balance;
+    transition: color var(--d-base) var(--ease-out);
+  }
+
+  /* The caption states which decision the exhibit shows, so it is the line a
+     reader who has just tabbed in wants to read. It lifts with the frame. */
+  .exhibit:focus-within .caption {
+    color: var(--tx-2);
+  }
+</style>

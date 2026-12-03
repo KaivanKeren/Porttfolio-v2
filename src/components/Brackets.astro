@@ -1,0 +1,70 @@
+---
+/**
+ * REVISION-01 B3 — four L-shaped corner brackets in place of a full border.
+ * Same registration-mark language as the page corners in Base.astro, and it
+ * lightens the two heaviest blocks on the home page.
+ *
+ * Drop inside any `position: relative` container. Purely decorative, so it is
+ * hidden from assistive technology.
+ *
+ * REVISION-06, motion catalogue row 37 — the arms extend when the block they
+ * register is hovered, or when anything inside it takes focus. The registration
+ * language already says "this object is a registered object"; extending says
+ * "this one, now", which is the difference between a mark and a pointer.
+ *
+ * The rule is written from the PARENT's side (`:global(*:hover) > .brackets`)
+ * rather than as a prop, because the two callers name their containers
+ * differently — `.bracketed` in TitleBlock and `.contact-spec` on / — and a
+ * component that has to be told which parent it is in is a component with a
+ * parameter it should not need. The child combinator is doing real work: it
+ * restricts the match to the element the brackets are actually registering,
+ * not to every hovered ancestor up the tree.
+ */
+---
+
+<span class="brackets" aria-hidden="true">
+  <span></span><span></span><span></span><span></span>
+</span>
+
+<style>
+  .brackets span {
+    position: absolute;
+    width: var(--bracket-arm);
+    height: var(--bracket-arm);
+    border: 0 solid var(--rule-strong);
+    transition:
+      width var(--d-base) var(--ease-out),
+      height var(--d-base) var(--ease-out),
+      border-color var(--d-base) var(--ease-out);
+  }
+
+  /* Row 37. --key-dim rather than --key: the brackets frame the block, they do
+     not mark a value inside it, and a full-strength accent on four corners
+     would out-shout every row of content they surround. */
+  :global(*:hover) > .brackets span,
+  :global(*:focus-within) > .brackets span {
+    width: var(--bracket-arm-active);
+    height: var(--bracket-arm-active);
+    border-color: var(--key-dim);
+  }
+  .brackets span:nth-child(1) {
+    top: 0;
+    left: 0;
+    border-width: var(--hairline) 0 0 var(--hairline);
+  }
+  .brackets span:nth-child(2) {
+    top: 0;
+    right: 0;
+    border-width: var(--hairline) var(--hairline) 0 0;
+  }
+  .brackets span:nth-child(3) {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 var(--hairline) var(--hairline);
+  }
+  .brackets span:nth-child(4) {
+    bottom: 0;
+    right: 0;
+    border-width: 0 var(--hairline) var(--hairline) 0;
+  }
+</style>

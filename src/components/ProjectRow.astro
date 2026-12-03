@@ -1,0 +1,249 @@
+---
+/**
+ * The index row — docs/DESIGN.md §7. One `<a>`, so one tab stop.
+ * Motion: row 4 (detail, component CSS below), rows 5 and 6 (utilities),
+ * row 18 (the schematic draw, inside Schematic.astro).
+ * Every hover state is paired with :focus-within, per CLAUDE.md §6.
+ *
+ * REVISION-01 A3 and A4 both land in the expanded region: one metric with a
+ * number in it, and a three-to-five node schematic. A3 is the highest-value
+ * item in that revision — it turns a list of names into evidence at a cost of
+ * one line per project.
+ *
+ * REVISION-06 adds rows 33 and 34. The row is the single most important control
+ * on the site — it is how a reader gets from the index to the case studies the
+ * whole sheet exists to show them — and it was carrying three gestures that all
+ * said the same thing at the same moment: tick grows, title travels, tagline
+ * travels. Row 33 gives the row a surface, so the reader can see the extent of
+ * the thing they are about to click; row 34 lets the stack tags arrive in
+ * order behind the schematic that is already drawing itself.
+ */
+import Schematic from './Schematic.astro';
+
+interface Props {
+  title: string;
+  /** Indonesian counterpart; hidden by CSS until data-lang="id". */
+  titleId?: string;
+  tagline: string;
+  taglineId?: string;
+  year: number;
+  href: string;
+  tags: string[];
+  detail: string;
+  detailId?: string;
+  /** REVISION-01 A3 — one short fact with a number in it. */
+  metric?: string;
+  metricId?: string;
+  /** Looks up _schematics/<slug>.svg; omitted where no honest schematic fits. */
+  slug?: string;
+}
+
+const {
+  title,
+  titleId,
+  tagline,
+  taglineId,
+  year,
+  href,
+  tags,
+  detail,
+  detailId,
+  metric,
+  metricId,
+  slug,
+}: Props = Astro.props;
+---
+
+<a href={href} class="group block py-s5">
+  <div class="flex items-baseline gap-s4">
+    <span
+      class="block h-px w-row-tick shrink-0 bg-rule-strong transition-all duration-(--d-slow) ease-out group-hover:w-row-tick-active group-hover:bg-accent group-focus-within:w-row-tick-active group-focus-within:bg-accent"
+      aria-hidden="true"></span>
+
+    <h3
+      class="flex-1 font-mono text-h3 text-tx-1 transition duration-(--d-slow) ease-out group-hover:translate-x-row-shift group-hover:text-accent group-focus-within:translate-x-row-shift group-focus-within:text-accent"
+    >
+      <span data-lang-only="en">{title}</span>
+      {titleId && <span data-lang-only="id">{titleId}</span>}
+    </h3>
+
+    <span
+      class="shrink-0 font-mono text-data text-tx-3 transition duration-(--d-slow) ease-out group-hover:text-tx-2 group-focus-within:text-tx-2"
+      >{year}</span
+    >
+  </div>
+
+  <p
+    class="mt-s2 pl-s5 max-w-prose-measure text-small text-tx-2 transition duration-(--d-slow) ease-out group-hover:translate-x-row-shift group-focus-within:translate-x-row-shift"
+  >
+    <span data-lang-only="en">{tagline}</span>
+    {taglineId && <span data-lang-only="id">{taglineId}</span>}
+  </p>
+
+  <div class="detail pl-s5">
+    <div>
+      <p class="mt-s3 max-w-prose-measure text-small text-tx-2">
+        <span data-lang-only="en">{detail}</span>
+        {detailId && <span data-lang-only="id">{detailId}</span>}
+      </p>
+
+      <div class="expanded mt-s4 flex flex-wrap items-start gap-s5">
+        {slug && <Schematic slug={slug} />}
+
+        <div class="flex-1">
+          {
+            metric && (
+              <p class="metric font-mono text-data text-tx-1">
+                <span class="mark" aria-hidden="true" />
+                <span data-lang-only="en">{metric}</span>
+                {metricId && <span data-lang-only="id">{metricId}</span>}
+              </p>
+            )
+          }
+
+          <ul class="mt-s3 flex flex-wrap gap-s2">
+            {
+              tags.map((tag, index) => (
+                <li
+                  class="tag border border-rule px-s2 py-tag font-mono text-micro uppercase text-tx-3"
+                  style={`--i:${index}`}
+                >
+                  {tag}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</a>
+
+<style>
+  /* REVISION-01 B1 — rows sit inside one block, so they take the hairline
+     weight rather than the section divider. */
+  .group {
+    border-bottom: var(--rule-hair);
+    /* Row 33 needs both: `relative` to hang the wash on, and `isolate` so the
+       wash's negative z-index cannot escape behind the page itself. */
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* ── REVISION-06, motion catalogue row 33 — the index-row wash ────────
+     The row bleeds one step past the text column on both sides and fills with
+     --sheet. It is the only fill-on-hover on the site and it is deliberate:
+     the row is a large, irregular hit area whose extent was invisible until
+     you clicked it, and three growing ticks would not have told the reader
+     where its edges are. A surface does.
+
+     --sheet against --page is one step, which on this palette is a difference
+     of about six values. If it reads as a highlight rather than as a sheet
+     lifting, it is too strong — the same one-way calibration rule the grain
+     and the drift field are held to. */
+  .group::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: calc(var(--row-wash-inset) * -1);
+    background-color: var(--sheet);
+    opacity: 0;
+    transition: opacity var(--d-base) var(--ease-out);
+  }
+
+  .group:hover::before,
+  .group:focus-within::before {
+    opacity: 1;
+  }
+
+  /* Motion catalogue row 4 — grid-template-rows 0fr→1fr, never a measured
+     height and never a guessed max-height. */
+  .detail {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--d-slow) var(--ease-out);
+  }
+
+  .detail > * {
+    overflow: hidden;
+  }
+
+  .group:hover .detail,
+  .group:focus-within .detail {
+    grid-template-rows: 1fr;
+  }
+
+  /* A3 — the metric reuses the row's own leading-tick language rather than
+     introducing a label, so it reads as measurement and not as a caption. */
+  .metric {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-s3);
+  }
+
+  .mark {
+    display: block;
+    flex-shrink: 0;
+    width: var(--row-tick-w);
+    height: var(--hairline);
+    background-color: var(--accent-dim);
+    translate: 0 -0.35em;
+    transition:
+      width var(--d-slow) var(--ease-out),
+      background-color var(--d-slow) var(--ease-out);
+  }
+
+  /* The metric's own tick answers with the row's, one step behind the leading
+     one. It is the same gesture at the same duration, so the two read as one
+     movement across the row rather than as two components reacting. */
+  .group:hover .mark,
+  .group:focus-within .mark {
+    width: var(--row-tick-w-active);
+    background-color: var(--accent);
+  }
+
+  /* ── REVISION-06, motion catalogue row 34 — the stack tags ────────────
+     Not the indiscriminate scroll-fade CLAUDE.md §2 rule 7 forbids, and the
+     distinction is the trigger: this fires because the reader opened the row,
+     it runs once per open, and it finishes inside the expansion it belongs to.
+     Nothing here is watching the viewport.
+
+     The delay is on the OPEN rule only. Closing, every tag leaves together —
+     a staggered exit is a row that is still tidying itself up after the
+     pointer has gone somewhere else. */
+  .tag {
+    opacity: 0;
+    translate: calc(var(--tag-shift) * -1) 0;
+    transition:
+      opacity var(--d-base) var(--ease-out),
+      translate var(--d-base) var(--ease-out);
+  }
+
+  .group:hover .tag,
+  .group:focus-within .tag {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: calc(var(--tag-stagger) * var(--i));
+  }
+
+  /* Nothing may be left invisible, and a reader who asked for less motion is
+     not asking to lose the stack list. The tags are inside the collapsed
+     region either way, so this only governs how they arrive once it opens. */
+  @media (prefers-reduced-motion: reduce) {
+    .tag {
+      opacity: 1;
+      translate: none;
+      transition-delay: 0ms !important;
+    }
+  }
+
+  /* REVISION-03 §6.8 — a reader who has asked for more contrast has asked for
+     no surfaces they did not ask for. The row keeps every tick and every
+     colour change; it simply loses the wash. */
+  @media (prefers-contrast: more) {
+    .group::before {
+      display: none;
+    }
+  }
+</style>

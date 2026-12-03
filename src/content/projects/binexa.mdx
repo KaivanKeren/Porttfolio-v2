@@ -1,0 +1,29 @@
+---
+# ─────────────────────────────────────────────────────────────────────────────
+# Frontmatter feeds the index rows, /work and the social cards. See CONTENT.md
+# before changing a fact; a metric must be a number you would defend out loud.
+# ─────────────────────────────────────────────────────────────────────────────
+title: Binexa
+tagline: 'Waste-sorting hardware reporting telemetry to a dashboard.'
+problem: 'Bin fill and sorting events had to travel from ESP32 hardware to a dashboard; 1 lost MQTT message could leave a reading stale with nobody watching.'
+year: 2026
+role: 'Firmware, backend, dashboard'
+stack:
+  - ESP32
+  - MQTT
+  - Python
+  - Laravel
+  - PostgreSQL
+featured: true
+order: 4
+metric: '4 stages, sensor to dashboard'
+mockup: /mockups/binexa.png
+---
+
+## The project
+
+Binexa reads waste-sorting hardware and puts the readings on a dashboard. Each bin reports its state from an ESP32 over MQTT; a Python consumer writes the telemetry into PostgreSQL; the dashboard reads the latest state per bin. Four stages, one path — there is no second source for what a bin is showing.
+
+The interesting part is what a reading means when the link is not perfect. A bin that has not reported recently is shown as stale rather than as empty: the dashboard has to say when it last heard from a station, because a quiet sensor is not the same as an empty bin. Sorting events keep their own record, so the dashboard can show what was put where without turning the latest fill level into a history it cannot support.
+
+The chain is deliberately small — ESP32, MQTT, Python, PostgreSQL — and runs on one server without an operations team. It is the same constraint as the rest of the work: one place to deploy, one place to look when something stops reporting.

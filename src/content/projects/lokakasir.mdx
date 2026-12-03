@@ -1,0 +1,28 @@
+---
+# ─────────────────────────────────────────────────────────────────────────────
+# Frontmatter feeds the index rows, /work and the social cards. See CONTENT.md
+# before changing a fact; a metric must be a number you would defend out loud.
+# ─────────────────────────────────────────────────────────────────────────────
+title: LokaKasir
+tagline: 'POS to financial management, on one operational system for a retail business.'
+problem: 'Checkout, stock control and financial reporting had to become 1 operational system for a retail business that needed real-time totals.'
+year: 2025
+role: 'Architecture, backend, deployment'
+stack:
+  - PostgreSQL
+  - ASP.NET
+  - React
+  - Nginx
+featured: true
+order: 0
+metric: '1 system, POS to ledger'
+mockup: /mockups/lokakasir.png
+---
+
+## The project
+
+Loka Cashier is an enterprise-grade software system comprehensively designed to automate, integrate, and streamline the entire operational chain of a commercial business — from Point of Sale (POS) transactions through to advanced financial management.
+
+The system is specifically engineered for small-to-large scale businesses that demand high accuracy, fast transaction processing, and real-time data transparency.
+
+The chain starts at the point of sale, where a transaction has to be fast and the stock it consumes has to be right. From there the same records feed inventory and the financial side, so the totals on the screen and the ledger agree without a second entry at the end of the day. PostgreSQL holds the records and enforces the write rules, Go serves the API, Astro renders the operator screens, and nginx and Docker keep the deployment on one server.

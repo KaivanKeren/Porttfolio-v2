@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Index-row schematic — Order QR Cafe (REVISION-01 A4).
+  Token colours only; inlined by src/lib/svg.ts so `var(--…)` resolves.
+  Every stroke carries pathLength="1" so motion catalogue row 18 can animate
+  stroke-dashoffset uniformly, whatever the real path length is.
+
+  Five nodes is the ceiling: a project that honestly needs more has its
+  diagram on the case-study page instead.
+-->
+<svg viewBox="0 0 220 64" width="220" height="64" role="img"
+     aria-labelledby="order-qr-cafe-schematic-title" xmlns="http://www.w3.org/2000/svg"
+     class="schematic">
+  <title id="order-qr-cafe-schematic-title">A scanned code resolves a tenant, the order reaches the kitchen.</title>
+  <g class="node" style="--n:0">
+    <path d="M2 12 H58 V36 H2 Z" pathLength="1" fill="var(--sheet)"
+          stroke="var(--rule-strong)" stroke-width="1" />
+    <text x="30" y="50">QR</text>
+  </g>
+  <g class="node" style="--n:1">
+    <path d="M82 12 H138 V36 H82 Z" pathLength="1" fill="var(--sheet)"
+          stroke="var(--rule-strong)" stroke-width="1" />
+    <text x="110" y="50">TENANT</text>
+  </g>
+  <g class="node" style="--n:2">
+    <path d="M162 12 H218 V36 H162 Z" pathLength="1" fill="var(--sheet)"
+          stroke="var(--rule-strong)" stroke-width="1" />
+    <text x="190" y="50">KITCHEN</text>
+  </g>
+  <g class="link" style="--n:1">
+    <path d="M58 24 H80" pathLength="1" fill="none"
+          stroke="var(--rule)" stroke-width="1" />
+    <path d="M76 21 L80 24 L76 27" pathLength="1"
+          fill="none" stroke="var(--rule)" stroke-width="1" />
+  </g>
+  <g class="link" style="--n:2">
+    <path d="M138 24 H160" pathLength="1" fill="none"
+          stroke="var(--rule)" stroke-width="1" />
+    <path d="M156 21 L160 24 L156 27" pathLength="1"
+          fill="none" stroke="var(--rule)" stroke-width="1" />
+  </g>
+  <style>
+    .schematic { font-family: var(--font-mono); }
+    .schematic text {
+      font-size: 8px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      fill: var(--tx-3);
+      text-anchor: middle;
+    }
+  </style>
+</svg>

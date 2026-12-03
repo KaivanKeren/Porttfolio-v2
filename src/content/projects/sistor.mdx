@@ -1,0 +1,28 @@
+---
+# ─────────────────────────────────────────────────────────────────────────────
+# Frontmatter feeds the index rows, /work and the social cards. See CONTENT.md
+# before changing a fact; a metric must be a number you would defend out loud.
+# ─────────────────────────────────────────────────────────────────────────────
+title: SISTOR
+tagline: 'FIFO costing and stock movement across multiple warehouses.'
+problem: 'FIFO costing across several warehouses left one stock balance hiding multiple cost layers; 2 receipts at different prices changed the value of every issue.'
+year: 2026
+role: 'Architecture, backend, deployment'
+stack:
+  - PostgreSQL
+  - ASP.NET
+  - React
+  - Nginx
+featured: true
+order: 1
+metric: '1 costing rule across warehouses'
+mockup: /mockups/sistor.png
+---
+
+## The project
+
+SISTOR keeps stock and its cost together. It records what moves into and out of each warehouse, then values what is left using FIFO: the oldest units are consumed first, so a balance is a stack of cost layers rather than a single price. That matters when the same item is bought twice at different prices — an issue has to carry the older cost with it, or the value on hand drifts away from what was actually paid.
+
+It is built for the person who has to close the books, not only for the person moving boxes. PostgreSQL holds the receipts, issues and cost layers, with the costing rules enforced in the database so a second client cannot write a balance that ignores FIFO. Go serves the movements, while Docker and nginx keep the whole system on one server — the constraint every project on this site is built against.
+
+The stock list is the main screen: a ruled table of items with on-hand counts and values, and one row opened onto the FIFO layers behind its value. When an item has no stock, its layer control is disabled rather than shown empty, because there is nothing left to cost.

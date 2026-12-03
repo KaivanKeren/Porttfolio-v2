@@ -1,0 +1,160 @@
+---
+/**
+ * REVISION-01 A5 — the trajectory strip.
+ * A drafting dimension line spanning the content column, with year ticks and
+ * three or four short labels. It belongs to the design language rather than
+ * being imported into it, and it gives the page the wide horizontal element it
+ * otherwise lacks entirely.
+ *
+ * The final tick carries the accent because "where this is now" is state, which
+ * is the only thing the accent is allowed to mark (docs/DESIGN.md §2).
+ */
+export interface Milestone {
+  year: string;
+  label: string;
+}
+
+interface Props {
+  milestones: Milestone[];
+  caption?: string;
+}
+
+const { milestones, caption }: Props = Astro.props;
+---
+
+<figure class="trajectory max-w-wide">
+  <ol style={`--count:${milestones.length}`}>
+    {
+      milestones.map((milestone, index) => (
+        <li data-current={index === milestones.length - 1 ? '' : undefined}>
+          <span class="tick" aria-hidden="true" />
+          <span class="year font-mono text-data text-tx-1">{milestone.year}</span>
+          <span class="label font-mono text-micro uppercase text-tx-3">{milestone.label}</span>
+        </li>
+      ))
+    }
+  </ol>
+  {caption && <figcaption class="mt-s4 font-mono text-micro uppercase text-tx-3">{caption}</figcaption>}
+</figure>
+
+<style>
+  /* The dimension line itself. Hairline, because it runs inside the section
+     rather than dividing two of them (REVISION-01 B1). */
+  .trajectory ol {
+    display: grid;
+    grid-template-columns: repeat(var(--count), 1fr);
+    border-top: var(--rule-hair);
+  }
+
+  .trajectory li {
+    position: relative;
+    padding-top: var(--spacing-s4);
+    padding-right: var(--spacing-s4);
+  }
+
+  /* Year ticks hang down off the line, as they do on a dimension rail. */
+  .tick {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--hairline);
+    height: var(--traj-tick);
+    background-color: var(--rule-strong);
+  }
+
+  .trajectory li[data-current] .tick {
+    background-color: var(--accent);
+    height: calc(var(--traj-tick) * 2);
+  }
+
+  /* ── REVISION-06, motion catalogue row 36 — the current tick breathes ──
+     The second of this revision's two rows that is not a reader response, so
+     it owes the same argument row 35 does:
+
+     "Where this is now" is the only state on this strip, and it was marked the
+     same way the four finished milestones are — a tick, differing in height
+     and colour. A drawing distinguishes a live reading from a recorded one,
+     and a very slow opacity cycle is the quietest way to say it. One element,
+     on one strip, once per site.
+
+     The period is deliberately long enough that a reader who looks straight at
+     it cannot see it move; they see that it is not quite the same brightness
+     as it was. If it reads as a blink, it is far too fast — the same one-way
+     calibration rule the texture layers are held to.
+
+     The global reduced-motion rule reaches this one without help: it forces
+     animation-iteration-count to 1 and the duration to --d-instant, which
+     resolves the tick to full opacity and leaves it there. */
+  .trajectory li[data-current] .tick {
+    animation: pulse var(--pulse-period) var(--ease-inout) infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.4;
+    }
+  }
+
+  /* A milestone is not a control — there is nothing to click — so this is the
+     reading aid of catalogue row 25 rather than a hover state: on a strip of four columns
+     the eye loses which label belongs to which year, and one step of contrast
+     plus the year tick lengthening holds the column together. */
+  .trajectory li .tick {
+    transition:
+      height var(--d-base) var(--ease-out),
+      background-color var(--d-base) var(--ease-out);
+  }
+
+  .trajectory li:hover .tick {
+    height: calc(var(--traj-tick) * 2);
+    background-color: var(--tx-3);
+  }
+
+  /* The current tick is already at both, and it keeps the accent: hovering it
+     must not repaint the one piece of state on the strip into a neutral. */
+  .trajectory li[data-current]:hover .tick {
+    background-color: var(--accent);
+  }
+
+  .label {
+    transition: color var(--d-base) var(--ease-out);
+  }
+
+  .trajectory li:hover .label {
+    color: var(--tx-2);
+  }
+
+  /* The closing tick of a dimension line — without it the rail runs off the
+     edge and stops reading as a measurement. */
+  .trajectory li:last-child::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--hairline);
+    height: var(--traj-tick);
+    background-color: var(--rule-strong);
+  }
+
+  .year,
+  .label {
+    display: block;
+  }
+
+  .label {
+    margin-top: var(--spacing-s2);
+    text-wrap: balance;
+  }
+
+  /* Four labels do not fit across a phone. Below the rail breakpoint the strip
+     becomes two columns, which keeps it a strip rather than a list. */
+  @media (max-width: 819px) {
+    .trajectory ol {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .trajectory li {
+      padding-bottom: var(--spacing-s4);
+    }
+  }
+</style>

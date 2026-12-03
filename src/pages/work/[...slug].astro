@@ -1,0 +1,219 @@
+---
+/**
+ * The project page — deliberately simple after the interface exhibits,
+ * decision logs, system diagrams and regret sections were removed. A reader
+ * who followed "Work" gets three things, in order: a screenshot of the
+ * finished interface (`mockup`), the MDX body as the detailed explanation,
+ * and the stack.
+ *
+ * ON THE IMAGE. The mockup is a plain <img> from public/mockups/<slug>.png —
+ * no processing, no frame beyond the quiet hairline the interface exhibits
+ * used to carry. The file does not exist until the author drops it in, so
+ * nothing here is generated from it at build.
+ */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Prose from '../../components/Prose.astro';
+import { projects as projectText } from '../../lib/translations';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  const ordered = projects.sort(
+    (a, b) => b.data.year - a.data.year || a.data.order - b.data.order,
+  );
+
+  return ordered.map((project, index) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      previous: ordered[index - 1] ?? null,
+      next: ordered[index + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  previous: CollectionEntry<'projects'> | null;
+  next: CollectionEntry<'projects'> | null;
+}
+
+const { project, previous, next }: Props = Astro.props;
+const { Content } = await render(project);
+const text = projectText[project.id];
+---
+
+<Base title={`${project.data.title} — Ismail`} description={project.data.problem} type="article">
+  <article class="mt-s7">
+    <!-- back -->
+    <a href="/work" class="group inline-flex items-center gap-s3 font-mono text-micro uppercase text-tx-3 hover:text-key focus-visible:text-key">
+      <span
+        class="block h-px w-row-tick bg-rule-strong transition-all duration-(--d-base) ease-out group-hover:w-row-tick-active group-hover:bg-key group-focus-visible:w-row-tick-active group-focus-visible:bg-key"
+        aria-hidden="true"></span>
+      <span data-t="work.back">Work</span>
+    </a>
+
+    <!-- title + lede -->
+    <h1 class="mt-s5 font-mono text-title text-tx-1">
+      <span data-lang-only="en">{project.data.title}</span>
+      {text?.title && <span data-lang-only="id">{text.title}</span>}
+    </h1>
+    <p class="mt-s4 max-w-prose-measure text-lede text-tx-2">
+      <span data-lang-only="en">{project.data.tagline}</span>
+      {text && <span data-lang-only="id">{text.tagline}</span>}
+    </p>
+
+    <!-- the mockup screenshot -->
+    <figure class="mockup reveal mt-s7 max-w-wide transition duration-(--d-slow) ease-out">
+      <div class="frame">
+        <img src={project.data.mockup} alt={`${project.data.title} — interface mockup`} loading="lazy" />
+      </div>
+    </figure>
+
+    <!-- the detailed explanation -->
+    <div class="reveal mt-s8 transition duration-(--d-slow) ease-out">
+      <Prose>
+        <div data-lang-only="en"><Content /></div>
+        {text && (
+          <div data-lang-only="id">
+            {text.body.map((block) => {
+              if (block.kind === 'h3') return <h3>{block.text}</h3>;
+              if (block.kind === 'ul') {
+                return (
+                  <ul>
+                    {block.items.map((item) => (
+                      <li>
+                        {typeof item === 'string'
+                          ? item
+                          : <><strong>{item.label}</strong> — {item.text}</>}
+                      </li>
+                    ))}
+                  </ul>
+                );
+              }
+              return <p>{block.text}</p>;
+            })}
+          </div>
+        )}
+      </Prose>
+    </div>
+
+    <!-- the stack -->
+    <section class="mt-s9 max-w-col">
+      <hr class="rule rule-mark" />
+      <h2 id="stack" class="anchored mt-s4 font-serif text-title font-medium text-tx-1"><span data-t="work.stack-heading">Stack</span><a href="#stack" class="anchor" aria-label="Link to this section" data-t-aria="work.section-link">§</a></h2>
+      <ul class="mt-s5 flex flex-wrap gap-s2">
+        {
+          project.data.stack.map((item, index) => (
+            <li
+              class="chip border border-rule px-s2 py-tag font-mono text-micro uppercase text-tx-3"
+              style={`--i:${index}`}
+            >
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- prev/next -->
+    <nav class="prev-next mt-s9 mb-s10 flex flex-wrap justify-between gap-s4 pt-s5" aria-label="Case studies" data-t-aria="work.case-studies-aria">
+      {
+        previous ? (
+          <a href={`/work/${previous.id}`} class="step prev max-w-prose-measure font-mono text-data text-tx-2 hover:text-key focus-visible:text-key">
+            <span class="block text-micro uppercase text-tx-3">
+              <span class="tick" aria-hidden="true" />
+              <span data-t="work.prev">Previous</span>
+            </span>
+            {previous.data.title}
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a href={`/work/${next.id}`} class="step next max-w-prose-measure text-right font-mono text-data text-tx-2 hover:text-key focus-visible:text-key">
+            <span class="block text-micro uppercase text-tx-3">
+              <span data-t="work.next">Next</span>
+              <span class="tick" aria-hidden="true" />
+            </span>
+            {next.data.title}
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</Base>
+
+<style>
+  /* The mockup frame: flat on --sheet, one hairline, no radius, no shadow, no
+     device frame — the quietest frame on the site, so the screenshot reads as
+     the subject rather than as a trophy. The reserved sheet behind the image
+     keeps the layout from jumping while the screenshot loads. */
+  .frame {
+    display: block;
+    background-color: var(--sheet);
+    border: var(--rule-hair);
+    padding: var(--exhibit-pad);
+    transition: border-color var(--d-base) var(--ease-out);
+  }
+
+  .frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background-color: var(--sheet);
+  }
+
+  /* The chips answer as a set, one step at rest, like the stack groups on /.
+     They are <li>, not controls: no click to promise. */
+  .chip {
+    transition:
+      color var(--d-base) var(--ease-out),
+      border-color var(--d-base) var(--ease-out);
+  }
+
+  .chip:hover,
+  .chip:focus-visible {
+    border-color: var(--rule-strong);
+    color: var(--tx-2);
+  }
+
+  /* REVISION-01 B1 — the prev/next block closes the sheet rather than dividing
+     two sections, so it takes the section weight, not the opener mark. */
+  .prev-next {
+    border-top: var(--rule-base);
+  }
+
+  /* REVISION-04, motion catalogue row 29 — the prev/next ticks are
+     direction-aware: the previous link's rule grows leftward and the next
+     link's rightward, so the control says which way it goes before its label
+     is read. `transform-origin` is the whole implementation — one rule,
+     mirrored. */
+  .step .tick {
+    display: inline-block;
+    width: var(--nav-tick-w);
+    height: var(--hairline);
+    margin-inline: var(--spacing-s2);
+    vertical-align: middle;
+    background-color: var(--rule-strong);
+    transition:
+      width var(--d-base) var(--ease-out),
+      background-color var(--d-base) var(--ease-out);
+  }
+
+  .prev .tick {
+    transform-origin: right;
+  }
+
+  .next .tick {
+    transform-origin: left;
+  }
+
+  .step:hover .tick,
+  .step:focus-visible .tick {
+    width: var(--nav-tick-w-active);
+    background-color: var(--key);
+  }
+</style>

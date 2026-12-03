@@ -1,0 +1,573 @@
+@import "./theme.css";
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--page);
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--page);
+    color: var(--tx-1);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--page);
+  }
+
+  /* Content translations ship in the same document as the English original;
+     the language script only has to change the attribute on <html>. Keeping
+     the switch in CSS means rich markup (links, lists, headings) survives it
+     intact instead of being flattened into textContent. */
+  [data-lang='en'] [data-lang-only='id'],
+  [data-lang='id'] [data-lang-only='en'] {
+    display: none;
+  }
+
+  /* Motion catalogue row 7 — inline link underline. Shared by hand-written
+     links (.link) and MDX prose links, so the rule exists once.
+     DESIGN.md specifies `background-size: 0%→100% 1px`, which needs a
+     linear-gradient; non-negotiable 1 forbids gradients, so this is a scaleX
+     pseudo-element with the same trigger, duration and easing. */
+  .link,
+  .prose a {
+    position: relative;
+    color: var(--tx-1);
+  }
+
+  .link::after,
+  .prose a::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--focus-offset) * -1);
+    height: var(--hairline);
+    /* REVISION-03 §6.5 — --key replaces --accent for links inside a case study
+       and resolves to --accent everywhere else, so this is one declaration
+       rather than a second underline rule scoped to one template. */
+    background-color: var(--key);
+    transform: scaleX(0);
+    /* REVISION-06 row 7a — the underline enters from the left and leaves to
+       the right, rather than retracting back the way it came. The origin flips
+       between the two rules; nothing animates the origin itself, so this costs
+       one declaration and no extra property on the transition.
+
+       It is a small thing and it is the most-repeated interaction on the site:
+       every inline link, on every page, both themes. A rule that reverses out
+       of a word reads as an undo. One that continues through it reads as a
+       pass. */
+    transform-origin: right;
+    transition: transform var(--d-base) var(--ease-out);
+  }
+
+  .link:hover::after,
+  .link:focus-visible::after,
+  .prose a:hover::after,
+  .prose a:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+    /* The catalogue's row 7 duration, on the way in only. Leaving is quicker,
+       because a control the reader has already left should not still be
+       finishing its animation. */
+    transition-duration: var(--d-slow);
+  }
+
+  /* CLAUDE.md §6: a visible focus ring on every interactive element, in the
+     accent. Outline rather than box-shadow, so non-negotiable 2 holds. */
+  :focus-visible {
+    /* REVISION-03 §6.5 — focus is an active state, so it takes the key colour
+       on a case study. src/lib/contrast.ts will not let a key colour through
+       below 4.5:1, so the ring cannot get quieter than the brass one it
+       replaces. */
+    outline: var(--focus-w) solid var(--key);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Motion primitives — initial state only.
+     The transitions themselves are authored at the point of use, per the
+     `Where` column of the motion catalogue in docs/DESIGN.md §6:
+     row 3 (.reveal) is `utility`, row 2 (.rule) is `component`.
+
+     Gated behind `scripting: enabled` so the page is never left invisible
+     with JavaScript off — motion.ts adds `.is-visible`, and if it never runs,
+     these rules never applied in the first place. */
+  @media (scripting: enabled) {
+    .reveal {
+      opacity: 0;
+      transform: translateY(var(--reveal-shift));
+    }
+
+    .rule {
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Motion catalogue row 2 — section rules draw from the left.
+     This lives here rather than in each page's <style> because `.rule` is a
+     shared primitive: scoped to one page it silently fails on every other. */
+  .rule {
+    transition: transform var(--d-draw) var(--ease-out);
+  }
+
+  .rule.is-visible {
+    transform: scaleX(1);
+  }
+
+  /* ── REVISION-01 B1 — rule weight hierarchy ───────────────────────────
+     Three weights, so a rule can say how much it separates. These compose
+     with the `.rule` draw primitive above: `<hr class="rule rule-mark">`.
+     Preflight gives every <hr> a 1px top border, so each class sets the
+     shorthand rather than only a colour. */
+  .rule-hair {
+    border: 0;
+    border-top: var(--rule-hair);
+  }
+
+  .rule-base {
+    border: 0;
+    border-top: var(--rule-base);
+  }
+
+  .rule-mark {
+    border: 0;
+    border-top: var(--rule-mark);
+  }
+
+  /* ── REVISION-04 — motion catalogue row 28, the section anchor ────────
+     A section-mark glyph that appears in the margin of a heading on hover, and
+     on its own focus. The second audience in CLAUDE.md §1 arrives from a repo
+     or a comment thread and wants to send one section, not one page.
+
+     `§` is the documentation vernacular this sheet already speaks, and it is
+     not an emoji — non-negotiable 5 is about emoji, and a section sign is a
+     typographic mark with a job.
+
+     It is a real link and therefore a real tab stop, which is the point: a
+     hover-only reveal would be non-negotiable 12. It is revealed by
+     :focus-visible so it is never an invisible focusable target, which is the
+     way this pattern is usually got wrong.
+
+     The heading keeps `position: relative` so the glyph hangs outside the
+     measure and the heading text never reflows. */
+  .anchored {
+    position: relative;
+    scroll-margin-top: calc(var(--strip-h) + var(--spacing-s5));
+  }
+
+  .anchor {
+    margin-left: var(--spacing-s3);
+    font-family: var(--font-mono);
+    font-size: var(--text-h3);
+    line-height: 1;
+    color: var(--key);
+    text-decoration: none;
+    opacity: 0;
+    transform: translateX(calc(var(--anchor-shift) * -1));
+    transition:
+      opacity var(--d-base) var(--ease-out),
+      transform var(--d-base) var(--ease-out);
+  }
+
+  .anchored:hover .anchor,
+  .anchor:focus-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Above the note breakpoint there is a gutter to hang it in, so the glyph
+     leaves the measure entirely rather than pushing the heading's balance. */
+  @media (min-width: 1180px) {
+    .anchor {
+      position: absolute;
+      left: calc(var(--anchor-w) * -2);
+      top: 0.12em;
+      margin-left: 0;
+    }
+  }
+
+  /* `.annotated` is the positioning context for the section numbers that hang
+     in the left gutter. The marginalia component that used to share it was
+     removed in the content refactor: a drafting note beside a paragraph is an
+     aside about the sheet, and the sheet is not the subject.
+
+     Literal, and necessarily so: a media query cannot read a custom property.
+     Keep in step with --breakpoint-note in theme.css. */
+  @media (min-width: 1180px) {
+    .annotated {
+      position: relative;
+    }
+  }
+
+  /* ── REVISION-03 §6.5 — the per-case-study key colour ─────────────────
+     A case study that supplies a key colour writes four hex values inline on
+     its <article> and takes this class. Two of them are for the dark sheet and
+     two for paper, because no single hex clears 4.5:1 against both page
+     backgrounds — the interval is empty, and the site's own accent already
+     ships as a pair for exactly that reason (src/lib/contrast.ts carries the
+     arithmetic).
+
+     A case study with no key colour has neither the class nor the inline
+     values, so --key resolves to --accent through the fallback in theme.css and
+     nothing on the page changes. */
+  .keyed {
+    --key: var(--key-d);
+    --key-dim: var(--key-dim-d);
+  }
+
+  [data-theme='light'] .keyed {
+    --key: var(--key-l);
+    --key-dim: var(--key-dim-l);
+  }
+
+  /* ── REVISION-03 §6.3 — layout tiers ──────────────────────────────────
+     Three tiers, used deliberately rather than everywhere. One 660px column on
+     every page was a strong remaining signal that layout was not a skill being
+     offered; three tiers used with intent is composition rather than stacking.
+
+       col    max-w-col      660px   prose, decision logs, everything by default
+       wide   max-w-wide    1080px   exhibits, diagrams, before/after pairs
+       bleed  .tier-bleed     full   exactly one moment per page
+
+     `bleed` is a class rather than a container because it is defined by
+     cancelling <main>'s padding, not by a width — which also avoids the 100vw
+     horizontal-scrollbar bug. Its effect is entirely in its scarcity: once per
+     page, never twice (CLAUDE.md §2). */
+  .tier-bleed {
+    margin-inline: calc(var(--spacing-s5) * -1);
+  }
+
+  /* Literal, and necessarily so: a media query cannot read a custom property.
+     Keep in step with --breakpoint-rail in theme.css — this is the width at
+     which <main> swaps its left padding for the rail column. */
+  @media (min-width: 820px) {
+    .tier-bleed {
+      margin-left: calc(var(--spacing-rail) * -1);
+    }
+  }
+
+  /* REVISION-06 — a bleed is defined by cancelling <main>'s padding, so it has
+     to cancel the padding <main> actually has. Above the note breakpoint that
+     is the full 204px gutter, not the 64px rail; pulling back only the rail
+     would leave the one full-bleed moment on the page short by 140px on its
+     left edge, which is the width of the marginalia column and would read as a
+     misalignment rather than as a bleed.
+
+     Literal, and necessarily so. Keep in step with --breakpoint-note. */
+  @media (min-width: 1180px) {
+    .tier-bleed {
+      margin-left: calc(var(--spacing-note-gutter) * -1);
+    }
+  }
+
+  /* The asymmetric block, REVISION-03 §6.3: exhibits at `wide` on the left, a
+     220px annotation column of text-micro notes on the right. This promotes the
+     marginalia idea from REVISION-01 A8 into a layout primitive.
+
+     Unlike marginalia it does not vanish at narrow widths — a note attached to
+     an exhibit is closer to a caption than to an aside, so below the breakpoint
+     it stacks underneath instead of collapsing to nothing. */
+  .exhibit-block {
+    display: grid;
+    gap: var(--spacing-s5);
+    max-width: var(--tier-exhibit);
+    /* minmax(0, 1fr) rather than the implicit `auto`, and it is load-bearing.
+       A grid item's default min-width is `auto`, meaning "never shrink below my
+       content" — so a single `auto` track containing a 660px diagram sizes
+       itself to 660px and pushes the whole document sideways. The frame's own
+       `overflow-x: auto` never gets a chance to scroll, because the frame was
+       never the thing that was too narrow.
+
+       This cost the case-study routes a horizontal scroll at every phone width. */
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* minmax(0, 1fr) fixes the TRACK; this fixes the ITEMS. A grid item keeps
+     `min-width: auto` regardless of how its track is sized, so it can still
+     refuse to shrink and overflow a track that was perfectly willing to be
+     narrow. Both halves are needed, and only having the first is why the
+     case-study routes still scrolled sideways after the track was fixed. */
+  .exhibit-block > * {
+    min-width: 0;
+  }
+
+  .exhibit-notes {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-s4);
+    /* An uppercase mono note has no soft break points; without this a long
+       annotation sets the column's min-content width and pushes the page. */
+    overflow-wrap: anywhere;
+    border-top: var(--rule-hair);
+    padding-top: var(--spacing-s3);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: var(--text-micro--letter-spacing);
+    text-transform: uppercase;
+    color: var(--tx-3);
+    text-wrap: balance;
+  }
+
+  /* Literal, and necessarily so. Keep in step with --breakpoint-note. */
+  @media (min-width: 1180px) {
+    .exhibit-block {
+      grid-template-columns: minmax(0, 1fr) var(--exhibit-note-w);
+      align-items: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --d-fast: var(--d-instant);
+      --d-base: var(--d-instant);
+      --d-slow: var(--d-instant);
+      --d-draw: var(--d-instant);
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: var(--d-instant) !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: var(--d-instant) !important;
+      scroll-behavior: auto !important;
+    }
+
+    .reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .rule {
+      transform: scaleX(1) !important;
+    }
+
+    /* REVISION-06 row 32 — the control keeps every state that carries
+       information (colour, brackets, focus ring) and loses only the travel.
+       A reader who asked for less motion did not ask for a button that stops
+       answering. */
+    .control:hover,
+    .control:focus-visible,
+    .control:active {
+      translate: none !important;
+    }
+
+    /* Motion row 28 — the anchor does not travel either. It stays hidden at
+       rest, because it is revealed by hover and focus rather than by scroll:
+       nothing here leaves content invisible, only an affordance idle. */
+    .anchor {
+      transform: none !important;
+    }
+
+    /* Motion catalogue row 15 — no cross-fade under reduced motion. */
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+}
+
+/* ── Print — REVISION-02 §4.1 ────────────────────────────────────────────────
+   Ctrl+P has to produce a clean sheet, not a screenshot of one. The palette
+   flip to paper lives in theme.css; this is the chrome.
+
+   Site-wide rather than scoped to /cv: the rail, the registration ticks, the
+   theme toggle and the cursor tick are all instruments for reading on a
+   screen, and none of them means anything on paper. /cv adds the rules that
+   are specific to a résumé — link expansion and group page-breaks. */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+
+  html,
+  body {
+    background: none;
+    transition: none;
+  }
+
+  /* No chrome. The sheet is the paper now. */
+  .ticks,
+  nav[aria-label='Sections'],
+  .theme-toggle,
+  .lang-toggle,
+  .grain,
+  .grid-field,
+  .anchor,
+  .section-no {
+    display: none !important;
+  }
+
+  /* The rail's 64px offset is a screen affordance; on paper it is a hole. */
+  main {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Nothing may be left invisible on paper — the reveal observer never runs
+     before the print snapshot in some browsers. */
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .rule {
+    transform: scaleX(1) !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* A sticky strip prints once per page and reads as a printing fault. */
+  .spec-strip {
+    position: static !important;
+  }
+
+  /* Print is paper, so a keyed case study prints in its paper pair — the same
+     flip theme.css applies to the palette as a whole (REVISION-02 §4.1). */
+  .keyed {
+    --key: var(--key-l);
+    --key-dim: var(--key-dim-l);
+  }
+}
+
+/* Motion catalogue row 15 — page transition at --d-fast. Unlayered, because the
+   view-transition pseudo-elements sit outside the document tree and the default
+   Astro animation would otherwise win. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--d-fast);
+  animation-timing-function: var(--ease-out);
+}
+
+
+/* ── REVISION-06 — motion catalogue row 32, the control ──────────────────────
+   UNLAYERED, and that is load-bearing rather than stylistic.
+
+   Everything else in this file lives in `@layer base`. Tailwind's utilities
+   live in `@layer utilities`, which comes later, so for normal declarations a
+   utility beats a base rule no matter how specific the base rule is —
+   specificity is only consulted WITHIN a layer. Written inside `@layer base`,
+   `.control:hover { color: var(--key) }` lost to the `text-tx-2` sitting on the
+   same element, and lost silently: the lift and the corner brackets worked, so
+   the control looked like it was responding while the colour change it is
+   actually built around never happened at all.
+
+   Unlayered author CSS outranks every layer for normal declarations, so the
+   hover states land. The reduced-motion override further down stays in
+   `@layer base` and still wins, because `!important` reverses the layer order
+   and any layered important beats an unlayered normal declaration.
+
+   This is the one component that has to overrule a utility on its own element,
+   which is why it is the one block out here.
+
+   THE HAZARD, since being unlayered cuts both ways: `position: relative` below
+   also outranks a positioning utility on the same element. A `.control` that
+   needs `fixed`, `absolute` or `sticky` will NOT get it from a class — the
+   theme toggle stayed in the document flow this way — and has to declare
+   position from its own component style, which is both unlayered and more
+   specific. ThemeToggle.astro carries the worked example. */
+/* ── REVISION-06 — motion catalogue row 32, the control ───────────────
+   The bordered mono button. It was written out as the same fourteen-utility
+   chain in five templates — /, /404, and every place a link wanted to look
+   like a button — and between all five copies it had exactly one state: a 2px
+   lift shared with the theme toggle. The most-clicked object on the sheet was
+   the least considered one on it.
+
+   Three things change, and all three are affordances rather than decoration:
+
+     - Corner brackets EXTEND out of the two diagonal corners on hover and on
+       focus. Same registration language as Brackets.astro and the page
+       corners, so the control says "registered" in the vocabulary the sheet
+       already speaks. Two corners rather than four: four is the block
+       treatment, and a button is not a block.
+     - A PRESS state. Nothing on this site acknowledged a mousedown. The
+       control settles below its resting line — past it, not back to it — so
+       the press reads as travel and the release reads as a return.
+     - The colour is --key, not --accent. On a case study the controls follow
+       the product being discussed like every other active state
+       (REVISION-03 §6.5); everywhere else --key resolves to the accent and
+       nothing moves.
+
+   Type, padding and border stay on the element as utilities: this class is
+   the interaction layer, not a button skin, which is why /'s email control
+   can be text-data while the rest are text-micro. */
+.control {
+  position: relative;
+  transition:
+    color var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out),
+    translate var(--d-base) var(--ease-out);
+}
+
+.control::before,
+.control::after {
+  content: '';
+  position: absolute;
+  width: var(--control-arm);
+  height: var(--control-arm);
+  border: 0 solid var(--key);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    width var(--d-base) var(--ease-out),
+    height var(--d-base) var(--ease-out),
+    opacity var(--d-base) var(--ease-out);
+}
+
+/* Offset outward by the focus ring's own gap, so the arms sit clear of the
+   1px border instead of being drawn invisibly on top of it. */
+.control::before {
+  top: calc(var(--focus-offset) * -1);
+  left: calc(var(--focus-offset) * -1);
+  border-width: var(--hairline) 0 0 var(--hairline);
+}
+
+.control::after {
+  right: calc(var(--focus-offset) * -1);
+  bottom: calc(var(--focus-offset) * -1);
+  border-width: 0 var(--hairline) var(--hairline) 0;
+}
+
+.control:hover,
+.control:focus-visible {
+  translate: 0 calc(var(--btn-lift) * -1);
+  border-color: var(--key);
+  color: var(--key);
+}
+
+.control:hover::before,
+.control:hover::after,
+.control:focus-visible::before,
+.control:focus-visible::after {
+  width: var(--control-arm-active);
+  height: var(--control-arm-active);
+  opacity: 1;
+}
+
+/* The press. --d-fast on the way down: a press that eases is a press that
+   feels late, and this is the one place on the site where the reader is
+   waiting on the interface rather than reading it. */
+.control:active {
+  translate: 0 var(--press-depth);
+  transition-duration: var(--d-fast);
+}

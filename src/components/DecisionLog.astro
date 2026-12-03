@@ -1,0 +1,123 @@
+---
+/**
+ * The most important component on the site, and the reason a case study exists
+ * — docs/DESIGN.md §7. Each entry is decision / alternative rejected / why.
+ *
+ * The numbering is legitimate structural information: decisions have a real
+ * order and later ones depend on earlier ones. This is the sanctioned exception
+ * to the general rule against numbered markers.
+ *
+ * REVISION-03 §4.1 gives it a `kind`. A case study now carries two logs — the
+ * architectural one it always had, and a design one covering interface and
+ * product decisions in the identical three-part form. Reusing this component
+ * rather than adding one is the point: what separates a designer from someone
+ * with taste is reasoning under constraint, and that is exactly the shape
+ * already on this page.
+ *
+ * The only thing `kind` changes is the marker. Two lists numbered 01, 02, 03
+ * on one page are two lists a reader cannot cite separately, so the design log
+ * counts D01, D02. Architecture keeps the bare number it has always had, so
+ * nothing that exists today moves.
+ *
+ * REVISION-04, motion catalogue row 27 — the marker becomes a link to its own
+ * entry. The numbers were already written as citations; this makes them work
+ * like citations. The second audience in CLAUDE.md §1 is an engineer arriving
+ * from a repo or a comment thread, and "see D02 on order-qr-cafe" is the thing
+ * that person actually wants to send. A hover state on a paragraph of prose
+ * would have been decoration; a durable link is not.
+ *
+ * `scroll-margin-top` clears the sticky spec strip. Without it every one of
+ * these links lands with its own heading hidden under the strip, which is the
+ * standard way deep links quietly break on a page with a sticky element.
+ */
+export interface Decision {
+  decision: string;
+  alternative: string;
+  because: string;
+}
+
+interface Props {
+  decisions: Decision[];
+  kind?: 'architecture' | 'design';
+}
+
+const { decisions, kind = 'architecture' }: Props = Astro.props;
+
+const prefix = kind === 'design' ? 'D' : '';
+---
+
+<ol class="max-w-col">
+  {
+    decisions.map((entry, index) => {
+      const label = `${prefix}${String(index + 1).padStart(2, '0')}`;
+      const id = `decision-${label.toLowerCase()}`;
+
+      return (
+        <li id={id} class="entry border-t border-rule pt-s4 mt-s5 first:mt-0">
+          <div class="flex gap-s4">
+            <a
+              href={`#${id}`}
+              class="marker w-rail shrink-0 font-mono text-micro text-tx-3"
+              aria-label={`Link to decision ${label}`}
+              data-t-aria="decision.link"
+            >
+              {label}
+            </a>
+            <div class="flex-1 max-w-prose-measure">
+              <p class="font-mono text-h3 font-normal text-tx-1">{entry.decision}</p>
+              <p class="mt-s3 font-serif text-small text-tx-2">
+                <span class="font-mono text-micro uppercase text-tx-3" data-t="decision.rejected">Rejected</span>
+                {' '}
+                {entry.alternative}
+              </p>
+              <p class="mt-s3 font-serif text-body text-tx-2">{entry.because}</p>
+            </div>
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  /* The strip is 34px and sticky; a decision landing under it is a broken
+     link that still looks like it worked. */
+  .entry {
+    scroll-margin-top: calc(var(--strip-h) + var(--spacing-s5));
+  }
+
+  /* A link, so it takes the underline the rest of the site gives links — but
+     drawn above the number rather than below it, because the marker sits on the
+     same baseline as a heading and a descender rule would collide with it. */
+  .marker {
+    position: relative;
+    display: inline-block;
+    text-decoration: none;
+    transition: color var(--d-fast) var(--ease-out);
+  }
+
+  .marker::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(var(--focus-offset) * -1);
+    width: var(--anchor-w);
+    height: var(--hairline);
+    background-color: var(--key);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--d-base) var(--ease-out);
+  }
+
+  .marker:hover,
+  .marker:focus-visible,
+  .entry:hover .marker {
+    color: var(--key);
+  }
+
+  .marker:hover::after,
+  .marker:focus-visible::after,
+  .entry:hover .marker::after {
+    transform: scaleX(1);
+  }
+</style>

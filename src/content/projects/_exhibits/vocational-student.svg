@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Wireframe exhibit — Vocational School Graduation, the public student page.
+  REVISION-03 §4.2. Token colours only; inlined by src/lib/svg.ts.
+
+  The structural argument: a student reaches their own result purely by NIS
+  from the scanned code or the printed sheet, no login — and the page lets them
+  pull the official PDF. The announcement list stays the front door.
+
+-->
+<svg viewBox="0 0 640 400" role="img" aria-labelledby="wf-vocational-student-title"
+     xmlns="http://www.w3.org/2000/svg" class="wf">
+  <title id="wf-vocational-student-title">A per-student page keyed on NIS: result status, schedule, and a printable letter.</title>
+
+  <!-- header -->
+  <rect x="0.5" y="0.5" width="639" height="36" fill="none" stroke="var(--rule-strong)" />
+  <text x="16" y="23" class="h">NIS · 22010101</text>
+  <text x="470" y="23" class="key">LULUS</text>
+
+  <!-- identity -->
+  <text x="16" y="72" class="l">NAMA</text>
+  <text x="16" y="92" class="h">Ahmad Fauzi</text>
+  <path d="M16 104 H400" stroke="var(--rule)" />
+
+  <text x="16" y="132" class="l">KELULUSAN</text>
+  <text x="16" y="152" class="t">Dinyatakan lulus pada sesi 2024.</text>
+  <path d="M16 164 H400" stroke="var(--rule)" />
+
+  <text x="16" y="192" class="l">JADUAL</text>
+  <text x="16" y="212" class="t">Upacara · 12 Jun 2024 · 08:00 · Dewan Utama</text>
+  <path d="M16 224 H400" stroke="var(--rule)" />
+
+  <!-- actions -->
+  <path d="M424 56 V344" stroke="var(--rule-strong)" />
+  <rect x="440" y="80" width="180" height="30" fill="none" stroke="var(--rule)" />
+  <text x="452" y="100" class="t">Muat turun surat (PDF)</text>
+  <rect x="440" y="122" width="180" height="30" fill="none" stroke="var(--rule)" />
+  <text x="452" y="142" class="t">Cetak jadual</text>
+
+  <!-- announcement footer -->
+  <path d="M0 320 H640" stroke="var(--rule-strong)" />
+  <text x="16" y="344" class="l">PENGUMUMAN 07 · DITERBITKAN 10 JUN 2024</text>
+  <text x="16" y="368" class="t">Perubahan jadual untuk jurusan Rekayasa Perangkat Lunak.</text>
+
+  <style>
+    .wf { font-family: var(--font-mono); }
+    .wf path, .wf rect { stroke-width: 1; }
+    .h { font-size: 13px; fill: var(--tx-1); }
+    .t { font-size: 11px; fill: var(--tx-2); }
+    .l { font-size: 9px; letter-spacing: 0.16em; fill: var(--tx-3); }
+    .key { font-size: 11px; letter-spacing: 0.16em; fill: var(--key); }
+  </style>
+</svg>

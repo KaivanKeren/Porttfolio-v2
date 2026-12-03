@@ -1,0 +1,648 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   SINGLE SOURCE OF TRUTH for every colour, size, duration and easing on this
+   site (CLAUDE.md §4). A hex code anywhere else in src/ is a bug — with one
+   sanctioned exception:
+
+     src/lib/tokens.ts  mirrors the palette below as literal hex, because
+                        Satori renders the OG images outside the browser and
+                        cannot read CSS custom properties (docs/DESIGN.md §9).
+
+   THESE TWO FILES MUST BE KEPT IN SYNC BY HAND. Change a colour here and change
+   it there in the same commit, or the social cards drift from the site.
+   ───────────────────────────────────────────────────────────────────────────── */
+/* `source(none)` disables Tailwind v4's automatic content detection, and the
+   @source below re-enables it for src/ only.
+   
+   This is not an optimisation. v4 scans the whole project by default, docs
+   included, and CLAUDE.md §3 names `rounded-full`, `ease-linear`,
+   `ease-initial` and `duration-300` in prose — as the four static utilities
+   that survive namespace clearing and break rules set elsewhere. Tailwind read
+   those four strings out of the document warning about them and compiled all
+   four into the bundle. The rules were being broken by the file that forbids
+   them.
+   
+   Scoping the scan to src/ makes the §3 warning enforceable rather than
+   advisory: those utilities now genuinely do not compile unless a template
+   actually uses one. */
+@import "tailwindcss" source(none);
+@source "../";
+
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+@layer base {
+  :root {
+    --page: #0A0C0C;
+    --sheet: #101313;
+    --raised: #171A19;
+    --tx-1: #E9E7E1;
+    --tx-2: #8B8A84;
+    --tx-3: #5A5B58;
+    --rule: #1F2322;
+    --rule-strong: #2E3331;
+    --accent: #D8A657;
+    --accent-dim: #6E5624;
+
+    --d-fast: 180ms;
+    --d-base: 320ms;
+    --d-slow: 550ms;
+    --d-draw: 1100ms;
+    /* Added to §5: the reduced-motion duration required by DESIGN.md §6.
+       §5 has no token for it, and a literal outside this file is a bug. */
+    --d-instant: 0.01ms;
+    /* Added to §5: the reveal offset from the DESIGN.md §6 motion catalogue,
+       row 3 (translateY 12px→0). Declared here rather than reusing
+       --spacing-s3 because @theme prunes unused variables and the surviving
+       set varies by build path; a base-layer var always resolves. */
+    --reveal-shift: 12px;
+
+    /* Added to §5 for the Phase 3 shell. DESIGN.md §4 and §7 specify each of
+       these values in prose but §5 has no token for them. Declared here rather
+       than in @theme so component <style> blocks can read them at runtime;
+       @theme aliases them below wherever a utility needs the same value. */
+    --hairline: 1px;
+    --tick-size: 11px;          /* §4 registration tick arm */
+    --tick-inset: 18px;         /* §4 registration tick inset */
+    --tick-opacity: 0.5;        /* §4 "accent at 50% opacity" */
+    --rail-spine-inset: 80px;   /* §7 spine inset, top and bottom */
+    --rail-tick-w: 14px;        /* §7 / motion row 8 rest width */
+    --rail-tick-w-active: 30px; /* §7 / motion row 8 active width */
+    --rail-label-shift: 6px;    /* motion row 9 translateX */
+    --toggle-size: 30px;        /* §7 ThemeToggle square */
+    /* ── REVISION-06 — the toggle becomes fixed chrome ────────────────────
+       It used to sit at the end of the footer's last flex row, which put it
+       inside the bottom-right registration tick: the tick occupies the
+       corner from --tick-inset to --tick-inset + --tick-size, and the footer's
+       own --spacing-s5 padding landed the 30px square squarely inside that
+       band. Measured at 1440px, the button spanned x 1386–1416 and the tick
+       1411–1422 — the frame of the sheet was drawn across the control.
+
+       So the inset is DERIVED from the tick rather than picked to look right.
+       It is the tick's own footprint plus one spacing step of air, which means
+       the two can never collide again if either value is retuned.
+
+       The toggle belongs in the fixed layer on its own merits: the rail, the
+       corner ticks and the cursor tick are all instruments rather than
+       content, and this is the only one that was in the document flow. */
+    --toggle-inset: calc(var(--tick-inset) + var(--tick-size) + var(--spacing-s3));
+    /* The control's corner brackets are sized for a text button. On a 30px
+       square an 11px arm covers a third of each side and reads as a doubled,
+       broken border rather than as a registration mark, so the square retunes
+       the two variables the primitive already reads. */
+    --toggle-arm: 3px;
+    --toggle-arm-active: 7px;
+    --focus-w: 1px;             /* CLAUDE.md §6 focus ring */
+    --focus-offset: 2px;
+
+    /* Added to §5 for the Phase 4 home page. Every value below is named in the
+       DESIGN.md §6 motion catalogue or §7 component specs but has no token. */
+    --stagger: 110ms;           /* motion row 1, header stack */
+    --header-shift: 10px;       /* motion row 1, translateY */
+    --row-tick-w: 9px;          /* motion row 6, rest width */
+    --row-tick-w-active: 16px;  /* motion row 6, hover width */
+    --row-shift: 5px;           /* motion row 5, translateX */
+    --btn-lift: 2px;            /* motion row 14, translateY */
+    --titleblock-min: 128px;    /* §7 TitleBlock column floor */
+
+    /* ── REVISION-01 Track B — rule weight hierarchy (B1) ─────────────────
+       Every rule on the page was the same 1px --rule, so nothing signalled
+       importance. Three weights, written as border shorthands because that is
+       how they are consumed: `border-top: var(--rule-base)`. The matching
+       .rule-hair / .rule-base / .rule-mark classes are in global.css. */
+    --rule-hair: var(--hairline) solid var(--rule);        /* inside blocks, between list items */
+    --rule-base: var(--hairline) solid var(--rule-strong); /* section dividers */
+    /* REVISION-03 §6.5 — reads --key-dim, which resolves to --accent-dim on
+       every page but a case study. One line, and the section openers follow the
+       product being discussed instead of the sheet. */
+    --rule-mark: 2px solid var(--key-dim);                 /* section openers only, max 1 per section */
+
+    /* B2's grid tokens were declared here and again below; the REVISION-03
+       values at --grid-pitch: 32px superseded them and, being later in the same
+       :root, already won. The dead trio is removed rather than left to be found
+       first by anyone searching for --grid-opacity. */
+
+    /* B3 — corner brackets replacing full borders on the two heaviest blocks. */
+    --bracket-arm: 10px;
+
+    /* The left gutter. It carried marginalia once; it now carries the section
+       numbers on the front page and the annotation column on an exhibit
+       block. Kept as a width and a gap rather than folded into one value,
+       because --spacing-note-gutter below is derived from both. */
+    --marginalia-w: 116px;
+    --marginalia-gap: var(--spacing-s5);
+
+    /* ── REVISION-01 Track C — the five approved additions ────────────────
+       Row 18: stroke-dashoffset draw on a project schematic, 80ms per node. */
+    --draw-stagger: 80ms;
+
+    /* Row 20: the case-study spec strip condenses to a single mono line. The
+       height is reserved so the strip cannot push content — CLS stays 0.
+       --strip-range is the scroll distance the condense is spread over, read
+       by `animation-range` rather than by a listener. */
+    --strip-h: 34px;
+    --strip-range: 240px;
+
+    /* ── REVISION-03 §6.5 — the key colour ────────────────────────────────
+       Site chrome stays brass. A case study sets --key and --key-dim inline on
+       its <article> from its own frontmatter, so the page takes the identity of
+       the product being discussed and returns to brass when the reader leaves.
+
+       These two lines are the fallback, not the value: a project with no
+       verified colour keeps the accent, which is why the frontmatter fields are
+       optional. src/lib/contrast.ts rejects any supplied value under 4.5:1
+       against --page in either theme, at build time. */
+    --key: var(--accent);
+    --key-dim: var(--accent-dim);
+
+    /* ── REVISION-03 §6.2 — texture layers ────────────────────────────────
+       Grain. The data URI lives here rather than in global.css because it is a
+       design value like any other, and CLAUDE.md §4 puts those in this file.
+       feTurbulence at baseFrequency 0.8 / 3 octaves is fine-grained enough to
+       read as paper tooth rather than as a pattern.
+
+       Calibration rule, and it only runs one way: if you can see the grain
+       without looking for it, it is at least twice too strong. 0.035 is the
+       ceiling, never the starting point for an increase. NEVER animated —
+       animated grain costs compositing every frame for nothing, and it is an
+       immediately recognisable tell. */
+    --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E");
+    --grain-opacity: 0.035;
+
+    /* Drafting grid. REVISION-03 §6.2 supersedes REVISION-01 B2: 32px pitch,
+       --rule at roughly 40% of its own opacity, and a radial mask so the grid
+       concentrates on the hero and is gone by the time body copy starts.
+       --grid-reach is the mask-size the mask animates from; motion catalogue
+       row 24 contracts it on scroll. The masking requirement is absolute —
+       legibility outranks texture, always. */
+    --grid-pitch: 32px;
+    --grid-opacity: 0.75;
+    --grid-fade: 72%;    /* radial stop where the mask reaches transparent */
+    --grid-reach: 170%;  /* mask-size at rest; row 24 animates it to 0 */
+
+    /* The minor grid. A drafting sheet carries a major and a minor division in
+       one drawing: the 32px major lines above set the columns, and a finer
+       subdivision makes those columns legible as a scale before a single note
+       is written. One quarter of the major pitch, and roughly a fifth of the
+       major lines' strength, so the eye is led to the major grid and the minor
+       is what gives the blank field its depth. Removed with the major grid —
+       it wears the same mask and dies with the same scroll contract in
+       Grain.astro, so it never needs its own reduced-motion branch. */
+    --grid-minor-pitch: 8.5px;
+    --grid-minor-opacity: 0.25;
+
+    /* Edge coordinate index. Real drafting vellum graduates its edges so any
+       point on the sheet can be quoted by column and row, and the hero here is
+       the one place a reader might want to. Short ticks along the top and left
+       edges at each major interval, in the same registration vocabulary as the
+       page-corner marks in Base.astro — an index, not a frame. */
+    --grid-index-length: 5px;
+    --grid-index-opacity: 0.5;
+
+    /* REVISION-03 §6.3 — the annotation column of the asymmetric exhibit
+       block. Same idea as the marginalia gutter, promoted to a layout
+       primitive rather than an absolutely positioned aside. */
+    --exhibit-note-w: 220px;
+
+    /* REVISION-03 §4.2 / §6.6 — the exhibit frame. Flat on --sheet, one
+       hairline, no radius, no shadow, no device frame. The height floor is
+       what reserves space before an island mounts, which is where CLS breaks. */
+    --exhibit-pad: var(--spacing-s5);
+    --exhibit-min-h: 240px;
+    --exhibit-panel-h: 200px;   /* reserved inside a live exhibit, so switching
+                                   panels cannot move the page either */
+
+    /* Two more rule weights, mirroring --rule-mark but in the key colour. A
+       case study's section openers and its exhibit accents follow the product,
+       not the sheet (REVISION-03 §6.5); on every other page --key resolves to
+       the accent and these are --rule-mark by another name. */
+    --rule-key: 2px solid var(--key);
+    --rule-key-dim: 2px solid var(--key-dim);
+
+    /* REVISION-03 §6.3 — the `wide` and asymmetric tiers, declared here rather
+       than only in @theme. `@theme inline` emits a theme variable to :root only
+       when a compiled utility still needs it — `max-w-wide` inlines 1080px and
+       the variable itself is dropped — so a component <style> block reading
+       var(--container-wide) would resolve to nothing. Base-layer vars always
+       resolve; @theme aliases these below for the utilities. */
+    --tier-wide: 1080px;
+    --tier-exhibit: calc(
+      var(--tier-wide) + var(--spacing-s5) + var(--exhibit-note-w)
+    );
+
+    /* The stack grid's track floor on the front page. A group is a heading, one
+       sentence and a row of chips, and the sentence is the part that has to
+       stay readable — below this it sets to four words a line and the chips
+       stop reading as a set. Two columns inside --tier-wide, one on a phone,
+       and no media query required. Four across was tried and rejected: it
+       narrowed every rationale to a column of fragments.
+
+       The value is tuned against BOTH the container and the gap, which is why
+       it moved when the groups became panels: at a 48px gap 22rem gave two
+       columns, and at the 2px rule-gap the same floor let a third one fit and
+       orphaned the fourth group on a row of its own. 24rem keeps two columns
+       at any gap this grid would plausibly use. */
+    --stack-col: 24rem;
+
+    /* ── REVISION-05 — composition ────────────────────────────────────────
+       CLAUDE.md §2.1: the sheet stops being one flush-left column. Nothing ever
+       required one — the build simply defaulted to it, and a page where every
+       element starts on the same vertical line reads as a stack rather than a
+       composition.
+
+       --indent is the offset step for the alternating section rhythm. It is a
+       fraction of the column rather than a fixed step, so the rhythm scales
+       with the measure instead of collapsing at one width. */
+    --indent: 10%;
+    --indent-wide: 16%;
+
+    /* ── REVISION-05 — the drift field ───────────────────────────────────
+       Plotted survey points on a drafting sheet, not orbs and not bokeh. The
+       marks are squares because a drawing plots squares, and because it keeps
+       the field inside the same geometry as the registration ticks.
+
+       The field inherits the grid's radial mask so it is gone before body copy
+       starts — CLAUDE.md §2.1: never over text.
+
+       Calibrated by measurement rather than by eye. At the first setting the
+       field painted a peak alpha of 0.245 once the layer opacity was applied,
+       which is below the threshold where a 2px mark on a textured ground
+       registers at all: it was present, correct, and invisible. These values
+       put the peak near 0.6, which reads as a field of plotted points rather
+       than as nothing.
+
+       The calibration rule still runs one way. If it reads as an animation
+       rather than as texture, it is too strong — but "invisible" is not the
+       safe end of that scale, it is simply the other failure. */
+    --drift-opacity: 0.9;
+    --drift-dot: 2px;
+    --drift-fade: 78%;
+    --drift-reach: 190%;
+
+    /* REVISION-06 §2 — the field stops being a constant-velocity scatter.
+       Three additions, and each one is a drawing behaviour rather than an
+       effect:
+
+       --drift-mark is the arm of the registration cross-hair a mark draws when
+       the pointer passes near it, or when it is picked for a survey event. It
+       is the same glyph as the page-corner ticks in Base.astro at a smaller
+       size, which is why the field reads as part of the sheet rather than as a
+       widget dropped onto it.
+
+       --drift-in is the fade-up on first paint. The field used to appear at
+       full strength on the first frame, which is the one moment it is
+       genuinely noticeable — the opposite of the brief.
+
+       The ban in src/lib/drift.ts still stands and is not negotiable: points,
+       never joined by lines. A cross-hair is two ticks crossing at one plotted
+       point, not two points connected. */
+    --drift-mark: 7px;
+    --drift-in: 1400ms;
+
+    /* ── The hero signal flow ─────────────────────────────────────────────
+       A routing drawing in the header's right-hand space, in the same hairline
+       and brass vocabulary as the survey field. It is quieter than the grid:
+       the routes draw once and two dashes travel them very slowly. Width is
+       capped against the viewport so it can never reach the centred hero line. */
+    --flow-width: 720px;
+    --flow-opacity: 0.72;
+    --flow-hover-opacity: 0.95;
+    --flow-pulse: 9000ms;
+    /* One dash is a fraction of a route (paths use pathLength="100"), and the
+       mask fades the field before it can reach the centred hero line. */
+    --flow-dash: 8;
+    --flow-fade: 125%;
+    --flow-route-opacity: 0.7;
+    --flow-station-opacity: 0.85;
+    /* The far-left echo is deliberately smaller and softer than the right
+       field. It sits below the survey instruments in the same margin. */
+    --flow-left-width: 160px;
+    --flow-left-height: 200px;
+    --flow-left-top: 260px;
+    --flow-left-opacity: 0.6;
+    --flow-left-route-opacity: 0.65;
+    --flow-left-station-opacity: 0.7;
+
+    /* The open marks — hollow square, triangulation station, benchmark, grid
+       cross, offset tick — are drawn as outlines rather than filled, so they
+       need real size to read at all: a 2px hollow square is a smudge. This is
+       the box the open forms are drawn inside; --drift-dot stays the size of
+       the solid station point. Both are scaled by each mark's depth. */
+    --drift-glyph: 7px;
+
+    /* ── REVISION-04 — motion catalogue rows 25–31 ───────────────────────
+       The catalogue was declared final at 24 rows. Raising it is a deliberate
+       decision, not a drift: every row below is an affordance a reader can use,
+       none is an entrance animation, and each is paired with a keyboard state.
+       docs/TECHNICAL.md §7 carries the full table.
+
+       Row 25/26 — the ruled-row mark. A dense key/value or register row gets a
+       2px key-dim mark at its leading edge on hover or focus-within, which is
+       what lets the eye hold one row across the gap between key and value. It
+       is a rule, not a fill, so non-negotiable 18 holds. */
+    --row-mark-w: 2px;
+    --row-mark-inset: var(--spacing-s3);
+
+    /* Row 28 — the section anchor. A section-mark glyph in the margin, so an
+       engineer can link one decision section rather than the whole page. */
+    --anchor-shift: 6px;
+    --anchor-w: 18px;
+
+    /* Row 29 — prev/next ticks, direction-aware: the previous link's tick grows
+       leftward and the next link's rightward, so the control says which way it
+       goes before the label is read. */
+    --nav-tick-w: 12px;
+    --nav-tick-w-active: 26px;
+
+    /* Row 31 — the register tick. Deliberately shorter and quieter than
+       ProjectRow's (9→16px): the shallow tier has to *look* shallower, which is
+       the entire argument of the two-tier split. */
+    --reg-tick-w: 6px;
+    --reg-tick-w-active: 12px;
+
+    /* ── REVISION-06 — the micro-interaction layer ───────────────────────
+       Motion catalogue rows 32–38. Six of the seven are responses to something
+       the reader DID and are paired with a keyboard state. Nothing below fires
+       on scroll, and nothing below is a scroll-fade.
+
+       Two are NOT reader responses, and naming them is the point of writing
+       this down. Row 35 draws the page-corner ticks once on first paint, and
+       row 36 is a single very slow pulse on one tick. They are the two entries
+       that have to justify themselves against rule 7 rather than lean on the
+       trigger, and the justification is in each token's own note below. If the
+       catalogue grows a third, that is the drift this paragraph exists to
+       catch.
+
+       Row 32 — the control. The bordered mono button was repeated verbatim in
+       five templates with one hover state between them: a 2px lift. It is the
+       most-clicked object on the sheet and it was the least considered. It now
+       has corner brackets that extend, a leading tick, and a press state —
+       and it is one class in global.css rather than five copies of a utility
+       chain. */
+    --control-arm: 5px;          /* corner bracket at rest */
+    --control-arm-active: 11px;  /* corner bracket on hover or focus */
+    --press-depth: 1px;          /* :active settle — half the hover lift, so a
+                                    press reads as travel rather than a bounce */
+
+    /* Row 33 — the index-row wash. A hovered ProjectRow takes --sheet behind
+       it, which is the one surface change on the site. It is a fill and not a
+       rule, so it is the exception non-negotiable 18 draws the line at: the
+       row is a control, the wash lasts only as long as the pointer is on it,
+       and the alternative — yet another growing tick — would have been the
+       fourth on the same element. */
+    --row-wash-inset: var(--spacing-s3);
+
+    /* Row 34 — the tag stagger inside an expanding project row. Deliberately
+       NOT the scroll-fade rule 7 forbids: it is triggered by the reader
+       opening the row, it runs once per open, and it resolves inside the
+       expansion it belongs to. */
+    --tag-stagger: 40ms;
+    --tag-shift: 4px;
+
+    /* Row 35 — the page-corner registration ticks draw in on first paint,
+       arms out from each corner, after the header stack has settled. They are
+       the frame of the sheet; the sheet should be drawn before it is framed. */
+    --tick-draw: 640ms;
+    --tick-draw-delay: 520ms;
+
+    /* How long the copy control holds its confirmed state before returning to
+       rest. It is a duration, so it is here rather than as a literal in
+       index.astro — §4 covers durations, not only colours. Long enough to be
+       read, short enough that the button is not still claiming a thing that
+       happened a minute ago. */
+    --copied-hold: 2400ms;
+
+    /* Row 37 — the title-block brackets extend when the block is hovered or
+       anything inside it takes focus. The registration language already says
+       "this object is registered"; extending the arms says "this one, now". */
+    --bracket-arm-active: 16px;
+
+    /* Row 38 — the cursor tick answers interactive elements. The rail tick
+       tracks the pointer's Y; over a link it lengthens and takes the accent,
+       so the rail reports what the pointer is on and not merely where it is. */
+    --cursor-w-active: 26px;
+
+    --ease-out: cubic-bezier(.16, 1, .3, 1);
+    --ease-inout: cubic-bezier(.65, 0, .35, 1);
+  }
+
+  /* The light palette is declared once, under its own names, so that both the
+     theme attribute and the print stylesheet can apply it without the hex
+     values appearing twice. A second copy would be a second source of truth,
+     which is the failure this file exists to prevent. */
+  :root {
+    --paper-page: #F3F1EB;
+    --paper-sheet: #E9E6DE;
+    --paper-raised: #DFDBD1;
+    --paper-tx-1: #14171A;
+    --paper-tx-2: #63625C;
+    --paper-tx-3: #96958E;
+    --paper-rule: #D6D2C7;
+    --paper-rule-strong: #BAB5A7;
+    --paper-accent: #8A5E12;      /* darkened brass — the dark value fails AA on paper */
+    --paper-accent-dim: #C9A96B;
+
+    /* REVISION-03 §6.2 — grain reads weaker on paper than on near-black, so
+       the light theme carries it slightly heavier. Same calibration rule. */
+    --paper-grain-opacity: 0.05;
+
+    /* REVISION-06 §2 — and the drift field runs the other way, for the same
+       reason stated in reverse. Grain is noise and gets lost on paper; the
+       field is solid marks in the accent, and the paper accent (#8A5E12) is a
+       DARK brass on a light ground where the dark theme's (#D8A657) is a light
+       brass on a near-black one. Same nominal opacity, visibly more present.
+
+       The glyph legend made this matter where it previously did not: a 2px
+       square carried little weight either way, but a 7px open triangle is a
+       real mark. Measured on the rendered page rather than guessed — at 0.9
+       the light field read as a pattern you notice without looking for it,
+       which is the one-way calibration rule failing in the direction the rule
+       exists to catch. */
+    --paper-drift-opacity: 0.6;
+
+    /* Brass is a dark ink on paper, so the flow reads heavier at the same
+       opacity than it does against near-black. Same one-way calibration. */
+    --paper-flow-opacity: 0.5;
+    --paper-flow-hover-opacity: 0.8;
+  }
+
+  [data-theme="light"] {
+    --page: var(--paper-page);
+    --sheet: var(--paper-sheet);
+    --raised: var(--paper-raised);
+    --tx-1: var(--paper-tx-1);
+    --tx-2: var(--paper-tx-2);
+    --tx-3: var(--paper-tx-3);
+    --rule: var(--paper-rule);
+    --rule-strong: var(--paper-rule-strong);
+    --accent: var(--paper-accent);
+    --accent-dim: var(--paper-accent-dim);
+    --grain-opacity: var(--paper-grain-opacity);
+    --drift-opacity: var(--paper-drift-opacity);
+    --flow-opacity: var(--paper-flow-opacity);
+    --flow-hover-opacity: var(--paper-flow-hover-opacity);
+  }
+
+  /* REVISION-02 §4.1 — print is paper, so print is always the light theme,
+     whatever the reader chose on screen. Declared after the attribute rule and
+     at equal specificity, so it wins in both directions.
+
+     This is what makes Ctrl+P on /cv produce a clean résumé rather than a sheet
+     of near-black ink: one source of truth for the CV, and it is on-brief — a
+     drawing sheet that prints as a drawing sheet. */
+  @media print {
+    :root {
+      --page: var(--paper-page);
+      --sheet: var(--paper-sheet);
+      --raised: var(--paper-raised);
+      --tx-1: var(--paper-tx-1);
+      --tx-2: var(--paper-tx-2);
+      --tx-3: var(--paper-tx-3);
+      --rule: var(--paper-rule);
+      --rule-strong: var(--paper-rule-strong);
+      --accent: var(--paper-accent);
+      --accent-dim: var(--paper-accent-dim);
+      --grain-opacity: var(--paper-grain-opacity);
+      --drift-opacity: var(--paper-drift-opacity);
+      color-scheme: light;
+    }
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --drop-shadow-*: initial;
+  --blur-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --spacing-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+  --container-*: initial;
+
+  --color-page: var(--page);
+  --color-sheet: var(--sheet);
+  --color-raised: var(--raised);
+  --color-tx-1: var(--tx-1);
+  --color-tx-2: var(--tx-2);
+  --color-tx-3: var(--tx-3);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-dim: var(--accent-dim);
+  /* REVISION-03 §6.5. Aliased so `text-key` and `border-key` exist as
+     utilities; on every page but a case study they resolve to the accent. */
+  --color-key: var(--key);
+  --color-key-dim: var(--key-dim);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-serif: "Newsreader Variable", Georgia, serif;
+
+  /* REVISION-03 §6.4 amends CLAUDE.md §2 rule 9 to read "two families, full
+     weight and optical-size range". Newsreader is variable on wght, so 500 and
+     600 are free — no extra file, no extra request. Declared explicitly rather
+     than left to Tailwind's defaults because `--font-*: initial` above clears
+     every theme variable with that prefix, `--font-weight-*` included.
+
+     The range is not an invitation. Mono stays at 300/400/500 and DESIGN.md §3
+     still caps weight 500 at twice per page; 600 is for the serif section
+     openers and nothing else. */
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* REVISION-03 §6.4 — one genuinely large typographic gesture per page, in
+     serif. The name stays in mono at --text-display, so the mono-as-display
+     signature survives; it simply stops being the only register on the page. */
+  --text-hero: clamp(44px, 9vw, 96px);
+  --text-hero--line-height: 0.94;
+  --text-hero--letter-spacing: -0.04em;
+
+  --text-display: clamp(32px, 6.4vw, 52px);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.03em;
+  --text-title: clamp(24px, 4vw, 34px);
+  --text-title--line-height: 1.12;
+  --text-title--letter-spacing: -0.02em;
+  --text-lede: 19px;
+  --text-lede--line-height: 1.6;
+  --text-lede--letter-spacing: -0.01em;
+  --text-h3: 17px;
+  --text-h3--line-height: 1.35;
+  --text-h3--letter-spacing: -0.01em;
+  --text-body: 17px;
+  --text-body--line-height: 1.65;
+  --text-small: 15px;
+  --text-small--line-height: 1.55;
+  --text-data: 12.5px;
+  --text-data--line-height: 1.45;
+  --text-micro: 10.5px;
+  --text-micro--line-height: 1.4;
+  --text-micro--letter-spacing: 0.16em;
+
+  /* Clearing --spacing-* removes zero along with the numeric scale, which
+     silently drops left-0, top-0, inset-y-0 and translate-[xy]-0. Zero is the
+     absence of a spacing step rather than a design decision, so naming it here
+     costs the system nothing — and it does not revive `p-4`, which needs the
+     bare `--spacing` multiplier this file never defines. */
+  --spacing-0: 0px;
+  --spacing-s1: 4px;
+  --spacing-s2: 8px;
+  --spacing-s3: 12px;
+  --spacing-s4: 16px;
+  --spacing-s5: 24px;
+  --spacing-s6: 32px;
+  --spacing-s7: 48px;
+  --spacing-s8: 64px;
+  --spacing-s9: 96px;
+  --spacing-s10: 128px;
+  --spacing-rail: 64px;
+  --spacing-rail-spine: var(--rail-spine-inset);
+  --spacing-rail-tick: var(--rail-tick-w);
+  --spacing-rail-tick-active: var(--rail-tick-w-active);
+  --spacing-rail-label: var(--rail-label-shift);
+  --spacing-toggle: var(--toggle-size);
+  --spacing-row-tick: var(--row-tick-w);
+  --spacing-row-tick-active: var(--row-tick-w-active);
+  --spacing-row-shift: var(--row-shift);
+  --spacing-btn-lift: var(--btn-lift);
+  /* §7 writes these as `gap-[2px]` and `py-[3px]`; naming them keeps the
+     arbitrary values out of the templates. */
+  --spacing-hair: 2px;
+  --spacing-tag: 3px;
+
+  /* REVISION-01 Tracks A–C add no new spacing utilities: every one of their
+     values is consumed by component CSS reading the base-layer variable
+     directly, which is the escape hatch CLAUDE.md §3 sanctions. Aliasing them
+     into @theme anyway would be dead configuration. */
+
+  /* §4: the rail is 64px at and above 820px, and gone below it. Media queries
+     cannot read custom properties, so this one is necessarily a literal. */
+  --breakpoint-rail: 820px;
+
+  /* The gutter only exists once the viewport is wider than rail + gutter +
+     column + slack. Below this everything that hangs in it collapses to
+     nothing rather than crowding the prose. */
+  --breakpoint-note: 1180px;
+  --spacing-note-gutter: calc(var(--spacing-rail) + var(--marginalia-w) + var(--marginalia-gap));
+
+  --radius-tick: 0px;
+
+  /* REVISION-03 §6.3 — three layout tiers, used deliberately rather than
+     everywhere. `col` is still the default for prose and decision logs; `wide`
+     rose from 900px to 1080px to carry before/after exhibit pairs side by side;
+     `bleed` is a class in global.css rather than a container, because it is
+     defined by cancelling <main>'s padding, not by a width.
+
+     --container-exhibit is the asymmetric block: a `wide` column of exhibits
+     with the annotation column beside it. */
+  --container-prose-measure: 34em;
+  --container-col: 660px;
+  --container-wide: var(--tier-wide);
+
+  --ease-out: var(--ease-out);
+  --ease-inout: var(--ease-inout);
+}

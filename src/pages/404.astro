@@ -1,0 +1,45 @@
+---
+/**
+ * /404 — the title block, one sentence and one link home. Nothing else.
+ * A 404 that tries to be funny wastes the one screen it gets.
+ */
+import Base from '../layouts/Base.astro';
+import TitleBlock from '../components/TitleBlock.astro';
+import { profile } from '../lib/profile';
+
+const cells = [
+  { label: 'Status', value: '404', t: '404.status' },
+  { label: 'Page', value: 'Not found', t: '404.not-found' },
+  { label: 'Site', value: profile.domain, t: '404.site' },
+  { label: 'Action', value: 'Return to index', t: '404.action' },
+];
+---
+
+<Base title="Page not found — Ismail" description="That page does not exist on this site.">
+  <div class="mt-s10 mb-s10 max-w-col">
+    <p class="font-mono text-micro uppercase text-tx-3" data-t="404.error">Error 404</p>
+    <h1 class="mt-s3 font-mono text-title text-tx-1" data-t="404.heading">Page not found</h1>
+    <p class="mt-s4 max-w-prose-measure text-lede text-tx-2" data-t="404.desc">
+      There is nothing at this address. It may have been moved, or it may never have existed.
+    </p>
+
+    <div class="mt-s7"><TitleBlock cells={cells} brackets /></div>
+
+    <div class="mt-s7 flex flex-wrap gap-s3">
+      <a
+        href="/"
+        class="control inline-block border border-rule px-s4 py-s2 font-mono text-micro uppercase text-tx-1"
+        data-t="404.index"
+      >
+        Index
+      </a>
+      <a
+        href="/work"
+        class="control inline-block border border-rule px-s4 py-s2 font-mono text-micro uppercase text-tx-2"
+        data-t="404.work"
+      >
+        Work
+      </a>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,28 @@
+---
+# ─────────────────────────────────────────────────────────────────────────────
+# Frontmatter feeds the index rows, /work and the social cards. See CONTENT.md
+# before changing a fact; a metric must be a number you would defend out loud.
+# ─────────────────────────────────────────────────────────────────────────────
+title: Order QR Cafe
+tagline: 'Multi-tenant ordering for several cafes on one database.'
+problem: 'Several cafes needed their own menus, tables and orders, but 1 shared deployment had to keep tenant data isolated without a database per cafe.'
+year: 2026
+role: 'Architecture, backend, deployment'
+stack:
+  - PostgreSQL
+  - Laravel
+  - React
+  - Nginx
+featured: true
+order: 3
+metric: '1 database for every cafe'
+mockup: /mockups/order-qr-cafe.png
+---
+
+## The project
+
+Order QR Cafe lets a customer scan a code at the table, choose from that cafe's menu and send the order straight to the counter. Several cafes run on the same deployment, so the menu, the table and the order all carry a tenant: a request from one cafe cannot read another cafe's data. PostgreSQL holds the tenant key, and the isolation is enforced in the query path rather than left to each screen to remember.
+
+The ordering flow is deliberately narrow. One order takes 1 to 12 cups, and the total is shown before anything is sent. The first send can fail — the counter did not acknowledge it — and the form says so, keeps the order and offers a retry. Nothing is charged on that failed attempt. A flow that only showed its happy path would hide the part the cafe actually has to deal with.
+
+Go serves the order API, Astro renders the menu and order screens, and nginx fronts the single server. One deployment and one database keep the running cost inside what a small cafe will pay for; tenant isolation is what makes that sharing safe.

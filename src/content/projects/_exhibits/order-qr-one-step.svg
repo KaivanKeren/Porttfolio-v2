@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Wireframe exhibit — Order QR Cafe, the rejected single-screen order form.
+  REVISION-03 §4.2 and §4.4. The "before" half of a pair; its shipped
+  counterpart is order-qr-stepped.svg and the two share a viewBox, a stroke
+  weight, a label size and a grid pitch so the difference between them is the
+  decision and nothing else.
+
+  Drawn at phone width, because that is the only width this screen was ever
+  used at: the reader arrives by scanning a code on the table.
+
+  The caption names the decision this pair argues.
+-->
+<svg viewBox="0 0 320 460" role="img" aria-labelledby="wf-oqc-one-title"
+     xmlns="http://www.w3.org/2000/svg" class="wf">
+  <title id="wf-oqc-one-title">Rejected: menu, quantities, table number, notes and payment method on one scrolling screen, with a single submit at the bottom.</title>
+
+  <rect x="0.5" y="0.5" width="319" height="459" fill="none" stroke="var(--rule-strong)" />
+
+  <text x="14" y="26" class="h">Kopi Sepur</text>
+  <text x="14" y="42" class="l">TABLE ?</text>
+  <path d="M0 54 H320" stroke="var(--rule-strong)" />
+
+  <text x="14" y="76" class="l">MENU</text>
+  <g>
+    <text x="14" y="100" class="t">Flat white</text>
+    <text x="220" y="100" class="t">28 000</text>
+    <rect x="272" y="88" width="34" height="16" fill="none" stroke="var(--rule-strong)" />
+    <path d="M14 112 H306" stroke="var(--rule)" />
+    <text x="14" y="134" class="t">Kopi susu</text>
+    <text x="220" y="134" class="t">22 000</text>
+    <rect x="272" y="122" width="34" height="16" fill="none" stroke="var(--rule-strong)" />
+    <path d="M14 146 H306" stroke="var(--rule)" />
+    <text x="14" y="168" class="t">Es teh</text>
+    <text x="220" y="168" class="t">10 000</text>
+    <rect x="272" y="156" width="34" height="16" fill="none" stroke="var(--rule-strong)" />
+    <path d="M14 180 H306" stroke="var(--rule)" />
+    <text x="14" y="202" class="t">Roti bakar</text>
+    <text x="220" y="202" class="t">18 000</text>
+    <rect x="272" y="190" width="34" height="16" fill="none" stroke="var(--rule-strong)" />
+    <path d="M14 214 H306" stroke="var(--rule)" />
+  </g>
+  <text x="14" y="234" class="l">+ 22 MORE ITEMS, SAME SCROLL</text>
+
+  <text x="14" y="266" class="l">TABLE NUMBER</text>
+  <rect x="14" y="274" width="120" height="22" fill="none" stroke="var(--rule-strong)" />
+
+  <text x="14" y="320" class="l">NOTES FOR THE KITCHEN</text>
+  <rect x="14" y="328" width="292" height="42" fill="none" stroke="var(--rule-strong)" />
+
+  <text x="14" y="392" class="l">PAY</text>
+  <rect x="14" y="400" width="80" height="22" fill="none" stroke="var(--rule-strong)" />
+  <text x="22" y="415" class="l">QRIS</text>
+  <rect x="102" y="400" width="80" height="22" fill="none" stroke="var(--rule-strong)" />
+  <text x="110" y="415" class="l">COUNTER</text>
+
+  <rect x="190" y="400" width="116" height="22" fill="none" stroke="var(--rule)" stroke-dasharray="3 3" />
+  <text x="200" y="415" class="l">SEND ORDER</text>
+
+  <text x="14" y="444" class="l">EVERY FIELD VALIDATES AT SUBMIT — 460PX OF SCROLL BACK</text>
+
+  <style>
+    .wf { font-family: var(--font-mono); }
+    .wf path, .wf rect { stroke-width: 1; }
+    .h { font-size: 13px; fill: var(--tx-1); }
+    .t { font-size: 11px; fill: var(--tx-2); }
+    .l { font-size: 9px; letter-spacing: 0.16em; fill: var(--tx-3); }
+  </style>
+</svg>

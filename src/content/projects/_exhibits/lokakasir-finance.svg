@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Wireframe exhibit — LokaKasir, the day-close finance view.
+  REVISION-03 §4.2. Token colours only; inlined by src/lib/svg.ts.
+
+  The structural argument: the day close is a reconciliation, not a re-entry —
+  the register's sales are already journal entries, so closing produces the
+  statements by checking the till against the ledger and finishing the record.
+
+-->
+<svg viewBox="0 0 640 400" role="img" aria-labelledby="wf-lokakasir-finance-title"
+     xmlns="http://www.w3.org/2000/svg" class="wf">
+  <title id="wf-lokakasir-finance-title">Day close: the till count checked against the ledger, then the period closed into statements.</title>
+
+  <!-- header -->
+  <rect x="0.5" y="0.5" width="639" height="36" fill="none" stroke="var(--rule-strong)" />
+  <text x="16" y="23" class="h">Tutup Hari · 10 Jun</text>
+  <text x="470" y="23" class="l">SELESAI DIJURNAL</text>
+
+  <!-- reconcile -->
+  <text x="16" y="72" class="l">PERDAMAIAN</text>
+  <path d="M16 80 H420" stroke="var(--rule-strong)" />
+  <text x="16" y="108" class="t">Jualan berdaftar</text>
+  <text x="300" y="108" class="h">12.400.000</text>
+  <path d="M16 120 H440" stroke="var(--rule)" />
+  <text x="16" y="148" class="t">Duit tunai fizikal</text>
+  <text x="300" y="148" class="h">12.450.000</text>
+  <path d="M16 160 H440" stroke="var(--rule)" />
+  <text x="16" y="188" class="t">Perbezaan</text>
+  <text x="300" y="188" class="key">+50.000</text>
+
+  <!-- finance output -->
+  <path d="M0 216 H640" stroke="var(--rule-strong)" />
+  <text x="16" y="244" class="l">LAPORAN TERJANA DARI LEDGER</text>
+  <text x="16" y="272" class="t">Laporan jualan harian</text>
+  <text x="16" y="300" class="t">Penyata tunai</text>
+  <text x="16" y="328" class="t">Jurnal harian</text>
+
+  <path d="M0 356 H640" stroke="var(--rule-strong)" />
+  <text x="16" y="380" class="l">TUTUP = PERDAMAIAN + FINALISASI · BUKAN INPUT SEMULA</text>
+
+  <style>
+    .wf { font-family: var(--font-mono); }
+    .wf path, .wf rect { stroke-width: 1; }
+    .h { font-size: 13px; fill: var(--tx-1); }
+    .t { font-size: 11px; fill: var(--tx-2); }
+    .l { font-size: 9px; letter-spacing: 0.16em; fill: var(--tx-3); }
+    .key { font-size: 11px; letter-spacing: 0.16em; fill: var(--key); }
+  </style>
+</svg>

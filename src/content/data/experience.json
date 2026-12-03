@@ -1,0 +1,22 @@
+[
+  {
+    "id": "experience-1",
+    "role": "Full-stack Developer",
+    "organisation": "PT. Lokajaya Surya Mahardika",
+    "period": "Jul 2025 – now",
+    "kind": "part-time",
+    "summary": "Built the POS and inventory management system that runs the business's sales and stock control, then extended it with financial reporting and customer management.",
+    "stack": ["Docker", "Go", "PostgreSQL", "Astro", "nginx"],
+    "order": 1
+  },
+  {
+    "id": "experience-2",
+    "role": "Junior Programmer",
+    "organisation": "PT. Lokajaya Surya Mahardika",
+    "period": "Jul 2024 – Oct 2024",
+    "kind": "internship",
+    "summary": "Completed an internship program focused on developing a web-based attendance system.",
+    "stack": ["React", "Laravel", "Docker"],
+    "order": 2
+  }
+]

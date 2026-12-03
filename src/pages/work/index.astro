@@ -1,0 +1,98 @@
+---
+/**
+ * /work — case studies, then everything else.
+ *
+ * The year grouping was removed in the content refactor: ProjectRow already
+ * prints the year on every row, so a year marker in the left margin repeated
+ * it in a second place and broke one list into four short ones.
+ *
+ * No filters and no tag UI. A person with a dozen projects does not need search.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectRow from '../../components/ProjectRow.astro';
+import RegisterRow from '../../components/RegisterRow.astro';
+import { projects as projectText, register as registerText } from '../../lib/translations';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => b.data.year - a.data.year || a.data.order - b.data.order,
+);
+
+const register = (await getCollection('register')).sort((a, b) => b.data.year - a.data.year);
+---
+
+<Base
+  title="Work — Ismail"
+  description="Systems built for small businesses and schools that had to keep running on one server without an operations team — each project with a screenshot, an explanation and the stack."
+>
+  <h1 class="mt-s9 font-mono text-title text-tx-1" data-t="work.title">Work</h1>
+  <p class="mt-s4 max-w-prose-measure text-lede text-tx-2" data-t="work.desc">
+    Systems built for small businesses and schools that had to keep running on one server without an
+    operations team. Each project page shows the interface as it ships, explains what it is and how it
+    is built, and closes with the stack.
+  </p>
+
+  <section class="mt-s9">
+    <hr class="rule rule-mark" />
+    <div class="mt-s4 flex flex-wrap items-baseline justify-between gap-s4">
+      <h2 class="font-mono text-h3 text-tx-1" data-t="work.case-studies">Case studies</h2>
+      <p class="font-mono text-micro uppercase text-tx-3">
+        {projects.length} <span data-t={projects.length === 1 ? 'work.project' : 'work.projects'}>{projects.length === 1 ? 'project' : 'projects'}</span>
+      </p>
+    </div>
+
+    <div class="reveal mt-s5 max-w-wide transition duration-(--d-slow) ease-out">
+      {
+        projects.map((project) => (
+          <ProjectRow
+            title={project.data.title}
+            titleId={projectText[project.id]?.title}
+            tagline={project.data.tagline}
+            taglineId={projectText[project.id]?.tagline}
+            year={project.data.year}
+            href={`/work/${project.id}`}
+            tags={project.data.stack}
+            detail={project.data.problem}
+            detailId={projectText[project.id]?.problem}
+            metric={project.data.metric}
+            metricId={projectText[project.id]?.metric}
+            slug={project.id}
+          />
+        ))
+      }
+    </div>
+
+    {
+      projects.length === 0 && (
+        <p class="mt-s5 font-mono text-data text-tx-3" data-t="work.no-studies">No case studies published yet.</p>
+      )
+    }
+  </section>
+
+  {
+    register.length > 0 && (
+      <section class="mt-s9 mb-s10">
+        <hr class="rule rule-base" />
+        <h2 class="mt-s4 font-mono text-h3 text-tx-1" data-t="work.other-projects">Other projects</h2>
+        <p class="mt-s3 max-w-prose-measure text-small text-tx-2" data-t="work.other-projects-desc">
+          Shipped and in use, listed for completeness. One line each.
+        </p>
+
+        <div class="mt-s5 max-w-wide">
+          {register.map((entry) => (
+            <RegisterRow
+              name={entry.data.name}
+              year={entry.data.year}
+              clause={entry.data.clause}
+              clauseId={registerText[entry.id]}
+              stack={entry.data.stack}
+              href={entry.data.href}
+            />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <div class="mb-s10"></div>
+</Base>

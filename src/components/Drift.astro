@@ -1,0 +1,111 @@
+---
+/**
+ * The drift field — CLAUDE.md §2.1 (Rev. 05 amendment to non-negotiable 6).
+ *
+ * A canvas of sparse, slowly drifting square marks behind the home page header.
+ * It is the third texture layer, and it obeys the same three rules the other two
+ * do: it sits in the fixed layer beneath all content, it is masked away before
+ * body copy begins, and it is removed outright — not reduced — under
+ * prefers-reduced-motion, prefers-contrast: more, and in print.
+ *
+ * Paint order is the same trick Grain.astro relies on. Render this beside
+ * Grain, as an early child of <body>, before <main>.
+ *
+ * The canvas ships with no width/height set from the server and is sized in
+ * JavaScript. That is safe for CLS because the element is position: fixed and
+ * therefore out of flow: it can never move a single line of text.
+ *
+ * With JavaScript off the canvas stays blank and costs nothing — the field is
+ * decoration in the strictest sense, and nothing on the page depends on it.
+ *
+ * REVISION-06 §2 — the field answers the pointer now: it leans by depth, and a
+ * mark the pointer passes near registers with a cross-hair. All of that is in
+ * src/lib/drift.ts. The only thing that changes here is the fade-up, which is
+ * CSS because it is a one-shot on a property the loop never touches.
+ */
+---
+
+<canvas class="drift" data-drift aria-hidden="true"></canvas>
+
+<style>
+  .drift {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: var(--drift-opacity);
+    /* REVISION-06 §2 — the field fades up rather than arriving at full
+       strength on the first painted frame, which was the one moment it was
+       genuinely conspicuous. `both` with a bare `from` holds 0 through the
+       delay and lands on --drift-opacity, so the resting value is still
+       declared exactly once, above. */
+    animation: drift-in var(--drift-in) var(--ease-out) both;
+    /* The same radial mask the drafting grid uses, and for the same
+       non-negotiable reason: the field is strongest where the name is and is
+       gone by the time a paragraph starts. Legibility outranks texture. */
+    mask-image: radial-gradient(
+      circle at 0 0,
+      currentColor 0,
+      transparent var(--drift-fade)
+    );
+    mask-repeat: no-repeat;
+    mask-position: 0 0;
+    mask-size: var(--drift-reach) var(--drift-reach);
+  }
+
+  @keyframes drift-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Removed, not slowed. A reader who has asked for less motion has asked for
+     no drifting background, and the module never starts in the first place. */
+  @media (prefers-reduced-motion: reduce) {
+    .drift {
+      display: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .drift {
+      display: none;
+    }
+  }
+
+  @media print {
+    .drift {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { drift } from '../lib/drift';
+
+  /* Bound once per element. With <ClientRouter /> this module runs once for the
+     session, so the teardown returned by drift() is kept and called before a
+     rebind — otherwise every navigation leaks another rAF loop and another
+     resize listener. */
+  let teardown: (() => void) | null = null;
+
+  function arm(): void {
+    teardown?.();
+    teardown = null;
+
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-drift]');
+    if (canvas === null) return;
+
+    /* The CSS already hides the field, but the point is to never run the loop
+       at all rather than to run it behind display: none. */
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (matchMedia('(prefers-contrast: more)').matches) return;
+
+    teardown = drift(canvas);
+  }
+
+  document.addEventListener('astro:page-load', arm);
+</script>

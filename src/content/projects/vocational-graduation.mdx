@@ -1,0 +1,31 @@
+---
+# ─────────────────────────────────────────────────────────────────────────────
+# Frontmatter feeds the index rows, /work and the social cards. See CONTENT.md
+# before changing a fact; a metric must be a number you would defend out loud.
+# ─────────────────────────────────────────────────────────────────────────────
+title: Graduation Announcements
+tagline: 'School graduation announcements, student lookup by NIS, and schedule management.'
+problem: 'Graduation announcements and schedules lived in 1 place, but each student still needed a page by NIS and a PDF they could keep.'
+year: 2024
+role: 'Architecture, backend, deployment'
+stack:
+  - Next.js
+  - TypeScript
+  - Tailwind CSS
+  - Vercel
+  - PostgreSQL
+featured: false
+order: 7
+metric: '1 page per student NIS'
+mockup: /mockups/vocational-graduation.png
+---
+
+## The project
+
+A web-based system built with Tailwind CSS and deployed on Vercel, designed to manage school graduation announcements, student data, and academic schedules.
+
+### Key features
+
+- **Public / Student Pages** — A list of announcements, dynamic per-student pages (`/siswa/[nis]`), and PDF export functionality (via html2pdf).
+- **Admin Dashboard** — Statistics overview, student data management, announcement/letter management, and schedule updates.
+- **Technology & Utilities** — Cookie-based token authentication (js-cookie), Axios for HTTP requests, file uploads (FilePond), PDF/Excel export (jsPDF / xlsx), and Tailwind CSS styling (`src/app/globals.css`).

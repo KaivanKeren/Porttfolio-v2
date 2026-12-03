@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Wireframe exhibit — BSD Mart, the sustainability activity register.
+  REVISION-03 §4.2. Token colours only; inlined by src/lib/svg.ts.
+
+  The structural argument: initiative activity is recorded against the same
+  ledger as the collections, so the sustainability totals are a query, not a
+  separately maintained number that can drift from what actually happened.
+
+-->
+<svg viewBox="0 0 640 400" role="img" aria-labelledby="wf-bsd-initiatives-title"
+     xmlns="http://www.w3.org/2000/svg" class="wf">
+  <title id="wf-bsd-initiatives-title">Sustainability register: activity rows beside the collection ledger that funds and reports them.</title>
+
+  <!-- header -->
+  <rect x="0.5" y="0.5" width="639" height="36" fill="none" stroke="var(--rule-strong)" />
+  <text x="16" y="23" class="h">Inisiatif &amp; Daur Ulang</text>
+  <text x="470" y="23" class="l">2024</text>
+
+  <!-- totals -->
+  <text x="16" y="72" class="h">1.2 t</text>
+  <text x="16" y="90" class="l">DIDAUR</text>
+  <text x="140" y="72" class="h">Rp 48jt</text>
+  <text x="140" y="90" class="l">NILAI</text>
+  <text x="280" y="72" class="h">360</text>
+  <text x="280" y="90" class="l">SETORAN</text>
+
+  <!-- activity -->
+  <path d="M16 108 H420" stroke="var(--rule-strong)" />
+  <text x="16" y="136" class="l">AKTIVITI</text>
+  <text x="180" y="136" class="l">TARIKH</text>
+  <text x="300" y="136" class="l">STATUS</text>
+  <text x="16" y="164" class="t">Sosialisasi pemilahan</text>
+  <text x="180" y="164" class="t">8 Jun</text>
+  <text x="300" y="164" class="key">Selesai</text>
+  <path d="M16 176 H420" stroke="var(--rule)" />
+  <text x="16" y="204" class="t">Daur ulang botol plastik</text>
+  <text x="180" y="204" class="t">15 Jun</text>
+  <text x="300" y="204" class="t">Proses</text>
+  <path d="M16 216 H420" stroke="var(--rule)" />
+  <text x="16" y="244" class="t">Pembersihan pantai</text>
+  <text x="180" y="244" class="t">22 Jun</text>
+  <text x="300" y="244" class="t">Rancang</text>
+
+  <path d="M0 356 H640" stroke="var(--rule-strong)" />
+  <text x="16" y="380" class="l">TOTAL = KUERI DARI LEDGER · BUKAN ANGKA DIPISAH</text>
+
+  <style>
+    .wf { font-family: var(--font-mono); }
+    .wf path, .wf rect { stroke-width: 1; }
+    .h { font-size: 13px; fill: var(--tx-1); }
+    .t { font-size: 11px; fill: var(--tx-2); }
+    .l { font-size: 9px; letter-spacing: 0.16em; fill: var(--tx-3); }
+    .key { font-size: 11px; letter-spacing: 0.16em; fill: var(--key); }
+  </style>
+</svg>

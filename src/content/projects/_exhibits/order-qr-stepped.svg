@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Wireframe exhibit — Order QR Cafe, the shipped three-step flow.
+  REVISION-03 §4.2 and §4.4. The "after" half of the pair; see
+  order-qr-one-step.svg for the version it replaced. Same viewBox, same stroke
+  weight, same label size, same grid pitch — the drawing differs only where the
+  decision differed.
+
+  The table number is gone from the form entirely: it is in the scanned code.
+  A field the customer has to read off the table is a field they get wrong.
+
+  The caption names the decision this pair argues.
+-->
+<svg viewBox="0 0 320 460" role="img" aria-labelledby="wf-oqc-step-title"
+     xmlns="http://www.w3.org/2000/svg" class="wf">
+  <title id="wf-oqc-step-title">Shipped: three steps — menu, cart, confirm — with the table number carried by the scanned code, validation resolved inside the step that owns it, and one visible action per screen.</title>
+
+  <rect x="0.5" y="0.5" width="319" height="459" fill="none" stroke="var(--rule-strong)" />
+
+  <text x="14" y="26" class="h">Kopi Sepur</text>
+  <text x="14" y="42" class="key">TABLE 04 · FROM THE CODE</text>
+  <path d="M0 54 H320" stroke="var(--rule-strong)" />
+
+  <!-- step rail -->
+  <text x="14" y="78" class="l">01 MENU</text>
+  <text x="104" y="78" class="key">02 CART</text>
+  <text x="204" y="78" class="l">03 CONFIRM</text>
+  <path d="M100 86 H188" stroke="var(--key)" stroke-width="2" />
+  <path d="M0 86 H100" stroke="var(--rule)" />
+  <path d="M188 86 H320" stroke="var(--rule)" />
+
+  <!-- step two, drawn as the one in view -->
+  <text x="14" y="116" class="l">IN THE ORDER</text>
+  <text x="14" y="142" class="t">Flat white</text>
+  <text x="180" y="142" class="t">28 000 each</text>
+  <text x="14" y="164" class="l">CUPS</text>
+  <rect x="14" y="172" width="52" height="24" fill="none" stroke="var(--rule-strong)" />
+  <text x="24" y="188" class="t">2</text>
+  <rect x="240" y="172" width="66" height="24" fill="none" stroke="var(--rule)" />
+  <text x="250" y="188" class="l">REMOVE</text>
+  <text x="14" y="216" class="l">WHOLE CUPS, 1 TO 12 — CHECKED AS YOU TYPE</text>
+  <path d="M14 232 H306" stroke="var(--rule)" />
+
+  <text x="14" y="256" class="l">NOTE FOR THE KITCHEN</text>
+  <rect x="14" y="264" width="292" height="36" fill="none" stroke="var(--rule-strong)" />
+  <text x="14" y="318" class="l">OPTIONAL — SKIPPED BY 4 IN 5 ORDERS</text>
+
+  <path d="M14 344 H306" stroke="var(--rule-strong)" />
+  <text x="14" y="368" class="l">TOTAL</text>
+  <text x="14" y="390" class="h">56 000</text>
+
+  <rect x="180" y="368" width="126" height="26" fill="none" stroke="var(--key)" />
+  <text x="192" y="385" class="key">CONTINUE</text>
+
+  <text x="14" y="420" class="l">ONE ACTION PER STEP · BACK IS NON-DESTRUCTIVE</text>
+  <text x="14" y="440" class="l">PAYMENT CHOSEN AT STEP 03, AFTER THE TOTAL IS FIXED</text>
+
+  <style>
+    .wf { font-family: var(--font-mono); }
+    .wf path, .wf rect { stroke-width: 1; }
+    .wf path[stroke-width="2"] { stroke-width: 2; }
+    .h { font-size: 13px; fill: var(--tx-1); }
+    .t { font-size: 11px; fill: var(--tx-2); }
+    .l { font-size: 9px; letter-spacing: 0.16em; fill: var(--tx-3); }
+    .key { font-size: 9px; letter-spacing: 0.16em; fill: var(--key); }
+  </style>
+</svg>

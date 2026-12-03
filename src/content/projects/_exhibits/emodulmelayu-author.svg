@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Wireframe exhibit — Emodulmelayu, the author's editing view.
+  REVISION-03 §4.2. Token colours only; inlined by src/lib/svg.ts.
+
+  The structural argument: an author assembles a module as ordered blocks —
+  text, image, audio, video — and attaches a quiz before publishing, all on one
+  surface with a draft/publish state that never ships unfinished work.
+
+-->
+<svg viewBox="0 0 640 400" role="img" aria-labelledby="wf-emodulmelayu-author-title"
+     xmlns="http://www.w3.org/2000/svg" class="wf">
+  <title id="wf-emodulmelayu-author-title">Author view: a block-by-block module builder with an attached quiz and a draft state.</title>
+
+  <!-- header -->
+  <rect x="0.5" y="0.5" width="639" height="36" fill="none" stroke="var(--rule-strong)" />
+  <text x="16" y="23" class="h">Penyunting Modul</text>
+  <text x="470" y="23" class="key">DRAF</text>
+
+  <!-- block list -->
+  <text x="16" y="64" class="l">BLOK KANDUNGAN</text>
+  <path d="M16 72 H460" stroke="var(--rule-strong)" />
+
+  <rect x="16" y="84" width="440" height="46" fill="var(--rule)" />
+  <text x="28" y="104" class="h">Tajuk · Latar Belakang Cerita</text>
+  <text x="28" y="120" class="t">Jenis: Teks</text>
+
+  <rect x="16" y="142" width="440" height="46" fill="none" stroke="var(--rule)" />
+  <text x="28" y="162" class="h">Ilustrasi watak</text>
+  <text x="28" y="178" class="t">Jenis: Gambar</text>
+
+  <rect x="16" y="200" width="440" height="46" fill="none" stroke="var(--rule)" />
+  <text x="28" y="220" class="h">Bacaan audio</text>
+  <text x="28" y="236" class="t">Jenis: Audio</text>
+
+  <path d="M16 268 H460" stroke="var(--rule)" />
+  <text x="16" y="290" class="l">Kuiz Lampiran</text>
+  <text x="16" y="310" class="t">10 soalan · 2 percubaan · lulus pada 70%</text>
+
+  <!-- actions -->
+  <path d="M484 56 V344" stroke="var(--rule-strong)" />
+  <rect x="500" y="80" width="120" height="28" fill="none" stroke="var(--rule)" />
+  <text x="512" y="99" class="t">Tambah blok</text>
+  <rect x="500" y="120" width="120" height="28" fill="var(--key)" />
+  <text x="512" y="139" class="key">Terbitkan</text>
+
+  <path d="M0 356 H640" stroke="var(--rule-strong)" />
+  <text x="16" y="380" class="l">DRAF TIDAK DITERBITKAN · HANYA ADMIN MENGESAHKAN · RBAC</text>
+
+  <style>
+    .wf { font-family: var(--font-mono); }
+    .wf path, .wf rect { stroke-width: 1; }
+    .h { font-size: 13px; fill: var(--tx-1); }
+    .t { font-size: 11px; fill: var(--tx-2); }
+    .l { font-size: 9px; letter-spacing: 0.16em; fill: var(--tx-3); }
+    .key { font-size: 11px; letter-spacing: 0.16em; fill: var(--key); }
+  </style>
+</svg>

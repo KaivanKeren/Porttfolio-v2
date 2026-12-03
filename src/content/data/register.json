@@ -1,0 +1,16 @@
+[
+  {
+    "id": "bsd-mart",
+    "name": "BSD Mart",
+    "year": 2024,
+    "clause": "Digital waste bank system for village communities to manage waste collection and recycling",
+    "stack": ["Laravel", "MySQL", "Bootstrap"]
+  },
+  {
+    "id": "absensi-plus",
+    "name": "Absensi Plus",
+    "year": 2024,
+    "clause": "A simple attendance system for schools and offices with ZKTeco biometric integration",
+    "stack": ["Python", "Laravel Breeze", "PostgreSQL"]
+  }
+]

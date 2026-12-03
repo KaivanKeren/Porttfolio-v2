@@ -1,0 +1,5 @@
+# esbuild and sharp ship native binaries and need their install scripts.
+# Both arrive via the Astro/Vite toolchain in CLAUDE.md §3.
+allowBuilds:
+  esbuild: true
+  sharp: true

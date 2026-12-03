@@ -1,0 +1,111 @@
+---
+/**
+ * REVISION-02 §4.3 — the shallow tier of /work, and docs/DESIGN.md §7.
+ * Name, year, one clause, stack. One ruled line: no expansion, no detail page,
+ * no hover reveal beyond the leading tick.
+ *
+ * This row must look plainly lighter than ProjectRow.astro. Being honest about
+ * which projects are deep and which are simply real is the entire point of the
+ * two-tier split, and that honesty has to be visible.
+ */
+interface Props {
+  name: string;
+  year: number;
+  clause: string;
+  /** Indonesian counterpart; hidden by CSS until data-lang="id". */
+  clauseId?: string;
+  stack: string[];
+  href?: string;
+}
+
+const { name, year, clause, clauseId, stack, href }: Props = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<Tag
+  class="register-row group flex flex-wrap items-baseline gap-x-s4 gap-y-s2 py-s3"
+  href={href}
+>
+  <span class="tick" aria-hidden="true"></span>
+  <span class="year shrink-0 font-mono text-micro uppercase text-tx-3">{year}</span>
+  <span
+    class="name shrink-0 font-mono text-data text-tx-1 transition duration-(--d-base) ease-out group-hover:text-accent group-focus-visible:text-accent"
+    >{name}</span
+  >
+  <span class="clause flex-1 text-small text-tx-2">
+    <span data-lang-only="en">{clause}</span>
+    {clauseId && <span data-lang-only="id">{clauseId}</span>}
+  </span>
+  <span
+    class="stack shrink-0 font-mono text-micro uppercase text-tx-3 transition duration-(--d-base) ease-out group-hover:text-tx-2 group-focus-visible:text-tx-2"
+    >{stack.join(' · ')}</span
+  >
+</Tag>
+
+<style>
+  /* Hairline, not the section weight: these rows sit inside one block
+     (REVISION-01 B1). */
+  .register-row {
+    border-top: var(--rule-hair);
+    transition: border-color var(--d-base) var(--ease-out);
+  }
+
+  /* ── REVISION-06 — the shallow tier's answer to row 33 ─────────────────
+     ProjectRow gains a --sheet wash on hover. This row deliberately does not,
+     and gets its own rule promoted from --rule-hair to --rule-base instead.
+
+     That is the two-tier split doing exactly what it exists to do. Both rows
+     acknowledge the pointer; one does it by lifting a surface and the other by
+     thickening a line. A rule is quieter than a fill, it is the site's own
+     vocabulary (B1's whole weight hierarchy is built on it), and it keeps
+     non-negotiable 18 intact on the tier that has no case study behind it.
+
+     Only a row that links anywhere gets it, for the same reason the tick is
+     conditional: a register entry with no href is a fact, not a control. */
+  a.register-row:hover,
+  a.register-row:focus-visible {
+    border-top-color: var(--rule-strong);
+  }
+
+  .register-row .year {
+    width: var(--spacing-rail);
+  }
+
+  /* REVISION-04, motion catalogue row 31 — the register tick.
+     ProjectRow's tick runs 9px → 16px. This one runs 6px → 12px and never
+     reaches the accent: it stops at --rule-strong → --tx-3. That gap is the
+     component's entire argument. The shallow tier has to *look* shallower, and
+     giving it the same gesture at the same weight would quietly claim these
+     projects are as deep as the ones with a decision log.
+
+     Only a row that links anywhere gets one at all — a register entry with no
+     href is a fact, not a control, and it should not appear to be hoverable. */
+  .register-row .tick {
+    display: block;
+    flex-shrink: 0;
+    width: var(--reg-tick-w);
+    height: var(--hairline);
+    align-self: center;
+    background-color: var(--rule);
+    transition:
+      width var(--d-base) var(--ease-out),
+      background-color var(--d-base) var(--ease-out);
+  }
+
+  a.register-row:hover .tick,
+  a.register-row:focus-visible .tick {
+    width: var(--reg-tick-w-active);
+    background-color: var(--tx-3);
+  }
+
+  .register-row .clause {
+    min-width: var(--container-prose-measure);
+  }
+
+  @media (max-width: 819px) {
+    .register-row .clause {
+      min-width: 0;
+      flex-basis: 100%;
+    }
+  }
+</style>

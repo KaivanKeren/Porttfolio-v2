@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Wireframe exhibit — SISTOR, stock list with a row opened onto its cost layers.
+  REVISION-03 §4.2, second form. Hand-authored, token colours only; inlined by
+  src/lib/svg.ts so `var(--…)` resolves and both themes work.
+
+  A wireframe shows structure and intent, which is the design artefact. A
+  screenshot shows finish, which is not what is being argued here.
+
+  Internal scale is fixed across every wireframe in this project (§6.6): 1px
+  strokes, 11px uppercase labels, 13px headings, 8px grid pitch.
+
+  The structure below is drawn from the real screen.
+-->
+<svg viewBox="0 0 640 420" role="img" aria-labelledby="wf-sistor-title"
+     xmlns="http://www.w3.org/2000/svg" class="wf">
+  <title id="wf-sistor-title">Stock list: filter bar, a ruled table of SKUs, and one row opened to show the FIFO cost layers that make up its value.</title>
+
+  <!-- filter bar -->
+  <rect x="0.5" y="0.5" width="639" height="40" fill="none" stroke="var(--rule-strong)" />
+  <text x="16" y="25" class="h">Stock on hand</text>
+  <rect x="300" y="12" width="160" height="18" fill="var(--rule)" />
+  <text x="308" y="25" class="l">SEARCH SKU</text>
+  <rect x="472" y="12" width="72" height="18" fill="none" stroke="var(--rule-strong)" />
+  <text x="480" y="25" class="l">WAREHOUSE</text>
+  <rect x="556" y="12" width="68" height="18" fill="none" stroke="var(--rule-strong)" />
+  <text x="564" y="25" class="l">AS AT</text>
+
+  <!-- column heads -->
+  <text x="16" y="66" class="l">SKU</text>
+  <text x="120" y="66" class="l">ITEM</text>
+  <text x="392" y="66" class="l">ON HAND</text>
+  <text x="486" y="66" class="l">VALUE</text>
+  <text x="576" y="66" class="l">LAYERS</text>
+  <path d="M0 74 H640" stroke="var(--rule-strong)" />
+
+  <!-- rows -->
+  <g class="row">
+    <text x="16" y="98" class="t">BRG-0421</text>
+    <rect x="120" y="88" width="180" height="10" fill="var(--rule)" />
+    <text x="392" y="98" class="t">318</text>
+    <text x="486" y="98" class="t">4 517 100</text>
+    <rect x="570" y="86" width="54" height="16" fill="none" stroke="var(--key)" />
+    <path d="M578 90 L584 94 L578 98" fill="none" stroke="var(--key)" />
+    <path d="M0 110 H640" stroke="var(--rule)" />
+  </g>
+
+  <!-- the opened row: the whole point of the screen -->
+  <g class="open">
+    <path d="M0 110 V214" stroke="var(--key)" stroke-width="2" />
+    <text x="24" y="132" class="l">FIFO LAYERS · OLDEST CONSUMED FIRST</text>
+    <text x="24" y="156" class="l">RECEIVED</text>
+    <text x="200" y="156" class="l">UNITS</text>
+    <text x="300" y="156" class="l">UNIT COST</text>
+    <text x="440" y="156" class="l">LAYER VALUE</text>
+    <path d="M24 164 H616" stroke="var(--rule)" />
+    <text x="24" y="184" class="t">2026-01-14</text>
+    <text x="200" y="184" class="t">120</text>
+    <text x="300" y="184" class="t">13 800</text>
+    <text x="440" y="184" class="t">1 656 000</text>
+    <text x="24" y="206" class="t">2026-02-03</text>
+    <text x="200" y="206" class="t">198</text>
+    <text x="300" y="206" class="t">14 450</text>
+    <text x="440" y="206" class="t">2 861 100</text>
+    <path d="M0 214 H640" stroke="var(--rule)" />
+  </g>
+
+  <g class="row">
+    <text x="16" y="238" class="t">BRG-0435</text>
+    <rect x="120" y="228" width="150" height="10" fill="var(--rule)" />
+    <text x="392" y="238" class="t">96</text>
+    <text x="486" y="238" class="t">1 608 000</text>
+    <rect x="570" y="226" width="54" height="16" fill="none" stroke="var(--rule-strong)" />
+    <path d="M0 250 H640" stroke="var(--rule)" />
+  </g>
+
+  <!-- the row that has no layers, drawn as the disabled case rather than omitted -->
+  <g class="row">
+    <text x="16" y="274" class="t">SEA-1102</text>
+    <rect x="120" y="264" width="132" height="10" fill="var(--rule)" />
+    <text x="392" y="274" class="t">0</text>
+    <text x="486" y="274" class="t">0</text>
+    <rect x="570" y="262" width="54" height="16" fill="none" stroke="var(--rule)" stroke-dasharray="3 3" />
+    <path d="M0 286 H640" stroke="var(--rule)" />
+    <text x="120" y="302" class="l">NO STOCK — NO LAYERS TO SHOW, CONTROL DISABLED</text>
+  </g>
+
+  <!-- footer: the totals line the accountant actually reads -->
+  <path d="M0 340 H640" stroke="var(--rule-strong)" />
+  <text x="16" y="364" class="l">3 SKUS · 414 UNITS</text>
+  <text x="440" y="364" class="l">TOTAL VALUE</text>
+  <text x="440" y="386" class="h">6 125 100</text>
+
+  <style>
+    .wf { font-family: var(--font-mono); }
+    .wf path, .wf rect { stroke-width: 1; }
+    .wf path[stroke-width="2"] { stroke-width: 2; }
+    .h { font-size: 13px; fill: var(--tx-1); }
+    .t { font-size: 11px; fill: var(--tx-2); }
+    .l {
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      fill: var(--tx-3);
+    }
+  </style>
+</svg>

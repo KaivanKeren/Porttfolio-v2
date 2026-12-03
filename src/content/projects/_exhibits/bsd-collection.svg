@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Wireframe exhibit — BSD Mart, the counter's drop-off screen.
+  REVISION-03 §4.2. Token colours only; inlined by src/lib/svg.ts.
+
+  The structural argument: one weighed line at a time, a running total, and a
+  closing receipt — so a queue at the counter never waits on a form that pages.
+
+-->
+<svg viewBox="0 0 640 400" role="img" aria-labelledby="wf-bsd-collection-title"
+     xmlns="http://www.w3.org/2000/svg" class="wf">
+  <title id="wf-bsd-collection-title">Drop-off counter: add one weighed line at a time, see the running total, then issue the receipt.</title>
+
+  <!-- header -->
+  <rect x="0.5" y="0.5" width="639" height="36" fill="none" stroke="var(--rule-strong)" />
+  <text x="16" y="23" class="h">Penerimaan Setoran</text>
+  <text x="470" y="23" class="l">MEMBER 0412 · AHMAD</text>
+
+  <!-- current line -->
+  <text x="16" y="72" class="l">JENIS</text>
+  <text x="200" y="72" class="l">BERAT (KG)</text>
+  <text x="330" y="72" class="l">HARGA/KG</text>
+  <text x="440" y="72" class="l">JUMLAH</text>
+  <path d="M16 80 H580" stroke="var(--rule-strong)" />
+  <text x="16" y="108" class="h">Kertas</text>
+  <text x="200" y="108" class="h">4.5</text>
+  <text x="330" y="108" class="h">1200</text>
+  <text x="440" y="108" class="h">5.400</text>
+
+  <!-- running total -->
+  <path d="M0 148 H640" stroke="var(--rule-strong)" />
+  <text x="16" y="176" class="l">JUMLAH KESELURUHAN</text>
+  <text x="440" y="176" class="h">Rp 12.400</text>
+
+  <!-- actions -->
+  <rect x="440" y="200" width="180" height="30" fill="none" stroke="var(--rule)" />
+  <text x="452" y="220" class="t">Tambah baris</text>
+  <rect x="440" y="242" width="180" height="30" fill="var(--key)" />
+  <text x="452" y="262" class="key">Terbitkan resit</text>
+
+  <path d="M0 356 H640" stroke="var(--rule-strong)" />
+  <text x="16" y="380" class="l">NILAI DIPERBARUI DARI JADUAL HARGA PUSAT · LEDGER DIKONG</text>
+
+  <style>
+    .wf { font-family: var(--font-mono); }
+    .wf path, .wf rect { stroke-width: 1; }
+    .h { font-size: 13px; fill: var(--tx-1); }
+    .t { font-size: 11px; fill: var(--tx-2); }
+    .l { font-size: 9px; letter-spacing: 0.16em; fill: var(--tx-3); }
+    .key { font-size: 11px; letter-spacing: 0.16em; fill: var(--key); }
+  </style>
+</svg>

@@ -1,0 +1,81 @@
+---
+/**
+ * Base plus the drawing chrome for a page that is one sheet of prose under a
+ * heading: an optional back link, title, lede, and a mono spec strip.
+ *
+ * UNUSED at the moment. The two pages it served — /uses and /changelog — were
+ * removed in the content refactor, but the primitive is kept because it is the
+ * layout any future long-form route wants and rebuilding it would be waste.
+ * Delete it if a year passes with nothing using it.
+ */
+import Base from './Base.astro';
+
+export interface SheetSpec {
+  key: string;
+  value: string;
+}
+
+export interface SheetBack {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  lede?: string;
+  spec?: SheetSpec[];
+  back?: SheetBack;
+}
+
+const { title, description, heading, lede, spec = [], back }: Props = Astro.props;
+---
+
+<Base title={title} description={description} type="article">
+  <article class="mt-s7">
+    {
+      back && (
+        <a
+          href={back.href}
+          class="group inline-flex items-center gap-s3 font-mono text-micro uppercase text-tx-3 hover:text-accent focus-visible:text-accent"
+        >
+          <span
+            class="block h-px w-row-tick bg-rule-strong transition-all duration-(--d-base) ease-out group-hover:w-row-tick-active group-hover:bg-accent group-focus-visible:w-row-tick-active group-focus-visible:bg-accent"
+            aria-hidden="true"
+          />
+          {back.label}
+        </a>
+      )
+    }
+
+    <h1 class="mt-s5 max-w-col font-mono text-title text-tx-1">{heading}</h1>
+
+    {lede && <p class="mt-s4 max-w-prose-measure text-lede text-tx-2">{lede}</p>}
+
+    {
+      spec.length > 0 && (
+        <dl class="spec-strip mt-s5 flex flex-wrap gap-x-s5 gap-y-s2 pt-s3 font-mono text-micro uppercase text-tx-3">
+          {spec.map((item) => (
+            <div class="flex gap-s2">
+              <dt>{item.key}</dt>
+              <dd class="text-tx-2">{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+
+    <div class="reveal mt-s8 mb-s10 transition duration-(--d-slow) ease-out">
+      <slot />
+    </div>
+  </article>
+</Base>
+
+<style>
+  /* REVISION-01 B1 — the strip sits under the lede, so it separates within a
+     block rather than between sections: hairline, not the section weight. */
+  .spec-strip {
+    border-top: var(--rule-hair);
+  }
+</style>

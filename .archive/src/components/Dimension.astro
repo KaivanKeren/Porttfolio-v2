@@ -1,0 +1,88 @@
+---
+/**
+ * REVISION-01 B4 — a dimension annotation: a thin line with end ticks and a
+ * mono measurement label, of the kind an engineering drawing puts beside a
+ * dimension.
+ *
+ * Decorative, but decorative in the site's own vocabulary, which is the
+ * distinction that matters. Two or three in the header, and nowhere else — B4
+ * is the first item to revert if the page reads busier rather than clearer.
+ */
+interface Props {
+  label: string;
+  /** 'x' runs horizontally with vertical end ticks; 'y' is the reverse. */
+  axis?: 'x' | 'y';
+}
+
+const { label, axis = 'x' }: Props = Astro.props;
+---
+
+<span class:list={['dimension', axis]} aria-hidden="true">
+  <span class="line"></span>
+  <span class="text font-mono text-micro uppercase text-tx-3">{label}</span>
+</span>
+
+<style>
+  .dimension {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-s3);
+  }
+
+  .line {
+    position: relative;
+    display: block;
+    background-color: var(--rule);
+  }
+
+  .x .line {
+    width: var(--spacing-s8);
+    height: var(--hairline);
+  }
+
+  /* The end ticks. Without them it is a rule, not a dimension. */
+  .x .line::before,
+  .x .line::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--dim-tick) * -1);
+    width: var(--hairline);
+    height: calc(var(--dim-tick) * 2);
+    background-color: var(--rule-strong);
+  }
+
+  .x .line::before {
+    left: 0;
+  }
+
+  .x .line::after {
+    right: 0;
+  }
+
+  .y {
+    flex-direction: column;
+  }
+
+  .y .line {
+    width: var(--hairline);
+    height: var(--spacing-s7);
+  }
+
+  .y .line::before,
+  .y .line::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--dim-tick) * -1);
+    width: calc(var(--dim-tick) * 2);
+    height: var(--hairline);
+    background-color: var(--rule-strong);
+  }
+
+  .y .line::before {
+    top: 0;
+  }
+
+  .y .line::after {
+    bottom: 0;
+  }
+</style>

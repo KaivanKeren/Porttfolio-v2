@@ -1,0 +1,86 @@
+---
+/**
+ * Key/value block at the top of a case study — docs/DESIGN.md §7.
+ * This is the element that makes a case study read as documentation rather
+ * than a blog post.
+ *
+ * REVISION-04, motion catalogue row 25. The rows are dense and the gap between
+ * a key and its value is wide, which is exactly where an eye loses its line.
+ * On hover or focus-within a row takes a 2px key-dim mark in the left margin
+ * and its key label lifts one step of contrast.
+ *
+ * Three things make that an affordance rather than decoration: it tracks the
+ * pointer to a specific row, it is paired with :focus-within so a keyboard
+ * reader on the Repo link sees the same thing, and the mark hangs in the margin
+ * rather than in the flow, so nothing moves.
+ */
+export interface SpecRow {
+  key: string;
+  value: string;
+  href?: string;
+  /** Optional translation key for the key label. */
+  t?: string;
+}
+
+interface Props {
+  rows: SpecRow[];
+}
+
+const { rows }: Props = Astro.props;
+---
+
+<dl class="max-w-col">
+  {
+    rows.map((row) => (
+      <div class="spec-row flex flex-wrap items-baseline gap-x-s5 gap-y-s1 border-b border-rule py-s3">
+        <span class="mark" aria-hidden="true" />
+        <dt class="key w-rail shrink-0 font-mono text-micro uppercase text-tx-3" data-t={row.t}>{row.key}</dt>
+        <dd class="flex-1 font-mono text-data text-tx-1">
+          {row.href ? (
+            <a href={row.href} class="link">
+              {row.value}
+            </a>
+          ) : (
+            row.value
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .spec-row {
+    position: relative;
+  }
+
+  /* Hangs in the margin, so the row cannot shift when it appears. Scales from
+     the centre rather than fading: a mark that grows reads as a pointer, and a
+     mark that fades reads as a hover colour. */
+  .mark {
+    position: absolute;
+    left: calc(var(--row-mark-inset) * -1);
+    top: var(--spacing-s2);
+    bottom: var(--spacing-s2);
+    width: var(--row-mark-w);
+    background-color: var(--key-dim);
+    transform: scaleY(0);
+    transition: transform var(--d-fast) var(--ease-out);
+  }
+
+  .spec-row:hover .mark,
+  .spec-row:focus-within .mark {
+    transform: scaleY(1);
+  }
+
+  /* One step of contrast, not two: the key is a label and must not start
+     competing with the value it labels. */
+  .key {
+    transition: color var(--d-fast) var(--ease-out);
+  }
+
+  .spec-row:hover .key,
+  .spec-row:focus-within .key {
+    color: var(--tx-2);
+  }
+</style>
