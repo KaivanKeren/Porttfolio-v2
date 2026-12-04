@@ -1,0 +1,12 @@
+.git
+.github
+.astro
+.vscode
+.archive
+node_modules
+dist
+docs
+*.md
+.env
+.env.*
+*.log
