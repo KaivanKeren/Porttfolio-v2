@@ -11,6 +11,16 @@
  * shipping a PDF library: the print stylesheet already produces A4 paper, so
  * the browser's Save-as-PDF is the same output with no extra dependency and no
  * second copy of the facts to keep in step.
+ *
+ * What the print path does for parsers (screen design is untouched):
+ *  - forces English and waits two frames so the language swap is painted
+ *    before the print snapshot is taken; Ctrl/Cmd+P gets the same treatment
+ *    through `beforeprint`;
+ *  - names the file `Name_CV` (the browser takes it from document.title) so the
+ *    PDF title metadata and the download name are clean;
+ *  - prints plain text: no letter-spacing, no uppercase transform, no
+ *    ligatures, which otherwise extract as "S K I L L S" or mangled glyphs;
+ *  - keeps headings free of appended URLs; project addresses get their own line.
  */
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
@@ -36,6 +46,9 @@ const qualifications = credentials
 
 const links = activeLinks();
 
+/* Default file name for Save as PDF: "Full_Name_CV". No em dash, no spaces. */
+const pdfName = `${profile.name.trim().replace(/\s+/g, '_')}_CV`;
+
 /* ATS reads "July 2025 – Present", not "Jul 2025 – now". Expand month
    abbreviations and spell out a current role, without touching the source
    data — the same record prints on the index and on the CV. */
@@ -51,10 +64,11 @@ const period = (value: string): string =>
 
 /* One paragraph of prose per role is a wall to a parser. Sentences become
    bullets; the last line always names the technologies, which is what ATS
-   keyword matching actually reads. */
+   keyword matching actually reads. Abbreviations such as "e.g." or "Inc."
+   must not end a bullet early. */
 const bullets = (summary: string): string[] =>
   summary
-    .split(/(?<=\.)\s+(?=[A-Z])/)
+    .split(/(?<=[.!?])(?<!\b(?:e\.g|i\.e|vs|etc|approx|Inc|Ltd|Dr|Mr|Ms)\.)\s+(?=[A-Z])/)
     .map((part) => part.trim())
     .filter((part) => part.length > 0);
 
@@ -62,13 +76,13 @@ const skills = [
   {
     label: 'Languages and frameworks',
     key: 'cv.skills-languages',
-    items: ['TypeScript', 'Go', 'Python', 'PHP', 'React', 'Astro', 'Laravel', 'Tailwind CSS'],
+    items: ['TypeScript', 'Go', 'Python', 'PHP', 'React', 'ASP.NET', 'Vue', 'Tailwind CSS', 'Bootstrap', 'JavaScript'],
   },
-  { label: 'Data', key: 'cv.skills-data', items: ['PostgreSQL', 'MariaDB', 'MySQL'] },
+  { label: 'Data', key: 'cv.skills-data', items: ['PostgreSQL', 'MariaDB', 'MySQL', 'MongoDB'] },
   {
     label: 'Infrastructure and tools',
     key: 'cv.skills-infra',
-    items: ['Docker Compose', 'Nginx', 'Debian', 'Ubuntu', 'MQTT', 'ESP32'],
+    items: ['Docker Compose', 'Nginx', 'Debian', 'Ubuntu', 'Git', 'GitHub Actions', 'Cloudflare'],
   },
 ];
 ---
@@ -81,7 +95,13 @@ const skills = [
     <!-- The download control is screen chrome. It forces English for the
          print snapshot, then restores the reader's language afterwards. -->
     <div class="download-row">
-      <button type="button" class="control border border-rule px-s4 py-s2 font-mono text-micro uppercase text-tx-1" data-cv-print data-t="cv.download">
+      <button
+        type="button"
+        class="control border border-rule px-s4 py-s2 font-mono text-micro uppercase text-tx-1"
+        data-cv-print
+        data-cv-filename={pdfName}
+        data-t="cv.download"
+      >
         Download PDF
       </button>
       <span class="font-mono text-micro text-tx-3" data-t="cv.download-hint">
@@ -176,11 +196,14 @@ const skills = [
             <p class="cv-meta font-mono text-micro uppercase text-tx-3">
               {project.data.stack.join(', ')}
             </p>
+            {/* Print only: the address as plain text on its own line, so the
+                project title stays clean for the parser. */}
+            <p class="cv-print-url text-small text-tx-2">{profile.domain}/work/{project.id}</p>
           </li>
         ))}
       </ul>
       <p class="mt-s3 text-small text-tx-2">
-        <span data-t="cv.selected-projects-note"></span>
+        <span data-t="cv.selected-projects-note">Selected projects. The full list is at </span>
         <a href="/work" class="link" data-t="work.title">work</a>.
       </p>
     </section>
@@ -349,6 +372,11 @@ const skills = [
     margin-top: var(--spacing-s1);
   }
 
+  /* Screen: the address line is for paper only. */
+  .cv-print-url {
+    display: none;
+  }
+
   @media (max-width: 819px) {
     .skill-row dt {
       width: auto;
@@ -370,6 +398,18 @@ const skills = [
       line-height: 1.35;
     }
 
+    /* Plain text for the extractor. Wide tracking makes PDF text read as
+       "S K I L L S", an uppercase transform changes what is stored in the
+       file ("KUDUS · JULY 2025"), and ligatures in a mono face can swap
+       letter pairs for glyphs a parser does not map back. */
+    .cv,
+    .cv * {
+      letter-spacing: normal !important;
+      text-transform: none !important;
+      font-variant-ligatures: none;
+      font-feature-settings: 'liga' 0, 'clig' 0, 'calt' 0;
+    }
+
     .cv-header {
       padding-bottom: 6pt;
     }
@@ -381,6 +421,11 @@ const skills = [
     .cv-contact {
       display: block;
       font-size: 9pt;
+    }
+
+    /* The hover mark is screen chrome. */
+    .cv-contact::before {
+      display: none;
     }
 
     .cv-contact span[aria-hidden] {
@@ -436,6 +481,12 @@ const skills = [
       padding-left: 14pt;
     }
 
+    .cv-print-url {
+      display: block;
+      margin-top: var(--spacing-s1);
+      font-size: 9pt;
+    }
+
     /* A printed link is a dead end without its address. The shared `.link`
        underline is an ::after in global.css; unwind it into URL text here,
        or it prints as a 1px accent bar where the address should be. */
@@ -468,6 +519,11 @@ const skills = [
       content: none !important;
     }
 
+    /* Headings stay clean: the project address has its own line above. */
+    .entry h3 a::after {
+      content: none !important;
+    }
+
     a {
       color: inherit;
       text-decoration: none;
@@ -481,35 +537,65 @@ const skills = [
    * whatever the reader chose on screen: save their choice, switch the sheet
    * to English through the same `sheet:lang` event the toggle uses, print,
    * and restore on `afterprint`.
+   *
+   * Listeners live on `window` and are registered once (module scripts run
+   * once), so `beforeprint` also covers Ctrl/Cmd+P and the browser menu, not
+   * only the button. Each handler first checks that the CV page is present.
    */
-  document.addEventListener('astro:page-load', () => {
-    const button = document.querySelector<HTMLButtonElement>('[data-cv-print]');
-    if (button === null || button.dataset.bound !== undefined) return;
-    button.dataset.bound = '';
+  type Saved = { lang: string | null; title: string };
+  let saved: Saved | null = null;
 
-    button.addEventListener('click', () => {
-      let previous: string | null = null;
-      try {
-        previous = localStorage.getItem('lang');
-        localStorage.setItem('lang', 'en');
-      } catch {
-        /* Private mode — the print still uses English, it just cannot persist. */
-      }
-      document.dispatchEvent(new Event('sheet:lang'));
+  const cvButton = (): HTMLButtonElement | null =>
+    document.querySelector<HTMLButtonElement>('[data-cv-print]');
 
-      const restore = (): void => {
-        try {
-          if (previous === null) localStorage.removeItem('lang');
-          else localStorage.setItem('lang', previous);
-        } catch {
-          /* Nothing was stored, so nothing to undo. */
-        }
-        document.dispatchEvent(new Event('sheet:lang'));
-        window.removeEventListener('afterprint', restore);
-      };
+  const announceLang = (): void => {
+    document.dispatchEvent(new Event('sheet:lang'));
+  };
 
-      window.addEventListener('afterprint', restore);
-      window.print();
-    });
+  const prepare = (): void => {
+    const button = cvButton();
+    if (saved !== null || button === null) return;
+
+    let lang: string | null = null;
+    try {
+      lang = localStorage.getItem('lang');
+      localStorage.setItem('lang', 'en');
+    } catch {
+      /* Private mode — nothing can be stored, so nothing will be restored. */
+    }
+
+    saved = { lang, title: document.title };
+    /* Chrome and Edge propose document.title as the PDF file name, and it
+       becomes the PDF's title metadata. */
+    document.title = button.dataset.cvFilename ?? 'CV';
+    announceLang();
+  };
+
+  const restore = (): void => {
+    if (saved === null) return;
+    const { lang, title } = saved;
+    saved = null;
+
+    document.title = title;
+    try {
+      if (lang === null) localStorage.removeItem('lang');
+      else localStorage.setItem('lang', lang);
+    } catch {
+      /* Nothing was stored, so nothing to undo. */
+    }
+    announceLang();
+  };
+
+  window.addEventListener('beforeprint', prepare);
+  window.addEventListener('afterprint', restore);
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element) || target.closest('[data-cv-print]') === null) return;
+
+    prepare();
+    /* Two frames: let the language swap reach the screen before the browser
+       takes its print snapshot, otherwise the PDF can mix both languages. */
+    requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
   });
 </script>
