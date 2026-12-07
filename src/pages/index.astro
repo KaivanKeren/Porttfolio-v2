@@ -2,13 +2,14 @@
 /**
  * The front page.
  *
- * Section order: header → 01 about → 02 selected work → 03 experience → 04 stack → 05 contact.
+ * Section order: header → 01 about → 02 selected work → 03 experience →
+ * 04 education → 05 recognition → 06 stack → 07 contact.
  *
  * About leads, because nothing else on the page decides whether to keep
  * reading before the question "who is this" is answered. The work then proves
  * the claim, the record confirms the career, and the stack and contact frames
- * close the page. Education, certifications and the rest of the record live on
- * /cv, where someone who wants them will go looking.
+ * close the page. The full education, credentials and recognition record lives
+ * on /cv, where someone who wants it will go looking.
  *
  * One editable block of facts sits at the top of this file. Nothing else on the
  * page hard-codes a personal detail, so keeping the site current is one edit.
@@ -20,11 +21,13 @@ import ProjectRow from "../components/ProjectRow.astro";
 import SpecTable from "../components/SpecTable.astro";
 import Brackets from "../components/Brackets.astro";
 import SignalFlow from "../components/SignalFlow.astro";
+import RecognitionDialog from "../components/RecognitionDialog.astro";
 import { profile, activeLinks } from "../lib/profile";
 import {
   projects as projectText,
   experience as experienceText,
   education as educationText,
+  recognition as recognitionText,
 } from "../lib/translations";
 
 const links = activeLinks();
@@ -34,6 +37,7 @@ const sections = [
   { id: "work", label: "Work", t: "home.work" },
   { id: "experience", label: "Experience", t: "home.experience" },
   { id: "education", label: "Education", t: "home.education" },
+  { id: "recognition", label: "Recognition", t: "home.recognition" },
   { id: "stack", label: "Stack", t: "home.stack" },
   { id: "contact", label: "Contact", t: "home.contact" },
 ];
@@ -92,6 +96,17 @@ const experience = (await getCollection("experience")).sort(
 /* Education has no order field — the CV holds the same record, and there is
    one entry. The register below reads it directly. */
 const education = await getCollection("education");
+
+/* Placeholder recognition rows. They share ProjectRow with the work register
+   so the two sections read as one language; the data is in
+   src/content/data/recognition.json and is meant to be replaced. */
+const recognitions = (await getCollection("recognition")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+/* Three at most on the front page; the full register is at /recognition. */
+const featuredRecognitions = recognitions
+  .filter((entry) => entry.data.featured)
+  .slice(0, 3);
 
 const contactSpec = [
   {
@@ -398,10 +413,71 @@ const contactSpec = [
     </div>
   </section>
 
-  {/* 05 — one sentence of judgement per group, then the tools. */}
-  <section id="stack" class="annotated mt-s9 max-w-wide">
+  {/* 05 — the same register as Selected Work: one ruled row per item, with
+      the detail held back until the row is opened. The rows are placeholders
+      until src/content/data/recognition.json is filled with real facts. */}
+  <section id="recognition" class="annotated mt-s9 max-w-wide">
     <span class="section-no" aria-hidden="true">
       05
+    </span>
+    <hr class="rule rule-mark" />
+    <div class="mt-s4 flex flex-wrap items-baseline justify-between gap-s4">
+      <h2 class="font-mono text-h3 text-tx-1" data-t="home.recognition">
+        Recognition
+      </h2>
+      <p
+        class="max-w-prose-measure font-mono text-micro uppercase text-tx-3"
+        data-t="home.recognition-desc"
+      >
+        Awards, competitions and credentials
+      </p>
+    </div>
+    <div class="reveal mt-s5 transition duration-(--d-slow) ease-out">
+      {featuredRecognitions.map((entry) => (
+        <ProjectRow
+          title={entry.data.title}
+          titleId={recognitionText[entry.id]?.title}
+          tagline={entry.data.issuer}
+          taglineId={recognitionText[entry.id]?.issuer}
+          year={entry.data.year}
+          href="/cv"
+          tags={[...entry.data.tags, entry.data.kind]}
+          detail={entry.data.detail}
+          detailId={recognitionText[entry.id]?.detail}
+          metric={entry.data.metric}
+          metricId={recognitionText[entry.id]?.metric}
+          documentLabel={entry.data.document ? "Preview document" : undefined}
+          documentLabelKey={entry.data.document ? "home.recognition-preview" : undefined}
+          openDialog={entry.data.document != null}
+          dialogData={JSON.stringify({
+            title: entry.data.title,
+            titleId: recognitionText[entry.id]?.title,
+            issuer: entry.data.issuer,
+            detail: entry.data.detail,
+            detailId: recognitionText[entry.id]?.detail,
+            metric: entry.data.metric,
+            kind: entry.data.kind,
+            year: entry.data.year,
+            tags: [...entry.data.tags, entry.data.kind],
+            document: entry.data.document,
+            documentType: entry.data.documentType,
+          })}
+        />
+      ))}
+      <a
+        href="/recognition"
+        class="control mt-s5 inline-block border border-rule px-s4 py-s2 font-mono text-micro uppercase text-tx-2"
+        data-t="home.recognition-all"
+      >
+        Full record
+      </a>
+    </div>
+  </section>
+
+  {/* 06 — one sentence of judgement per group, then the tools. */}
+  <section id="stack" class="annotated mt-s9 max-w-wide">
+    <span class="section-no" aria-hidden="true">
+      06
     </span>
     <hr class="rule rule-mark" />
     <div class="mt-s4 flex flex-wrap items-baseline justify-between gap-s4">
@@ -451,7 +527,7 @@ const contactSpec = [
   {/* 05 — the argument, beside its specification. */}
   <section id="contact" class="annotated mt-s9 mb-s10 max-w-wide">
     <span class="section-no" aria-hidden="true">
-      06
+      07
     </span>
     <hr class="rule rule-mark" />
     <h2 class="mt-s4 font-mono text-h3 text-tx-1" data-t="home.contact">
@@ -494,6 +570,8 @@ const contactSpec = [
       </div>
     </div>
   </section>
+
+  <RecognitionDialog />
 </Base>
 
 <style>

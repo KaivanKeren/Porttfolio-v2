@@ -409,7 +409,8 @@
   .grain,
   .grid-field,
   .anchor,
-  .section-no {
+  .section-no,
+  .doc-preview {
     display: none !important;
   }
 

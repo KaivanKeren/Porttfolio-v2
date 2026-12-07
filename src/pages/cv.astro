@@ -39,6 +39,9 @@ const projects = (await getCollection('projects'))
   .sort((a, b) => b.data.year - a.data.year || a.data.order - b.data.order)
   .slice(0, 4);
 const credentials = await getCollection('credentials');
+const recognition = (await getCollection('recognition')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
 
 const qualifications = credentials
   .filter((entry) => entry.data.kind !== 'course')
@@ -228,6 +231,36 @@ const skills = [
                 </p>
               )}
               {entry.data.note && <p class="cv-bullet text-small text-tx-2">{entry.data.note}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {/* The same register the homepage shows, read from the same collection so
+        the two cannot drift. English only: this sheet is the ATS document. */}
+    {recognition.length > 0 && (
+      <section class="cv-section">
+        <h2 class="font-mono text-h3 text-tx-1" data-t="cv.recognition">Recognition</h2>
+        <ul class="entries">
+          {recognition.map((entry) => (
+            <li class="entry">
+              <h3 class="font-mono text-data text-tx-1">
+                {entry.data.document ? (
+                  <a href={`/recognition/${entry.id}`} class="link">{entry.data.title}</a>
+                ) : (
+                  entry.data.title
+                )}
+              </h3>
+              <p class="cv-meta font-mono text-micro uppercase text-tx-3">
+                {[entry.data.issuer, entry.data.year, entry.data.kind].filter(Boolean).join(' · ')}
+              </p>
+              <p class="cv-bullet text-small text-tx-2">{entry.data.detail}</p>
+              {entry.data.tags.length > 0 && (
+                <p class="cv-meta font-mono text-micro uppercase text-tx-3">
+                  {entry.data.tags.join(', ')}
+                </p>
+              )}
             </li>
           ))}
         </ul>

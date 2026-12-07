@@ -1,0 +1,72 @@
+[
+  {
+    "id": "recognition-1",
+    "title": "1st Place — Web Design",
+    "issuer": "Dekan Cup, Faculty of Engineering, Universitas Muria Kudus",
+    "year": 2024,
+    "kind": "Award",
+    "detail": "Achieved first place in the Web Design competition at the Faculty of Engineering Dekan Cup.",
+    "tags": ["Web Design", "UI/UX", "Competition"],
+    "metric": "1st Place",
+    "order": 1,
+    "featured": true,
+    "document": "https://drive.google.com/file/d/1unM2dn_aOAba_1_lsK0WUC8J_9oM5mJD/view?usp=sharing",
+    "documentType": "drive"
+  },
+  {
+    "id": "recognition-2",
+    "title": "2nd Place — Web Technology",
+    "issuer": "Lomba Kompetensi Siswa (LKS), Kabupaten Kudus",
+    "year": 2024,
+    "kind": "Competition",
+    "detail": "Achieved second place in the Web Technology category at the Kudus Regency Student Competency Competition.",
+    "tags": ["Web Technology", "Web Development", "Competition"],
+    "metric": "2nd Place",
+    "order": 2,
+    "featured": true,
+    "document": "https://drive.google.com/file/d/1aqBlxCQWGvFGRs0qtMAVFfC9AW2_Ff8X/view?usp=sharing",
+    "documentType": "drive"
+  },
+  {
+    "id": "recognition-3",
+    "title": "Data Visualization",
+    "issuer": "Dicoding",
+    "year": 2024,
+    "kind": "Certificate",
+    "detail": "Completed a learning program focused on data visualization and presenting data effectively.",
+    "tags": ["Data Visualization", "Data"],
+    "metric": "Certificate",
+    "order": 3,
+    "featured": false,
+    "document": "https://drive.google.com/file/d/1rhaZ6aoDvUNGFmfmY7hmbPHRzkBSqNLc/view?usp=sharing",
+    "documentType": "drive"
+  },
+  {
+    "id": "recognition-4",
+    "title": "JavaScript Intermediate",
+    "issuer": "Sololearn",
+    "year": 2024,
+    "kind": "Certificate",
+    "detail": "Completed the JavaScript Intermediate learning program, strengthening practical JavaScript programming skills.",
+    "tags": ["JavaScript", "Programming"],
+    "metric": "Certificate",
+    "order": 4,
+    "featured": false,
+    "document": "https://drive.google.com/file/d/1jqXlUPY9tQAdo1SfmR1zIzars_onf-FB/view?usp=sharing",
+    "documentType": "drive"
+  },
+  {
+    "id": "recognition-5",
+    "title": "Programming",
+    "issuer": "Codepolitan",
+    "year": 2024,
+    "kind": "Certificate",
+    "detail": "Completed a programming learning program through Codepolitan.",
+    "tags": ["Programming", "Software Development"],
+    "metric": "Certificate",
+    "order": 5,
+    "featured": false,
+    "document": "https://drive.google.com/file/d/1_g7X_d32R3xk0RJ4syRKerpCt-P-b5nH/view?usp=sharing",
+    "documentType": "drive"
+  }
+]

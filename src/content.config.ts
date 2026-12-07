@@ -96,6 +96,35 @@ const register = defineCollection({
   }),
 });
 
+/* ── homepage recognition register ──────────────────────────────────────────
+   Placeholder rows for the / recognition section. The shape mirrors the
+   project rows so the two registers can share one component; replace the
+   entries in src/content/data/recognition.json with real facts, then update
+   their Indonesian counterparts in src/lib/translations.ts. */
+const recognition = defineCollection({
+  loader: file('src/content/data/recognition.json'),
+  schema: z.object({
+    title: z.string().max(60),
+    issuer: z.string().max(60),
+    /* Certificates carry no year — null is a real value here, not a gap. */
+    year: z.number().int().min(2020).nullish(),
+    kind: z.string().max(30),
+    detail: z.string().max(180),
+    tags: z.array(z.string()).max(5).default([]),
+    metric: z.string().max(48).optional(),
+    order: z.number().default(99),
+
+    /* A preview route exists only for entries with a document. Without one,
+       the homepage row falls back to /cv rather than promising a dead link. */
+    document: z.string().nullish(),
+    documentType: z.enum(['pdf', 'image', 'drive']).default('pdf'),
+
+    /* Only featured entries appear on the front page (three at most). The
+       full register lives at /recognition, as it does for projects at /work. */
+    featured: z.boolean().default(false),
+  }),
+});
+
 /* A site changelog was removed in the content refactor: a revision history of
    one's own portfolio is inside-baseball, and it made the footer of every page
    advertise a page about the site rather than about the work. */
@@ -105,5 +134,6 @@ export const collections = {
   credentials,
   education,
   experience,
+  recognition,
   register,
 };

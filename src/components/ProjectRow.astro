@@ -26,7 +26,8 @@ interface Props {
   titleId?: string;
   tagline: string;
   taglineId?: string;
-  year: number;
+  /** Certificates have no year; the year slot is simply omitted for them. */
+  year?: number | null;
   href: string;
   tags: string[];
   detail: string;
@@ -36,6 +37,13 @@ interface Props {
   metricId?: string;
   /** Looks up _schematics/<slug>.svg; omitted where no honest schematic fits. */
   slug?: string;
+  /** Set on registers whose rows will open a document preview. Swaps the
+      plain arrow for a DOC badge and a document glyph with a revealed label. */
+  documentLabel?: string;
+  documentLabelKey?: string;
+  /** Render as a button that opens the in-page recognition dialog. */
+  openDialog?: boolean;
+  dialogData?: string;
 }
 
 const {
@@ -51,10 +59,29 @@ const {
   metric,
   metricId,
   slug,
+  documentLabel,
+  documentLabelKey,
+  openDialog = false,
+  dialogData,
 }: Props = Astro.props;
+
+const documentRow = documentLabel !== undefined || documentLabelKey !== undefined;
+/* One row, one control: a link on the work register, a button that opens the
+   dialog on the recognition register. The inner markup is shared. */
+const RowTag = openDialog ? 'button' : 'a';
 ---
 
-<a href={href} class="group block py-s5">
+<RowTag
+  {...(openDialog
+    ? {
+        type: 'button',
+        'data-recognition-open': '',
+        'data-recognition': dialogData ?? '{}',
+      }
+    : { href })}
+  class="group block w-full py-s5 text-left"
+  class:list={openDialog && 'row-button'}
+>
   <div class="flex items-baseline gap-s4">
     <span
       class="block h-px w-row-tick shrink-0 bg-rule-strong transition-all duration-(--d-slow) ease-out group-hover:w-row-tick-active group-hover:bg-accent group-focus-within:w-row-tick-active group-focus-within:bg-accent"
@@ -67,16 +94,33 @@ const {
       {titleId && <span data-lang-only="id">{titleId}</span>}
     </h3>
 
-    <span
-      class="shrink-0 font-mono text-data text-tx-3 transition duration-(--d-slow) ease-out group-hover:text-tx-2 group-focus-within:text-tx-2"
-      >{year}</span
-    >
+    {documentRow && (
+      <span class="doc-badge" aria-hidden="true">DOC</span>
+    )}
 
-    {/* The row is a link, and a large one. A small arrow says so before the
-        pointer finds the wash: it is present but quiet at rest, and answers
-        the same hover/focus state as the leading tick. aria-hidden — the link
-        already carries its own accessible name. */}
-    <span class="arrow" aria-hidden="true">→</span>
+    {year != null && (
+      <span
+        class="shrink-0 font-mono text-data text-tx-3 transition duration-(--d-slow) ease-out group-hover:text-tx-2 group-focus-within:text-tx-2"
+        >{year}</span
+      >
+    )}
+
+    {/* The row is a link, and a large one. A plain arrow says so on the work
+        register; a document register says it with a glyph and a label that
+        arrives on hover/focus. Both are quiet at rest and answer the same
+        state as the leading tick. aria-hidden — the link has its own name. */}
+    {documentRow ? (
+      <span class="doc-action" aria-hidden="true">
+        <svg class="doc-icon" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1" focusable="false">
+          <path d="M1 1h7l3 3v9H1z" />
+          <path d="M8 1v3h3" />
+          <path d="M3.5 7.5h5M3.5 10h5" />
+        </svg>
+        <span class="doc-label" data-t={documentLabelKey}>{documentLabel}</span>
+      </span>
+    ) : (
+      <span class="arrow" aria-hidden="true">→</span>
+    )}
   </div>
 
   <p
@@ -123,7 +167,7 @@ const {
       </div>
     </div>
   </div>
-</a>
+</RowTag>
 
 <style>
   /* REVISION-01 B1 — rows sit inside one block, so they take the hairline
@@ -134,6 +178,15 @@ const {
        wash's negative z-index cannot escape behind the page itself. */
     position: relative;
     isolation: isolate;
+  }
+
+  /* The recognition row is a button, not a link: it opens a dialog on the same
+     page. Keep the register geometry and reset only the native button skin. */
+  .row-button {
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
   }
 
   /* ── REVISION-06, motion catalogue row 33 — the index-row wash ────────
@@ -188,6 +241,92 @@ const {
     color: var(--accent);
     opacity: 1;
     translate: 0 0;
+  }
+
+  /* ── Document registers ────────────────────────────────────────────────
+     A badge marks the row as a document before any interaction. The glyph
+     stays quiet at rest and the label arrives on hover/focus, so the row
+     does not carry two competing words while it is being read. */
+  .doc-badge {
+    flex-shrink: 0;
+    border: var(--rule-hair);
+    padding: var(--spacing-tag) var(--spacing-s2);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: var(--text-micro--letter-spacing);
+    text-transform: uppercase;
+    color: var(--tx-3);
+    transition:
+      color var(--d-base) var(--ease-out),
+      border-color var(--d-base) var(--ease-out);
+  }
+
+  .group:hover .doc-badge,
+  .group:focus-within .doc-badge {
+    color: var(--tx-2);
+    border-color: var(--rule-strong);
+  }
+
+  .doc-action {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--spacing-s2);
+    color: var(--tx-3);
+    transition: color var(--d-base) var(--ease-out);
+  }
+
+  .doc-icon {
+    display: block;
+    width: var(--spacing-s3);
+    height: var(--spacing-s3);
+  }
+
+  .doc-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: var(--text-micro--letter-spacing);
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    translate: calc(var(--spacing-s1) * -1) 0;
+    transition:
+      opacity var(--d-base) var(--ease-out),
+      translate var(--d-base) var(--ease-out);
+  }
+
+  .group:hover .doc-action,
+  .group:focus-within .doc-action {
+    color: var(--accent);
+  }
+
+  .group:hover .doc-label,
+  .group:focus-within .doc-label {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .doc-label {
+      translate: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .doc-badge {
+      color: var(--tx-1);
+      border-color: var(--rule-strong);
+    }
+
+    .doc-action {
+      color: var(--tx-1);
+    }
+
+    .doc-label {
+      opacity: 1;
+    }
   }
 
   @media (prefers-contrast: more) {

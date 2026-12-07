@@ -155,3 +155,44 @@ export const education: Record<string, { program: string; focus: string }> = {
     focus: 'Sistem informasi untuk proses bisnis dan data',
   },
 };
+
+/** Indonesian counterparts for the recognition register. Replace these
+    together with src/content/data/recognition.json — the rows ship in one
+    document and the language toggle only switches `data-lang`. */
+export const recognition: Record<string, {
+  title: string;
+  issuer: string;
+  detail: string;
+  metric: string;
+}> = {
+  'recognition-1': {
+    title: 'Juara 1 — Desain Web',
+    issuer: 'Dekan Cup, Fakultas Teknik, Universitas Muria Kudus',
+    detail: 'Meraih juara pertama dalam kompetisi Desain Web pada Dekan Cup Fakultas Teknik.',
+    metric: 'Juara 1',
+  },
+  'recognition-2': {
+    title: 'Juara 2 — Teknologi Web',
+    issuer: 'Lomba Kompetensi Siswa (LKS), Kabupaten Kudus',
+    detail: 'Meraih juara kedua dalam kategori Teknologi Web pada Lomba Kompetensi Siswa Kabupaten Kudus.',
+    metric: 'Juara 2',
+  },
+  'recognition-3': {
+    title: 'Visualisasi Data',
+    issuer: 'Dicoding',
+    detail: 'Menyelesaikan program belajar yang berfokus pada visualisasi data dan penyampaian data secara efektif.',
+    metric: 'Sertifikat',
+  },
+  'recognition-4': {
+    title: 'JavaScript Intermediate',
+    issuer: 'Sololearn',
+    detail: 'Menyelesaikan program belajar JavaScript Intermediate dan memperkuat keterampilan pemrograman JavaScript praktis.',
+    metric: 'Sertifikat',
+  },
+  'recognition-5': {
+    title: 'Pemrograman',
+    issuer: 'Codepolitan',
+    detail: 'Menyelesaikan program belajar pemrograman melalui Codepolitan.',
+    metric: 'Sertifikat',
+  },
+};

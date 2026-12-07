@@ -18,18 +18,32 @@ export interface SheetSpec {
 export interface SheetBack {
   href: string;
   label: string;
+  /** Optional dictionary key — the language script resolves it at runtime. */
+  t?: string;
 }
 
 interface Props {
   title: string;
   description: string;
   heading: string;
+  /** Dictionary keys for the two display lines, when the page is bilingual. */
+  headingT?: string;
+  ledeT?: string;
   lede?: string;
   spec?: SheetSpec[];
   back?: SheetBack;
 }
 
-const { title, description, heading, lede, spec = [], back }: Props = Astro.props;
+const {
+  title,
+  description,
+  heading,
+  headingT,
+  lede,
+  ledeT,
+  spec = [],
+  back,
+}: Props = Astro.props;
 ---
 
 <Base title={title} description={description} type="article">
@@ -44,14 +58,22 @@ const { title, description, heading, lede, spec = [], back }: Props = Astro.prop
             class="block h-px w-row-tick bg-rule-strong transition-all duration-(--d-base) ease-out group-hover:w-row-tick-active group-hover:bg-accent group-focus-visible:w-row-tick-active group-focus-visible:bg-accent"
             aria-hidden="true"
           />
-          {back.label}
+          <span data-t={back.t}>{back.label}</span>
         </a>
       )
     }
 
-    <h1 class="mt-s5 max-w-col font-mono text-title text-tx-1">{heading}</h1>
+    <h1 class="mt-s5 max-w-col font-mono text-title text-tx-1">
+      <span data-t={headingT}>{heading}</span>
+    </h1>
 
-    {lede && <p class="mt-s4 max-w-prose-measure text-lede text-tx-2">{lede}</p>}
+    {
+      lede && (
+        <p class="mt-s4 max-w-prose-measure text-lede text-tx-2">
+          <span data-t={ledeT}>{lede}</span>
+        </p>
+      )
+    }
 
     {
       spec.length > 0 && (

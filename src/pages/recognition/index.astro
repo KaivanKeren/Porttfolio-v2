@@ -1,0 +1,64 @@
+---
+/**
+ * The full recognition register. The front page shows at most three featured
+ * entries and points here for the rest; every entry gets a row in the same
+ * register, with a preview route when it actually has a document.
+ */
+import { getCollection } from 'astro:content';
+import Sheet from '../../layouts/Sheet.astro';
+import ProjectRow from '../../components/ProjectRow.astro';
+import RecognitionDialog from '../../components/RecognitionDialog.astro';
+import { profile } from '../../lib/profile';
+import { recognition as recognitionText } from '../../lib/translations';
+
+const entries = (await getCollection('recognition')).sort(
+  (a, b) =>
+    Number(b.data.featured) - Number(a.data.featured) ||
+    a.data.order - b.data.order,
+);
+---
+
+<Sheet
+  title={`Recognition — ${profile.name}`}
+  description="All recognition entries, with a document preview where one is available."
+  heading="Recognition"
+  headingT="recognition.index-title"
+  lede="Awards, competitions and credentials. Featured entries appear on the front page; the full record is here."
+  ledeT="recognition.index-lede"
+  back={{ href: '/#recognition', label: 'Back to portfolio', t: 'recognition.index-back' }}
+>
+  <div>
+    {entries.map((entry) => (
+      <ProjectRow
+        title={entry.data.title}
+        titleId={recognitionText[entry.id]?.title}
+        tagline={entry.data.issuer}
+        taglineId={recognitionText[entry.id]?.issuer}
+        year={entry.data.year}
+        href="/cv"
+        tags={[...entry.data.tags, entry.data.kind]}
+        detail={entry.data.detail}
+        detailId={recognitionText[entry.id]?.detail}
+        metric={entry.data.metric}
+        metricId={recognitionText[entry.id]?.metric}
+        documentLabel={entry.data.document ? 'Preview document' : undefined}
+        documentLabelKey={entry.data.document ? 'home.recognition-preview' : undefined}
+        openDialog={entry.data.document != null}
+        dialogData={JSON.stringify({
+          title: entry.data.title,
+          titleId: recognitionText[entry.id]?.title,
+          issuer: entry.data.issuer,
+          detail: entry.data.detail,
+          detailId: recognitionText[entry.id]?.detail,
+          metric: entry.data.metric,
+          kind: entry.data.kind,
+          year: entry.data.year,
+          tags: [...entry.data.tags, entry.data.kind],
+          document: entry.data.document,
+          documentType: entry.data.documentType,
+        })}
+      />
+    ))}
+    <RecognitionDialog />
+  </div>
+</Sheet>
