@@ -404,6 +404,10 @@
   /* No chrome. The sheet is the paper now. */
   .ticks,
   nav[aria-label='Sections'],
+  /* Screen chrome on /cv: the "← Index" control and the site footer would
+     otherwise be printed as stray lines after the résumé. */
+  .back-home,
+  footer,
   .theme-toggle,
   .lang-toggle,
   .grain,
