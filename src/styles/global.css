@@ -22,6 +22,58 @@
     color: var(--page);
   }
 
+  /* ── Scrollbars ──────────────────────────────────────────────────────────
+     The viewport used OS chrome against an otherwise drawn sheet. The thumb
+     now reads as another ruled instrument: square, hairline-separated, quiet
+     at rest, with the accent held back until the reader touches it. Firefox
+     takes scrollbar-color; Chromium and Safari take the pseudo-elements. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-dim) var(--page);
+  }
+
+  ::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: var(--page);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--accent-dim);
+    border: var(--hairline) solid var(--page);
+    /* The brass hairline down the leading edge is the same mark the rail and
+       the control brackets use — the thumb reads as a drawn instrument. */
+    box-shadow: inset var(--spacing-hair) 0 0 var(--accent);
+  }
+
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--accent);
+    box-shadow: inset var(--spacing-hair) 0 0 var(--tx-1);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background-color: var(--page);
+  }
+
+  @media (prefers-contrast: more) {
+    * {
+      scrollbar-color: var(--tx-2) var(--page);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--tx-2);
+    }
+
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      background-color: var(--accent);
+    }
+  }
+
   /* Content translations ship in the same document as the English original;
      the language script only has to change the attribute on <html>. Keeping
      the switch in CSS means rich markup (links, lists, headings) survives it

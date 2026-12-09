@@ -62,6 +62,9 @@
        than in @theme so component <style> blocks can read them at runtime;
        @theme aliases them below wherever a utility needs the same value. */
     --hairline: 1px;
+    /* The scrollbar is an instrument on the edge of the sheet, not browser
+       chrome. Sized like the other marks rather than the OS default. */
+    --scrollbar-size: 10px;
     --tick-size: 11px;          /* §4 registration tick arm */
     --tick-inset: 18px;         /* §4 registration tick inset */
     --tick-opacity: 0.5;        /* §4 "accent at 50% opacity" */
