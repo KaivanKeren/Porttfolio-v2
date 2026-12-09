@@ -191,7 +191,10 @@ const { grid = false }: Props = Astro.props;
     .grid-minor,
     .grid-index {
       animation: grid-contract linear both;
-      animation-timeline: scroll(root block);
+      /* !important keeps the minifier from folding this longhand into the
+         `animation` shorthand as `scroll(root)`, which Chromium rejects and
+         which silently disables the scroll-driven contract in production. */
+      animation-timeline: scroll(root block) !important;
       animation-range: 0 100vh;
     }
 

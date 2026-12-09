@@ -280,5 +280,12 @@ function init(): void {
 }
 
 /* astro:page-load fires on the first load as well as after every view
-   transition, so this is the only entry point needed. */
-document.addEventListener('astro:page-load', init);
+   transition, so this is the only entry point needed.
+
+   The binding is exported and called from Base.astro rather than registered at
+   module scope: a bare side-effect-only import was dropped by the production
+   bundler, which left the rail, reveals and cursor readout inert on the built
+   site while working in dev. */
+export function initMotion(): void {
+  document.addEventListener('astro:page-load', init);
+}

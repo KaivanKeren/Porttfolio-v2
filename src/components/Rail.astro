@@ -107,10 +107,13 @@ const { sections = [], back = false }: Props = Astro.props;
   @supports (animation-timeline: scroll()) {
     .spine::after {
       animation: fill linear both;
+      /* !important stops the minifier folding this into the `animation`
+         shorthand as `scroll(root)`, which Chromium rejects — that leaves the
+         spine static in the built site while it fills in dev. */
       /* `root`, not the default `nearest`: the spine is position:fixed, and
          which scrollport `nearest` resolves to for a fixed element is not
          worth relying on. The page scroller is what the reader is measuring. */
-      animation-timeline: scroll(root block);
+      animation-timeline: scroll(root block) !important;
     }
   }
 
