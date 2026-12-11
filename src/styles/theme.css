@@ -65,6 +65,10 @@
     /* The scrollbar is an instrument on the edge of the sheet, not browser
        chrome. Sized like the other marks rather than the OS default. */
     --scrollbar-size: 10px;
+    /* A wider reading measure for register descriptions: the narrow 34em is
+       right for prose, but the experience and education rows now span the
+       wide tier and their single-line summaries need a longer line. */
+    --prose-wide: 68ch;
     --tick-size: 11px;          /* §4 registration tick arm */
     --tick-inset: 18px;         /* §4 registration tick inset */
     --tick-opacity: 0.5;        /* §4 "accent at 50% opacity" */
@@ -646,6 +650,7 @@
      --container-exhibit is the asymmetric block: a `wide` column of exhibits
      with the annotation column beside it. */
   --container-prose-measure: 34em;
+  --container-prose-wide: var(--prose-wide);
   --container-col: 660px;
   --container-wide: var(--tier-wide);
 

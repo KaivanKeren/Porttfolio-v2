@@ -16,7 +16,7 @@
     "period": "Jul 2024 – Oct 2024",
     "kind": "internship",
     "summary": "Completed an internship program focused on developing a web-based attendance system.",
-    "stack": ["React", "Laravel", "Docker"],
+    "stack": ["React", "Laravel", "Docker", "PostgreSQL"],
     "order": 2
   }
 ]

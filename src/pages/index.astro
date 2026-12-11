@@ -56,7 +56,7 @@ const stack = [
     heading: "Interface",
     lineKey: "home.stack-interface-line",
     line: "The screens staff work in, built with a minimal runtime and without unnecessary abstraction. The interface is the product, so the implementation stays close to the platform.",
-    items: ["React", "TypeScript"],
+    items: ["React", "TypeScript", "Tailwind CSS"],
   },
   {
     headingKey: "home.stack-services",
@@ -300,7 +300,7 @@ const contactSpec = [
   {/* 03 — the record, one ruled line per role. A tight register, not a
       paragraph list: the CV already carries the full account, so the front page
       proves the work led above is a real career and moves on. */}
-  <section id="experience" class="annotated bay-in mt-s9 max-w-col">
+  <section id="experience" class="annotated mt-s9 max-w-wide">
     <span class="section-no" aria-hidden="true">
       03
     </span>
@@ -316,49 +316,57 @@ const contactSpec = [
         The roles behind the work
       </p>
     </div>
-    <div class="experience reveal mt-s5 transition duration-(--d-slow) ease-out">
+    <div class="timeline experience reveal mt-s5 transition duration-(--d-slow) ease-out">
       {experience.map((entry) => (
         <a
           href="/cv"
-          class="entry group border-t border-rule py-s4 transition duration-(--d-base) ease-out"
+          class="entry group block border-t border-rule py-s5 transition duration-(--d-base) ease-out"
         >
-          <div class="entry-line flex flex-wrap items-baseline gap-x-s3 gap-y-s3">
-            <span class="period font-mono text-data uppercase text-tx-2 my-s4">
+          <div class="entry-grid">
+            <span class="period font-mono text-data uppercase text-tx-2">
               {entry.data.period}
             </span>
-            <span class="flex-1 font-mono text-data text-tx-1">
-              {entry.data.role}
-              <span class="tag">{entry.data.kind}</span>
-            </span>
-            <span class="font-mono text-data text-tx-2">
-              {entry.data.organisation}
-            </span>
+            <div class="entry-main">
+              <div class="entry-top flex flex-wrap items-baseline justify-between gap-x-s5 gap-y-s2">
+                <h3 class="font-mono text-data text-tx-1 transition duration-(--d-base) ease-out group-hover:text-accent group-focus-visible:text-accent">
+                  {entry.data.role}
+                  <span class="tag">{entry.data.kind}</span>
+                </h3>
+                <span class="entry-org font-mono text-data text-tx-2">
+                  {entry.data.organisation}
+                </span>
+              </div>
+              <p class="entry-note mt-s3 max-w-prose-wide text-body text-tx-2">
+                <span data-lang-only="en">{entry.data.summary}</span>
+                {experienceText[entry.id] && <span data-lang-only="id">{experienceText[entry.id]}</span>}
+              </p>
+              {entry.data.stack && entry.data.stack.length > 0 && (
+                <ul class="entry-stack mt-s4 flex flex-wrap gap-s2">
+                  {entry.data.stack.map((item) => (
+                    <li class="chip border border-rule px-s2 py-tag font-mono text-micro uppercase text-tx-3">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
-          <p class="entry-note text-small text-tx-2">
-            <span data-lang-only="en">{entry.data.summary}</span>
-            {experienceText[entry.id] && <span data-lang-only="id">{experienceText[entry.id]}</span>}
-          </p>
-          {entry.data.stack && entry.data.stack.length > 0 && (
-            <p class="entry-stack font-mono text-data uppercase text-tx-2">
-              {entry.data.stack.join(" · ")}
-            </p>
-          )}
         </a>
       ))}
-      <p class="mt-s4 border-t border-rule pt-s3 text-small text-tx-2">
+      <!-- <p class="mt-s4 border-t border-rule pt-s3 text-small text-tx-2">
         <span data-t="home.exp-full-record"></span>
         <a href="/cv" class="link" data-t="home.cv">
           the CV
         </a>
         .
-      </p>
+      </p> -->
     </div>
   </section>
 
   {/* 04 — the academic record, in the same register as Experience. The row
       is a link for the same reason the experience rows are: the CV carries
       the fuller account and the homepage stays a summary. */}
-  <section id="education" class="annotated bay-in mt-s9 max-w-col">
+  <section id="education" class="annotated mt-s9 max-w-wide">
     <span class="section-no" aria-hidden="true">
       04
     </span>
@@ -374,42 +382,46 @@ const contactSpec = [
         The academic record
       </p>
     </div>
-    <div class="education reveal mt-s5 transition duration-(--d-slow) ease-out">
+    <div class="timeline education reveal mt-s5 transition duration-(--d-slow) ease-out">
       {education.map((entry) => (
         <a
           href="/cv"
-          class="entry group border-t border-rule py-s4 transition duration-(--d-base) ease-out"
+          class="entry group block border-t border-rule py-s5 transition duration-(--d-base) ease-out"
         >
-          <div class="entry-line flex flex-wrap items-baseline gap-x-s3 gap-y-s3">
-            <span class="period font-mono text-data uppercase text-tx-2 my-s4">
+          <div class="entry-grid">
+            <span class="period font-mono text-data uppercase text-tx-2">
               {entry.data.period}
             </span>
-            <span class="flex-1 font-mono text-data text-tx-1">
-              <span data-lang-only="en">{entry.data.program}</span>
-              <span data-lang-only="id">{educationText[entry.id]?.program}</span>
-              {entry.data.status === "in progress" && (
-                <span class="tag" data-t="cv.in-progress">in progress</span>
+            <div class="entry-main">
+              <div class="entry-top flex flex-wrap items-baseline justify-between gap-x-s5 gap-y-s2">
+                <h3 class="font-mono text-data text-tx-1 transition duration-(--d-base) ease-out group-hover:text-accent group-focus-visible:text-accent">
+                  <span data-lang-only="en">{entry.data.program}</span>
+                  <span data-lang-only="id">{educationText[entry.id]?.program}</span>
+                  {entry.data.status === "in progress" && (
+                    <span class="tag" data-t="cv.in-progress">in progress</span>
+                  )}
+                </h3>
+                <span class="entry-org font-mono text-data text-tx-2">
+                  {entry.data.institution}
+                </span>
+              </div>
+              {entry.data.focus && (
+                <p class="entry-note mt-s3 max-w-prose-wide text-body text-tx-2">
+                  <span data-lang-only="en">{entry.data.focus}</span>
+                  <span data-lang-only="id">{educationText[entry.id]?.focus}</span>
+                </p>
               )}
-            </span>
-            <span class="font-mono text-data text-tx-2">
-              {entry.data.institution}
-            </span>
+            </div>
           </div>
-          {entry.data.focus && (
-            <p class="entry-note text-small text-tx-2">
-              <span data-lang-only="en">{entry.data.focus}</span>
-              <span data-lang-only="id">{educationText[entry.id]?.focus}</span>
-            </p>
-          )}
         </a>
       ))}
-      <p class="mt-s4 border-t border-rule pt-s3 text-small text-tx-2">
+      <!-- <p class="mt-s4 border-t border-rule pt-s3 text-small text-tx-2">
         <span data-t="home.edu-full-record"></span>
         <a href="/cv" class="link" data-t="home.cv">
           the CV
         </a>
         .
-      </p>
+      </p> -->
     </div>
   </section>
 
@@ -813,15 +825,81 @@ const contactSpec = [
     color: var(--tx-2);
   }
 
-  /* ── Experience ──────────────────────────────────────────────────────
-     The record as a ruled register, one line per role, reusing the CV's
-     geometry so the two read as one account. The whole row is a link to the
-     CV, and the two hover gestures — a top rule that turns from hair to key,
-     and the role stepping up one contrast — borrow from the stack groups so
-     the page keeps a single interaction language. */
+  /* ── Experience & Education ──────────────────────────────────────────
+     These two registers now use the wide tier, like Selected Work. The date
+     holds a left column, the role and organisation sit on the same ruled line
+     at opposite ends, and the description gets a longer measure so a wide
+     sheet does not read as one short paragraph in the middle of a void. */
+
+  /* A timeline, not a list: one spine through the register, a square station
+     at each role, and one short connector into the content. The marks use the
+     same registration vocabulary as the rail and the panel corners. */
+  .timeline {
+    position: relative;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: var(--spacing-s4);
+    bottom: var(--spacing-s6);
+    left: calc(var(--spacing-s10) + (var(--spacing-s5) / 2));
+    width: var(--hairline);
+    background-color: var(--rule);
+  }
+
+  .entry {
+    position: relative;
+  }
+
+  .entry::before {
+    content: '';
+    position: absolute;
+    top: var(--spacing-s5);
+    left: calc(
+      var(--spacing-s10) + (var(--spacing-s5) / 2) - (var(--spacing-s2) / 2)
+    );
+    width: var(--spacing-s2);
+    height: var(--spacing-s2);
+    background-color: var(--page);
+    border: var(--hairline) solid var(--accent-dim);
+    transition:
+      background-color var(--d-base) var(--ease-out),
+      border-color var(--d-base) var(--ease-out);
+  }
+
+  .entry::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--spacing-s5) + (var(--spacing-s2) / 2));
+    left: calc(
+      var(--spacing-s10) + (var(--spacing-s5) / 2) + (var(--spacing-s2) / 2)
+    );
+    width: var(--spacing-s3);
+    height: var(--hairline);
+    background-color: var(--rule-strong);
+    transition: background-color var(--d-base) var(--ease-out);
+  }
+
+  .entry:hover::before,
+  .entry:focus-visible::before {
+    background-color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .entry:hover::after,
+  .entry:focus-visible::after {
+    background-color: var(--accent);
+  }
+
+  .entry-grid {
+    display: grid;
+    grid-template-columns: var(--spacing-s10) minmax(0, 1fr);
+    gap: var(--spacing-s5);
+  }
+
   .entry .period {
-    width: var(--spacing-s10);
-    flex-shrink: 0;
+    padding-top: var(--spacing-s1);
   }
 
   .entry .tag {
@@ -837,43 +915,65 @@ const contactSpec = [
     vertical-align: middle;
   }
 
-  .entry .entry-note {
-    margin-top: var(--spacing-s2);
-    margin-left: calc(var(--spacing-s10) + var(--spacing-s4));
-    max-width: var(--container-prose-measure);
+  .entry-org {
+    text-align: right;
   }
 
-  /* The technology line is a continuation of the role, not a footnote to it:
-     one spacing step of air after the contribution, never glued to it. */
-  .entry .entry-stack {
-    margin-top: var(--spacing-s3);
-    margin-left: calc(var(--spacing-s10) + var(--spacing-s4));
+  /* Technology names are chips, not a sentence: the row now has the width to
+     hold them as a measured set, which is how the Stack panel reads too. */
+  .entry .chip {
+    transition:
+      border-color var(--d-base) var(--ease-out),
+      color var(--d-base) var(--ease-out);
   }
 
   .entry:hover .period,
-  .entry:focus-visible .period {
+  .entry:focus-visible .period,
+  .entry:hover .entry-org,
+  .entry:focus-visible .entry-org {
     color: var(--tx-2);
   }
 
   .entry .tag,
-  .entry .entry-stack {
-    transition: border-color var(--d-base) var(--ease-out);
+  .entry .chip {
+    transition:
+      border-color var(--d-base) var(--ease-out),
+      color var(--d-base) var(--ease-out);
   }
 
   .entry:hover .tag,
-  .entry:focus-visible .tag {
+  .entry:focus-visible .tag,
+  .entry:hover .chip,
+  .entry:focus-visible .chip {
     border-color: var(--rule-strong);
     color: var(--tx-2);
   }
 
   @media (max-width: 819px) {
-    .entry .period {
-      width: auto;
+    .timeline::before {
+      left: var(--spacing-s1);
     }
 
-    .entry .entry-note,
-    .entry .entry-stack {
-      margin-left: 0;
+    .entry {
+      padding-left: var(--spacing-s5);
+    }
+
+    .entry::before {
+      top: var(--spacing-s4);
+      left: 0;
+    }
+
+    .entry::after {
+      display: none;
+    }
+
+    .entry-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-s2);
+    }
+
+    .entry-org {
+      text-align: left;
     }
   }
 
