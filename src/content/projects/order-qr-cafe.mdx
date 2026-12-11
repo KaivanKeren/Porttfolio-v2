@@ -25,4 +25,4 @@ Order QR Cafe lets a customer scan a code at the table, choose from that cafe's 
 
 The ordering flow is deliberately narrow. One order takes 1 to 12 cups, and the total is shown before anything is sent. The first send can fail — the counter did not acknowledge it — and the form says so, keeps the order and offers a retry. Nothing is charged on that failed attempt. A flow that only showed its happy path would hide the part the cafe actually has to deal with.
 
-Go serves the order API, Astro renders the menu and order screens, and nginx fronts the single server. One deployment and one database keep the running cost inside what a small cafe will pay for; tenant isolation is what makes that sharing safe.
+Laravel serves the order API, React renders the menu and order screens, and nginx fronts the single server. One deployment and one database keep the running cost inside what a small cafe will pay for; tenant isolation is what makes that sharing safe.

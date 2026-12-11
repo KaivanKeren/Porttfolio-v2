@@ -34,7 +34,7 @@ export const projects: Record<string, ProjectTranslation> = {
     metric: '1 aturan biaya untuk semua gudang',
     body: [
       { kind: 'p', text: 'SISTOR menyimpan stok dan biayanya dalam satu tempat. Sistem mencatat apa yang masuk dan keluar dari setiap gudang, lalu menilai sisanya dengan FIFO: unit tertua dikonsumsi lebih dulu, sehingga saldo adalah tumpukan lapisan biaya, bukan satu harga. Hal ini penting ketika barang yang sama dibeli dua kali dengan harga berbeda — pengeluaran harus membawa biaya lama, atau nilai stok akan menyimpang dari yang benar-benar dibayar.' },
-      { kind: 'p', text: 'Sistem ini dibuat untuk orang yang menutup pembukuan, bukan hanya untuk orang yang memindahkan barang. PostgreSQL menyimpan penerimaan, pengeluaran, dan lapisan biaya, dengan aturan costing ditegakkan di database sehingga klien kedua tidak dapat menulis saldo yang mengabaikan FIFO. Go melayani pergerakan, sementara Docker dan nginx menjaga seluruh sistem tetap di satu server — kendala yang sama dengan semua proyek di situs ini.' },
+      { kind: 'p', text: 'Sistem ini dibuat untuk orang yang menutup pembukuan, bukan hanya untuk orang yang memindahkan barang. PostgreSQL menyimpan penerimaan, pengeluaran, dan lapisan biaya, dengan aturan costing ditegakkan di database sehingga klien kedua tidak dapat menulis saldo yang mengabaikan FIFO. ASP.NET melayani pergerakan, sementara Docker dan nginx menjaga seluruh sistem tetap di satu server — kendala yang sama dengan semua proyek di situs ini.' },
       { kind: 'p', text: 'Daftar stok adalah layar utama: tabel baris dengan jumlah dan nilai, serta satu baris yang dibuka ke lapisan FIFO di balik nilainya. Saat suatu barang tidak memiliki stok, kontrol lapisannya dinonaktifkan, bukan ditampilkan kosong, karena tidak ada lagi yang perlu dihitung.' },
     ],
   },
@@ -46,7 +46,7 @@ export const projects: Record<string, ProjectTranslation> = {
     body: [
       { kind: 'p', text: 'Order QR Cafe memungkinkan pelanggan memindai kode di meja, memilih dari menu kafe tersebut, dan mengirim pesanan langsung ke kasir. Beberapa kafe berjalan dalam satu deployment, sehingga menu, meja, dan pesanan semuanya membawa penanda tenant: permintaan dari satu kafe tidak dapat membaca data kafe lain. PostgreSQL menyimpan kunci tenant, dan pemisahan ditegakkan pada jalur kueri, bukan diserahkan kepada masing-masing layar.' },
       { kind: 'p', text: 'Alur pemesanan sengaja dibatasi. Satu pesanan berisi 1 sampai 12 gelas, dan total ditampilkan sebelum apa pun dikirim. Pengiriman pertama dapat gagal — kasir tidak memberi tanggapan — dan formulir mengatakannya, menyimpan pesanan, serta menawarkan pengiriman ulang. Tidak ada yang ditagih pada percobaan yang gagal. Alur yang hanya menampilkan jalur sukses akan menyembunyikan bagian yang justru harus dihadapi kafe.' },
-      { kind: 'p', text: 'Go melayani API pesanan, Astro merender layar menu dan pemesanan, dan nginx menjadi depan server tunggal. Satu deployment dan satu basis data menjaga biaya tetap terjangkau bagi kafe kecil; pemisahan tenant yang membuat berbagi itu aman.' },
+      { kind: 'p', text: 'Laravel melayani API pesanan, React merender layar menu dan pemesanan, dan nginx menjadi depan server tunggal. Satu deployment dan satu basis data menjaga biaya tetap terjangkau bagi kafe kecil; pemisahan tenant yang membuat berbagi itu aman.' },
     ],
   },
   binexa: {
@@ -128,7 +128,7 @@ export const projects: Record<string, ProjectTranslation> = {
     body: [
       { kind: 'p', text: 'LokaKasir adalah sistem perangkat lunak kelas enterprise yang dirancang untuk mengotomatisasi, mengintegrasikan, dan menyederhanakan seluruh rantai operasional sebuah bisnis komersial — dari transaksi Point of Sale (POS) hingga manajemen keuangan lanjutan.' },
       { kind: 'p', text: 'Sistem ini secara khusus dirancang untuk bisnis skala kecil hingga besar yang menuntut akurasi tinggi, pemrosesan transaksi cepat, dan transparansi data secara real-time.' },
-      { kind: 'p', text: 'Rantai dimulai di kasir, di mana transaksi harus cepat dan stok yang dikonsumsi harus tepat. Dari sana catatan yang sama memberi makan inventaris dan sisi keuangan, sehingga total di layar dan buku besar cocok tanpa entri kedua di akhir hari. PostgreSQL menyimpan catatan dan menegakkan aturan tulis, Go melayani API, Astro merender layar operator, serta nginx dan Docker menjaga deployment tetap di satu server.' },
+      { kind: 'p', text: 'Rantai dimulai di kasir, di mana transaksi harus cepat dan stok yang dikonsumsi harus tepat. Dari sana catatan yang sama memberi makan inventaris dan sisi keuangan, sehingga total di layar dan buku besar cocok tanpa entri kedua di akhir hari. PostgreSQL menyimpan catatan dan menegakkan aturan tulis, ASP.NET melayani API, React merender layar operator, serta nginx dan Docker menjaga deployment tetap di satu server.' },
     ],
   },
 };
