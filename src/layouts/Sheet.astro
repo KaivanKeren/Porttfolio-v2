@@ -3,10 +3,8 @@
  * Base plus the drawing chrome for a page that is one sheet of prose under a
  * heading: an optional back link, title, lede, and a mono spec strip.
  *
- * UNUSED at the moment. The two pages it served — /uses and /changelog — were
- * removed in the content refactor, but the primitive is kept because it is the
- * layout any future long-form route wants and rebuilding it would be waste.
- * Delete it if a year passes with nothing using it.
+ * Used by the /recognition register, and available to any future long-form
+ * route that wants a heading, lede and spec strip without rebuilding them.
  */
 import Base from './Base.astro';
 

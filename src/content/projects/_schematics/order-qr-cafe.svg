@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Index-row schematic — Order QR Cafe (REVISION-01 A4).
-  Token colours only; inlined by src/lib/svg.ts so `var(--…)` resolves.
+  Token colours only; inlined by src/lib/build/svg.ts so `var(--…)` resolves.
   Every stroke carries pathLength="1" so motion catalogue row 18 can animate
   stroke-dashoffset uniformly, whatever the real path length is.
 

@@ -4,8 +4,8 @@
  */
 import type { APIContext } from 'astro';
 import { getCollection } from 'astro:content';
-import { renderOg } from '../../lib/og';
-import { profile } from '../../lib/profile';
+import { renderOg } from '../../lib/build/og.ts';
+import { profile } from '../../lib/data/profile.ts';
 
 interface OgTarget {
   key: string;

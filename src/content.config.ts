@@ -100,7 +100,7 @@ const register = defineCollection({
    Placeholder rows for the / recognition section. The shape mirrors the
    project rows so the two registers can share one component; replace the
    entries in src/content/data/recognition.json with real facts, then update
-   their Indonesian counterparts in src/lib/translations.ts. */
+   their Indonesian counterparts in src/lib/data/translations.ts. */
 const recognition = defineCollection({
   loader: file('src/content/data/recognition.json'),
   schema: z.object({
@@ -124,10 +124,6 @@ const recognition = defineCollection({
     featured: z.boolean().default(false),
   }),
 });
-
-/* A site changelog was removed in the content refactor: a revision history of
-   one's own portfolio is inside-baseball, and it made the footer of every page
-   advertise a page about the site rather than about the work. */
 
 export const collections = {
   projects,

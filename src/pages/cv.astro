@@ -11,13 +11,13 @@
  */
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { profile, activeLinks } from '../lib/profile';
+import { profile, activeLinks } from '../lib/data/profile.ts';
 import {
   projects as projectText,
   experience as experienceText,
   education as educationText,
   recognition as recognitionText,
-} from '../lib/translations';
+} from '../lib/data/translations.ts';
 
 const experience = (await getCollection('experience')).sort(
   (a, b) => a.data.order - b.data.order,

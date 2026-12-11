@@ -16,19 +16,19 @@
  */
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
-import TitleBlock from "../components/TitleBlock.astro";
-import ProjectRow from "../components/ProjectRow.astro";
-import SpecTable from "../components/SpecTable.astro";
-import Brackets from "../components/Brackets.astro";
-import SignalFlow from "../components/SignalFlow.astro";
-import RecognitionDialog from "../components/RecognitionDialog.astro";
-import { profile, activeLinks } from "../lib/profile";
+import TitleBlock from "../components/ui/TitleBlock.astro";
+import ProjectRow from "../components/content/ProjectRow.astro";
+import SpecTable from "../components/ui/SpecTable.astro";
+import Brackets from "../components/ui/Brackets.astro";
+import SignalFlow from "../components/content/SignalFlow.astro";
+import RecognitionDialog from "../components/content/RecognitionDialog.astro";
+import { profile, activeLinks } from "../lib/data/profile.ts";
 import {
   projects as projectText,
   experience as experienceText,
   education as educationText,
   recognition as recognitionText,
-} from "../lib/translations";
+} from "../lib/data/translations.ts";
 
 const links = activeLinks();
 
@@ -207,13 +207,6 @@ const contactSpec = [
         <TitleBlock cells={cells} brackets />
       </div>
     </div>
-    <!-- <div class="*:absolute left-0 pointer-events-none">
-      {/* The left-hand space of the hero, which the centred hero line and the
-          indented lede leave open at the note breakpoint. A drawing, not a
-          constellation: hairline routes between plotted stations. */}
-      <SignalFlow side="left" />
-    </div> -->
-
     {/* The right-hand space of the hero, which the centred hero line and the
         indented lede leave open at the note breakpoint. A drawing, not a
         constellation: hairline routes between plotted stations. */}
@@ -351,13 +344,6 @@ const contactSpec = [
           </div>
         </a>
       ))}
-      <!-- <p class="mt-s4 border-t border-rule pt-s3 text-small text-tx-2">
-        <span data-t="home.exp-full-record"></span>
-        <a href="/cv" class="link" data-t="home.cv">
-          the CV
-        </a>
-        .
-      </p> -->
     </div>
   </section>
 
@@ -413,13 +399,6 @@ const contactSpec = [
           </div>
         </a>
       ))}
-      <!-- <p class="mt-s4 border-t border-rule pt-s3 text-small text-tx-2">
-        <span data-t="home.edu-full-record"></span>
-        <a href="/cv" class="link" data-t="home.cv">
-          the CV
-        </a>
-        .
-      </p> -->
     </div>
   </section>
 
@@ -534,7 +513,7 @@ const contactSpec = [
     </div>
   </section>
 
-  {/* 05 — the argument, beside its specification. */}
+  {/* 07 — the argument, beside its specification. */}
   <section id="contact" class="annotated mt-s9 mb-s10 max-w-wide">
     <span class="section-no" aria-hidden="true">
       07
@@ -1025,7 +1004,7 @@ const contactSpec = [
     transition: color var(--d-base) var(--ease-out);
   }
 
-  /* src/lib/motion.ts marks the section the rail spy has made current. The
+  /* src/lib/client/motion.ts marks the section the rail spy has made current. The
      rail reports the reader's position at the edge of the sheet; this reports
      it beside the section itself, which is where the eye already is. It costs
      one attribute write in an observer that was already running. */
@@ -1096,6 +1075,8 @@ const contactSpec = [
 </style>
 
 <script>
+  import { readCssMs } from "../lib/client/css";
+
   /* Re-binds after every view transition; neither element is transition:persist. */
   document.addEventListener("astro:page-load", () => {
     /* Resolve the copy-control's transient label for the current locale.
@@ -1137,24 +1118,7 @@ const contactSpec = [
       const label = button.querySelector<HTMLElement>(".label");
 
       const HOLD_FALLBACK = 2400;
-
-      /* The unit is NOT optional to parse, and getting this wrong is silent.
-         theme.css authors the token as `2400ms`, but the CSS minifier rewrites
-         it to the equivalent `2.4s` in the build — so a bare parseFloat returns
-         2.4 and the confirmation resets after two and a half MILLISECONDS. It
-         reads as the click having done nothing, and only in the built site. */
-      const readMs = (token: string, fallback: number): number => {
-        const raw = getComputedStyle(document.documentElement)
-          .getPropertyValue(token)
-          .trim();
-        const value = Number.parseFloat(raw);
-        if (!Number.isFinite(value)) return fallback;
-        if (raw.endsWith("ms")) return value;
-        if (raw.endsWith("s")) return value * 1000;
-        return fallback;
-      };
-
-      const hold = readMs("--copied-hold", HOLD_FALLBACK);
+      const hold = readCssMs("--copied-hold", HOLD_FALLBACK);
 
       let reset = 0;
 

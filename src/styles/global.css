@@ -134,10 +134,8 @@
   /* CLAUDE.md §6: a visible focus ring on every interactive element, in the
      accent. Outline rather than box-shadow, so non-negotiable 2 holds. */
   :focus-visible {
-    /* REVISION-03 §6.5 — focus is an active state, so it takes the key colour
-       on a case study. src/lib/contrast.ts will not let a key colour through
-       below 4.5:1, so the ring cannot get quieter than the brass one it
-       replaces. */
+    /* Focus is an active state, so it takes the key colour — the accent on
+       every page — which keeps the ring as legible as the brass it replaces. */
     outline: var(--focus-w) solid var(--key);
     outline-offset: var(--focus-offset);
   }
@@ -263,27 +261,6 @@
     }
   }
 
-  /* ── REVISION-03 §6.5 — the per-case-study key colour ─────────────────
-     A case study that supplies a key colour writes four hex values inline on
-     its <article> and takes this class. Two of them are for the dark sheet and
-     two for paper, because no single hex clears 4.5:1 against both page
-     backgrounds — the interval is empty, and the site's own accent already
-     ships as a pair for exactly that reason (src/lib/contrast.ts carries the
-     arithmetic).
-
-     A case study with no key colour has neither the class nor the inline
-     values, so --key resolves to --accent through the fallback in theme.css and
-     nothing on the page changes. */
-  .keyed {
-    --key: var(--key-d);
-    --key-dim: var(--key-dim-d);
-  }
-
-  [data-theme='light'] .keyed {
-    --key: var(--key-l);
-    --key-dim: var(--key-dim-l);
-  }
-
   /* ── REVISION-03 §6.3 — layout tiers ──────────────────────────────────
      Three tiers, used deliberately rather than everywhere. One 660px column on
      every page was a strong remaining signal that layout was not a skill being
@@ -321,63 +298,6 @@
   @media (min-width: 1180px) {
     .tier-bleed {
       margin-left: calc(var(--spacing-note-gutter) * -1);
-    }
-  }
-
-  /* The asymmetric block, REVISION-03 §6.3: exhibits at `wide` on the left, a
-     220px annotation column of text-micro notes on the right. This promotes the
-     marginalia idea from REVISION-01 A8 into a layout primitive.
-
-     Unlike marginalia it does not vanish at narrow widths — a note attached to
-     an exhibit is closer to a caption than to an aside, so below the breakpoint
-     it stacks underneath instead of collapsing to nothing. */
-  .exhibit-block {
-    display: grid;
-    gap: var(--spacing-s5);
-    max-width: var(--tier-exhibit);
-    /* minmax(0, 1fr) rather than the implicit `auto`, and it is load-bearing.
-       A grid item's default min-width is `auto`, meaning "never shrink below my
-       content" — so a single `auto` track containing a 660px diagram sizes
-       itself to 660px and pushes the whole document sideways. The frame's own
-       `overflow-x: auto` never gets a chance to scroll, because the frame was
-       never the thing that was too narrow.
-
-       This cost the case-study routes a horizontal scroll at every phone width. */
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* minmax(0, 1fr) fixes the TRACK; this fixes the ITEMS. A grid item keeps
-     `min-width: auto` regardless of how its track is sized, so it can still
-     refuse to shrink and overflow a track that was perfectly willing to be
-     narrow. Both halves are needed, and only having the first is why the
-     case-study routes still scrolled sideways after the track was fixed. */
-  .exhibit-block > * {
-    min-width: 0;
-  }
-
-  .exhibit-notes {
-    display: grid;
-    align-content: start;
-    gap: var(--spacing-s4);
-    /* An uppercase mono note has no soft break points; without this a long
-       annotation sets the column's min-content width and pushes the page. */
-    overflow-wrap: anywhere;
-    border-top: var(--rule-hair);
-    padding-top: var(--spacing-s3);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    line-height: var(--text-micro--line-height);
-    letter-spacing: var(--text-micro--letter-spacing);
-    text-transform: uppercase;
-    color: var(--tx-3);
-    text-wrap: balance;
-  }
-
-  /* Literal, and necessarily so. Keep in step with --breakpoint-note. */
-  @media (min-width: 1180px) {
-    .exhibit-block {
-      grid-template-columns: minmax(0, 1fr) var(--exhibit-note-w);
-      align-items: start;
     }
   }
 
@@ -499,12 +419,6 @@
     position: static !important;
   }
 
-  /* Print is paper, so a keyed case study prints in its paper pair — the same
-     flip theme.css applies to the palette as a whole (REVISION-02 §4.1). */
-  .keyed {
-    --key: var(--key-l);
-    --key-dim: var(--key-dim-l);
-  }
 }
 
 /* Motion catalogue row 15 — page transition at --d-fast. Unlayered, because the

@@ -14,15 +14,15 @@ import '@fontsource-variable/newsreader/standard-italic.css';
 import '@fontsource/ibm-plex-mono/latin-300.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
-import SEO from '../components/SEO.astro';
-import Rail from '../components/Rail.astro';
-import type { RailSection } from '../components/Rail.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
-import LangToggle from '../components/LangToggle.astro';
-import Grain from '../components/Grain.astro';
-import Drift from '../components/Drift.astro';
+import SEO from '../components/chrome/SEO.astro';
+import Rail from '../components/chrome/Rail.astro';
+import type { RailSection } from '../components/chrome/Rail.astro';
+import ThemeToggle from '../components/chrome/ThemeToggle.astro';
+import LangToggle from '../components/chrome/LangToggle.astro';
+import Grain from '../components/chrome/Grain.astro';
+import Drift from '../components/chrome/Drift.astro';
 import { ClientRouter } from 'astro:transitions';
-import { profile, activeLinks } from '../lib/profile';
+import { profile, activeLinks } from '../lib/data/profile.ts';
 
 interface Props {
   title: string;
@@ -208,16 +208,12 @@ const links = activeLinks();
             'home.stack-infra-line': 'Single-server deployments that stay up without an operations team: one VPS, nginx in front, and a nightly restore that has actually been tested.',
             'home.contact-desc': 'I take on vertical SaaS, internal tools and self-hosted infrastructure \u2014 the work where one person owning both the interface and the deployment is an advantage rather than a compromise. Tell me what the process looks like on paper today and I will tell you honestly whether it needs software.',
             'home.contact-copy': 'Copy',
-            'home.contact-copied': 'Copied',
             'work.title': 'Work',
             'work.desc': 'Systems built for small businesses and schools that had to keep running on one server without an operations team. Each project page shows the interface as it ships, explains what it is and how it is built, and closes with the stack.',
             'work.case-studies': 'Case studies',
             'work.no-studies': 'No case studies published yet.',
             'work.other-projects': 'Other projects',
             'work.other-projects-desc': 'Shipped and in use, listed for completeness. One line each.',
-            'cv.title': 'CV',
-            'cv.desc': 'The record in one sheet. The work itself, and the reasoning behind it, is on ',
-            'cv.desc-link': 'work',
             'cv.summary': 'Professional Summary',
             'cv.summary-text': 'Software Engineer building and maintaining business software for small businesses and schools. Works at both ends of a system: typed, accessible interfaces in TypeScript and React, ASP.NET, Go and Python services, and costing and balance rules enforced in PostgreSQL. Deploys on a single server with Docker Compose and nginx, with restores that have actually been tested.',
             'cv.skills': 'Technical Skills',
@@ -229,15 +225,12 @@ const links = activeLinks();
             'cv.download': 'Download PDF',
             'cv.download-hint': 'Opens the print dialog \u2014 choose Save as PDF. The PDF follows the selected language.',
             'cv.experience': 'Professional Experience',
-            'cv.selected-projects': 'Selected projects',
-            // 'cv.selected-projects-note': 'The architecture decisions behind each are on ',
             'cv.education': 'Education',
             'cv.honors': 'Honors & Awards',
             'cv.training': 'Certifications & Training',
             'cv.focus-label': 'Focus',
             'cv.in-progress': 'in progress',
             'cv.certs': 'Certifications',
-            'cv.certs-note': 'Credential IDs link to verification where the issuer provides one.',
             '404.status': 'Status',
             '404.not-found': 'Not found',
             '404.site': 'Site',
@@ -250,18 +243,12 @@ const links = activeLinks();
             'label.discipline': 'Discipline',
             'label.focus': 'Focus',
             'label.location': 'Location',
-            'label.available': 'Available',
-            'label.name': 'Name',
-            'label.role': 'Role',
-            'label.email': 'Email',
-            'label.site': 'Site',
             'rail.sections': 'Sections',
             'instrument.station': 'Station, an occupied control point (STN 01)',
             'instrument.open': 'Open point, computed but not occupied (OPN 02)',
             'instrument.cross': 'Grid cross, a line intersection (X 03)',
             'instrument.bench': 'Benchmark, a point with a centre dot (BNC 04)',
             'instrument.tri': 'Triangulation station (TRI 05)',
-            'footer.site': 'Site',
             'theme.toggle': 'Light theme',
             'lang.label': 'Language',
             'lang.id': 'Bahasa Indonesia',
@@ -269,9 +256,6 @@ const links = activeLinks();
             'contact.email-label': 'Email',
             'contact.response': 'Response',
             'contact.timezone': 'Timezone',
-            'contact.available': 'Available',
-            'contact.local': 'local',
-            'contact.copied-clipboard': 'copied to clipboard',
             'work.project': 'project',
             'work.projects': 'projects',
             'work.back': 'Work',
@@ -341,16 +325,12 @@ const links = activeLinks();
             'home.stack-infra-line': 'Deploy server tunggal yang tetap berjalan tanpa tim operasional: satu VPS, nginx di depan, dan pemulihan malam yang benar-benar telah diuji.',
             'home.contact-desc': 'Saya menerima pekerjaan SaaS vertikal, alat internal, dan infrastruktur self-hosted \u2014 pekerjaan di mana satu orang memiliki antarmuka dan deploy sekaligus merupakan keunggulan daripada kompromi. Ceritakan seperti apa prosesnya di atas kertas hari ini dan saya akan memberitahu Anda dengan jujur apakah itu membutuhkan perangkat lunak.',
             'home.contact-copy': 'Salin',
-            'home.contact-copied': 'Tersalin',
             'work.title': 'Karya',
             'work.desc': 'Sistem yang dibangun untuk bisnis kecil dan sekolah yang harus tetap berjalan di satu server tanpa tim operasional. Setiap halaman proyek menampilkan antarmuka saat dikirim, menjelaskan apa itu dan bagaimana ia dibangun, dan diakhiri dengan teknologi.',
             'work.case-studies': 'Studi kasus',
             'work.no-studies': 'Belum ada studi kasus yang diterbitkan.',
             'work.other-projects': 'Proyek lain',
             'work.other-projects-desc': 'Sudah dikirim dan digunakan, dicantumkan untuk kelengkapan. Satu baris masing-masing.',
-            'cv.title': 'CV',
-            'cv.desc': 'Rekam jejak dalam satu lembar. Pekerjaannya sendiri, dan alasan di baliknya, ada di ',
-            'cv.desc-link': 'karya',
             'cv.summary': 'Ringkasan Profesional',
             'cv.summary-text': 'Software Engineer yang membangun dan memelihara perangkat lunak bisnis untuk usaha kecil dan sekolah. Bekerja di kedua ujung sistem: antarmuka yang diketik dan dapat diakses dengan TypeScript dan React, ASP.NET, Go, dan Python, serta aturan biaya dan saldo yang ditegakkan di PostgreSQL. Deploy di satu server dengan Docker Compose dan nginx, dengan pemulihan yang benar-benar telah diuji.',
             'cv.skills': 'Keahlian Teknis',
@@ -362,15 +342,12 @@ const links = activeLinks();
             'cv.download': 'Unduh PDF',
             'cv.download-hint': 'Membuka dialog cetak \u2014 pilih Simpan sebagai PDF. PDF mengikuti bahasa yang dipilih.',
             'cv.experience': 'Pengalaman Profesional',
-            'cv.selected-projects': 'Proyek pilihan',
-            'cv.selected-projects-note': 'Keputusan arsitektur di balik masing-masing ada di ',
             'cv.education': 'Pendidikan',
             'cv.honors': 'Penghargaan',
             'cv.training': 'Sertifikasi & Pelatihan',
             'cv.focus-label': 'Fokus',
             'cv.in-progress': 'sedang berlangsung',
             'cv.certs': 'Sertifikasi',
-            'cv.certs-note': 'ID kredensial tertaut ke verifikasi jika penyedia menyediakannya.',
             '404.status': 'Status',
             '404.not-found': 'Tidak ditemukan',
             '404.site': 'Situs',
@@ -383,18 +360,12 @@ const links = activeLinks();
             'label.discipline': 'Disiplin',
             'label.focus': 'Fokus',
             'label.location': 'Lokasi',
-            'label.available': 'Tersedia',
-            'label.name': 'Nama',
-            'label.role': 'Peran',
-            'label.email': 'Email',
-            'label.site': 'Situs',
             'rail.sections': 'Bagian',
             'instrument.station': 'Stasiun, titik kontrol yang ditempati (STN 01)',
             'instrument.open': 'Titik terbuka, dihitung tetapi tidak ditempati (OPN 02)',
             'instrument.cross': 'Persilangan grid, titik potong dua garis (X 03)',
             'instrument.bench': 'Benchmark, titik dengan titik pusat (BNC 04)',
             'instrument.tri': 'Stasiun triangulasi (TRI 05)',
-            'footer.site': 'Situs',
             'theme.toggle': 'Tema terang',
             'lang.label': 'Bahasa',
             'lang.id': 'Bahasa Indonesia',
@@ -402,9 +373,6 @@ const links = activeLinks();
             'contact.email-label': 'Email',
             'contact.response': 'Respons',
             'contact.timezone': 'Zona waktu',
-            'contact.available': 'Tersedia',
-            'contact.local': 'lokal',
-            'contact.copied-clipboard': 'disalin ke papan klip',
             'work.project': 'proyek',
             'work.projects': 'proyek',
             'work.back': 'Karya',
@@ -502,7 +470,7 @@ const links = activeLinks();
     </div>
 
     {/* The X half of the cursor readout. Its Y counterpart lives on the rail
-        (Rail.astro), and one rAF loop in src/lib/motion.ts drives both — see
+        (chrome/Rail.astro), and one rAF loop in src/lib/client/motion.ts drives both — see
         the note there on why the sheet needs a scale on each axis rather than
         one tick that follows the mouse.
 
@@ -515,7 +483,7 @@ const links = activeLinks();
       aria-hidden="true"
       transition:persist="cursor-rule"></span>
 
-    <Rail sections={sections} back={!isHome} />
+    <Rail sections={sections} />
 
     {/* REVISION-06 — the note gutter is applied here, and it had never been
         applied anywhere. --spacing-note-gutter has existed in @theme since
@@ -582,7 +550,7 @@ const links = activeLinks();
     <LangToggle />
 
     <script>
-      import { initMotion } from '../lib/motion';
+      import { initMotion } from '../lib/client/motion.ts';
       initMotion();
     </script>
   </body>

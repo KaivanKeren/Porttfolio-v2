@@ -6,10 +6,10 @@
  */
 import { getCollection } from 'astro:content';
 import Sheet from '../../layouts/Sheet.astro';
-import ProjectRow from '../../components/ProjectRow.astro';
-import RecognitionDialog from '../../components/RecognitionDialog.astro';
-import { profile } from '../../lib/profile';
-import { recognition as recognitionText } from '../../lib/translations';
+import ProjectRow from '../../components/content/ProjectRow.astro';
+import RecognitionDialog from '../../components/content/RecognitionDialog.astro';
+import { profile } from '../../lib/data/profile.ts';
+import { recognition as recognitionText } from '../../lib/data/translations.ts';
 
 const entries = (await getCollection('recognition')).sort(
   (a, b) =>

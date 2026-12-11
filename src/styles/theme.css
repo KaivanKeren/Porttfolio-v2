@@ -3,7 +3,7 @@
    site (CLAUDE.md §4). A hex code anywhere else in src/ is a bug — with one
    sanctioned exception:
 
-     src/lib/tokens.ts  mirrors the palette below as literal hex, because
+     src/lib/build/tokens.ts  mirrors the palette below as literal hex, because
                         Satori renders the OG images outside the browser and
                         cannot read CSS custom properties (docs/DESIGN.md §9).
 
@@ -122,9 +122,8 @@
        .rule-hair / .rule-base / .rule-mark classes are in global.css. */
     --rule-hair: var(--hairline) solid var(--rule);        /* inside blocks, between list items */
     --rule-base: var(--hairline) solid var(--rule-strong); /* section dividers */
-    /* REVISION-03 §6.5 — reads --key-dim, which resolves to --accent-dim on
-       every page but a case study. One line, and the section openers follow the
-       product being discussed instead of the sheet. */
+    /* Reads --key-dim, which resolves to --accent-dim: the section openers use
+       the same ruled-row mark as every other keyed gesture on the sheet. */
     --rule-mark: 2px solid var(--key-dim);                 /* section openers only, max 1 per section */
 
     /* B2's grid tokens were declared here and again below; the REVISION-03
@@ -153,15 +152,9 @@
     --strip-h: 34px;
     --strip-range: 240px;
 
-    /* ── REVISION-03 §6.5 — the key colour ────────────────────────────────
-       Site chrome stays brass. A case study sets --key and --key-dim inline on
-       its <article> from its own frontmatter, so the page takes the identity of
-       the product being discussed and returns to brass when the reader leaves.
-
-       These two lines are the fallback, not the value: a project with no
-       verified colour keeps the accent, which is why the frontmatter fields are
-       optional. src/lib/contrast.ts rejects any supplied value under 4.5:1
-       against --page in either theme, at build time. */
+    /* ── The key colour ───────────────────────────────────────────────────
+       Every page takes the accent as its key colour. The alias lets the same
+       ruled-row gesture read as "the key mark" wherever it appears. */
     --key: var(--accent);
     --key-dim: var(--accent-dim);
 
@@ -209,36 +202,13 @@
     --grid-index-length: 5px;
     --grid-index-opacity: 0.5;
 
-    /* REVISION-03 §6.3 — the annotation column of the asymmetric exhibit
-       block. Same idea as the marginalia gutter, promoted to a layout
-       primitive rather than an absolutely positioned aside. */
-    --exhibit-note-w: 220px;
-
-    /* REVISION-03 §4.2 / §6.6 — the exhibit frame. Flat on --sheet, one
-       hairline, no radius, no shadow, no device frame. The height floor is
-       what reserves space before an island mounts, which is where CLS breaks. */
-    --exhibit-pad: var(--spacing-s5);
-    --exhibit-min-h: 240px;
-    --exhibit-panel-h: 200px;   /* reserved inside a live exhibit, so switching
-                                   panels cannot move the page either */
-
-    /* Two more rule weights, mirroring --rule-mark but in the key colour. A
-       case study's section openers and its exhibit accents follow the product,
-       not the sheet (REVISION-03 §6.5); on every other page --key resolves to
-       the accent and these are --rule-mark by another name. */
-    --rule-key: 2px solid var(--key);
-    --rule-key-dim: 2px solid var(--key-dim);
-
-    /* REVISION-03 §6.3 — the `wide` and asymmetric tiers, declared here rather
-       than only in @theme. `@theme inline` emits a theme variable to :root only
-       when a compiled utility still needs it — `max-w-wide` inlines 1080px and
-       the variable itself is dropped — so a component <style> block reading
+    /* REVISION-03 §6.3 — the `wide` tier, declared here rather than only in
+       @theme. `@theme inline` emits a theme variable to :root only when a
+       compiled utility still needs it — `max-w-wide` inlines 1080px and the
+       variable itself is dropped — so a component <style> block reading
        var(--container-wide) would resolve to nothing. Base-layer vars always
        resolve; @theme aliases these below for the utilities. */
     --tier-wide: 1080px;
-    --tier-exhibit: calc(
-      var(--tier-wide) + var(--spacing-s5) + var(--exhibit-note-w)
-    );
 
     /* The stack grid's track floor on the front page. A group is a heading, one
        sentence and a row of chips, and the sentence is the part that has to
@@ -303,7 +273,7 @@
        full strength on the first frame, which is the one moment it is
        genuinely noticeable — the opposite of the brief.
 
-       The ban in src/lib/drift.ts still stands and is not negotiable: points,
+       The ban in src/lib/client/drift.ts still stands and is not negotiable: points,
        never joined by lines. A cross-hair is two ticks crossing at one plotted
        point, not two points connected. */
     --drift-mark: 7px;
@@ -324,15 +294,6 @@
     --flow-fade: 125%;
     --flow-route-opacity: 0.7;
     --flow-station-opacity: 0.85;
-    /* The far-left echo is deliberately smaller and softer than the right
-       field. It sits below the survey instruments in the same margin. */
-    --flow-left-width: 160px;
-    --flow-left-height: 200px;
-    --flow-left-top: 260px;
-    --flow-left-opacity: 0.6;
-    --flow-left-route-opacity: 0.65;
-    --flow-left-station-opacity: 0.7;
-
     /* The open marks — hollow square, triangulation station, benchmark, grid
        cross, offset tick — are drawn as outlines rather than filled, so they
        need real size to read at all: a 2px hollow square is a smudge. This is
@@ -543,8 +504,7 @@
   --color-rule-strong: var(--rule-strong);
   --color-accent: var(--accent);
   --color-accent-dim: var(--accent-dim);
-  /* REVISION-03 §6.5. Aliased so `text-key` and `border-key` exist as
-     utilities; on every page but a case study they resolve to the accent. */
+  /* Aliased so `text-key` and `border-key` exist as utilities. */
   --color-key: var(--key);
   --color-key-dim: var(--key-dim);
   --color-transparent: transparent;

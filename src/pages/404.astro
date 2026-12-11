@@ -4,8 +4,8 @@
  * A 404 that tries to be funny wastes the one screen it gets.
  */
 import Base from '../layouts/Base.astro';
-import TitleBlock from '../components/TitleBlock.astro';
-import { profile } from '../lib/profile';
+import TitleBlock from '../components/ui/TitleBlock.astro';
+import { profile } from '../lib/data/profile.ts';
 
 const cells = [
   { label: 'Status', value: '404', t: '404.status' },

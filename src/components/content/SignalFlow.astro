@@ -1,0 +1,261 @@
+---
+/**
+ * Signal flow — the routing drawing at the edges of the home hero.
+ *
+ * A diagram, not a constellation: every line runs on axis-aligned elbows
+ * between plotted stations, the way a schematic draws a path. The rule in
+ * src/lib/client/drift.ts still holds — no scattered points joined by diagonals,
+ * and nothing here claims to be data. It is a drawing of passage.
+ *
+ * Structure (right field): one trunk, three loops hanging off it, and a layer
+ * of spurs that branch off the loops and end in terminals. Three node kinds
+ * keep it legible at a glance:
+ *   - ring      a station on a route
+ *   - dot       a junction where one route merges into another
+ *   - square / diamond   a terminal where a route ends
+ *
+ * Motion stays slow and quiet: the routes draw once (grouped into waves so
+ * the whole network is on screen quickly), nodes pop in one after another,
+ * then dashes travel the routes and a few stations breathe out of phase.
+ * `pathLength="100"` makes the dash pattern identical on a long and a short
+ * route without a second set of numbers. All colour, size, duration and
+ * opacity comes from the flow tokens in theme.css.
+ *
+ * The field is large and reaches past the header. It is an early child of the
+ * header so the text paints above it, and it is removed outright under
+ * reduced motion, high contrast and print.
+ */
+---
+
+<div class="signal-flow" aria-hidden="true">
+    <svg viewBox="0 0 720 520" preserveAspectRatio="xMidYMid meet" fill="none">
+      {/* routes: axis-aligned elbows, drawn once on arrival, in waves */}
+      <g class="routes" stroke-width="1">
+        {/* wave 0: trunk */}
+        <path pathLength="100" style="--i:0" d="M0 260 H720" />
+        {/* wave 1: loops off the trunk */}
+        <path pathLength="100" style="--i:1" d="M100 260 V120 H260 V260" />
+        <path pathLength="100" style="--i:1" d="M330 260 V400 H520 V260" />
+        <path pathLength="100" style="--i:1" d="M520 260 V150 H660 V260" />
+        {/* wave 2: links between loops */}
+        <path pathLength="100" style="--i:2" d="M260 260 V350 H330" />
+        <path pathLength="100" style="--i:2" d="M100 260 V330 H200" />
+        <path pathLength="100" style="--i:2" d="M620 260 V320 H690 V380" />
+        {/* wave 3: spurs off the loops */}
+        <path pathLength="100" style="--i:3" d="M100 120 V60 H180" />
+        <path pathLength="100" style="--i:3" d="M260 120 H400 V70 H470" />
+        <path pathLength="100" style="--i:3" d="M660 150 V80 H700" />
+        <path pathLength="100" style="--i:3" d="M520 400 V460 H620" />
+        <path pathLength="100" style="--i:3" d="M330 400 V470 H260" />
+        <path pathLength="100" style="--i:3" d="M200 330 V420 H140" />
+      </g>
+
+      {/* direction marks: a tick on the line, never a line between two points */}
+      <g class="arrows" stroke="currentColor" stroke-width="1">
+        <path d="M176 256 L182 260 L176 264" style="--n:1" />
+        <path d="M412 256 L418 260 L412 264" style="--n:3" />
+        <path d="M584 256 L590 260 L584 264" style="--n:5" />
+        <path d="M324 116 L330 120 L324 124" style="--n:4" />
+        <path d="M564 456 L570 460 L564 464" style="--n:6" />
+        <path d="M301 466 L295 470 L301 474" style="--n:6" />
+        <path d="M656 316 L662 320 L656 324" style="--n:7" />
+      </g>
+
+      {/* stations on the trunk and loops */}
+      <g class="stations" stroke="currentColor" stroke-width="1">
+        <circle cx="100" cy="260" r="7" style="--n:0" />
+        <circle cx="260" cy="260" r="7" style="--n:1" />
+        <circle cx="330" cy="260" r="7" style="--n:2" />
+        <circle cx="520" cy="260" r="7" style="--n:3" />
+        <circle cx="660" cy="260" r="7" style="--n:4" />
+        <circle cx="620" cy="260" r="5" style="--n:4" />
+        <rect x="702" y="253" width="14" height="14" style="--n:5" />
+        <circle cx="260" cy="350" r="5" style="--n:2" />
+        <circle cx="200" cy="330" r="5" style="--n:2" />
+        <circle cx="100" cy="120" r="5" style="--n:2" />
+        <circle cx="260" cy="120" r="5" style="--n:3" />
+        <circle cx="400" cy="120" r="4" style="--n:4" />
+        <circle cx="660" cy="150" r="5" style="--n:4" />
+        <circle cx="520" cy="400" r="5" style="--n:4" />
+        <circle cx="330" cy="400" r="5" style="--n:3" />
+        {/* terminals: squares and diamonds where a spur ends */}
+        <rect x="176" y="56" width="8" height="8" style="--n:5" />
+        <circle cx="470" cy="70" r="4" style="--n:6" />
+        <rect x="696" y="76" width="8" height="8" style="--n:6" />
+        <circle cx="620" cy="460" r="4" style="--n:7" />
+        <path d="M260 463 L267 470 L260 477 L253 470 Z" style="--n:7" />
+        <circle cx="140" cy="420" r="4" style="--n:6" />
+        <path d="M690 372 L698 380 L690 388 L682 380 Z" style="--n:8" />
+      </g>
+
+      {/* cores: a filled centre on the main stations, tiny junction dots */}
+      <g class="cores" fill="currentColor">
+        <circle cx="100" cy="260" r="2" style="--n:0" />
+        <circle cx="330" cy="260" r="2" style="--n:2" />
+        <circle cx="520" cy="260" r="2" style="--n:3" />
+        <rect x="707" y="258" width="4" height="4" style="--n:5" />
+        <circle cx="330" cy="350" r="2.5" style="--n:3" />
+        <circle cx="260" cy="120" r="1.5" style="--n:3" />
+        <circle cx="660" cy="150" r="1.5" style="--n:4" />
+        <circle cx="470" cy="70" r="1.5" style="--n:6" />
+      </g>
+
+      {/* stations breathe out of phase, very slowly, so the drawing is not a fixed exposure */}
+      <g class="beacons" stroke="currentColor" stroke-width="1">
+        <circle class="beacon" cx="660" cy="260" r="12" style="--bd:0" />
+        <circle class="beacon" cx="260" cy="120" r="10" style="--bd:1" />
+        <circle class="beacon" cx="520" cy="400" r="10" style="--bd:2" />
+        <circle class="beacon" cx="100" cy="260" r="12" style="--bd:3" />
+      </g>
+
+      {/* slow passes travel the trunk, the loops and the spurs */}
+      <g class="passes" stroke="currentColor" stroke-width="2">
+        <path pathLength="100" d="M0 260 H720" />
+        <path pathLength="100" d="M330 260 V400 H520 V260" style="--delay:calc(var(--flow-pulse) / -3)" />
+        <path pathLength="100" d="M100 260 V120 H260 V260" style="--delay:calc(var(--flow-pulse) * -2 / 3)" />
+        <path pathLength="100" d="M520 260 V150 H660 V260" style="--delay:calc(var(--flow-pulse) / -5)" />
+        <path pathLength="100" d="M260 120 H400 V70 H470" style="--delay:calc(var(--flow-pulse) * -3 / 5)" />
+        <path pathLength="100" d="M520 400 V460 H620" style="--delay:calc(var(--flow-pulse) * -4 / 5)" />
+        <path pathLength="100" d="M620 260 V320 H690 V380" style="--delay:calc(var(--flow-pulse) / -7)" />
+        <path pathLength="100" d="M330 400 V470 H260" style="--delay:calc(var(--flow-pulse) * -5 / 7)" />
+      </g>
+    </svg>
+</div>
+
+<style>
+  .signal-flow {
+    position: absolute;
+    top: calc(var(--spacing-s8) * -1);
+    right: 0;
+    z-index: 0;
+    width: min(var(--flow-width), 60vw);
+    height: calc(100% + var(--spacing-s9));
+    pointer-events: none;
+    color: var(--accent);
+    opacity: var(--flow-opacity);
+    transition: opacity var(--d-slow) var(--ease-out);
+    mask-image: radial-gradient(
+      ellipse at 100% 45%,
+      currentColor 0,
+      transparent var(--flow-fade)
+    );
+    mask-repeat: no-repeat;
+    mask-position: 100% 0;
+    mask-size: 100% 100%;
+  }
+
+  /* The field notices the reader without chasing the pointer: one lift, only
+     while the hero itself is under the pointer. */
+  :global(header:hover) .signal-flow {
+    opacity: var(--flow-hover-opacity);
+  }
+
+  .signal-flow svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The routes carry accent ink at one quiet step below the stations. Stacking
+     --accent-dim under three opacities made the lines read as black, so the
+     colour stays bright and the quiet comes from a single opacity layer. */
+  .routes {
+    stroke: var(--accent);
+    opacity: var(--flow-route-opacity);
+  }
+
+  /* Routes draw in waves: --i is the wave, not a per-path index, so the
+     denser network is still fully drawn about as fast as the old one. */
+  .routes path {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: route-draw var(--d-draw) var(--ease-out) calc(var(--i) * var(--draw-stagger)) forwards;
+  }
+
+  .arrows,
+  .stations,
+  .cores {
+    opacity: var(--flow-station-opacity);
+  }
+
+  /* Nodes appear one after another once their routes are in, trunk first,
+     terminals last. Each child carries its own order in --n. */
+  .arrows > *,
+  .stations > *,
+  .cores > * {
+    animation: station-in var(--d-slow) var(--ease-out)
+      calc(var(--d-draw) + var(--n, 0) * 90ms) both;
+  }
+
+  /* fill-box makes the origin the circle's own centre, so any station can breathe. */
+  .beacon {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: beacon var(--flow-pulse) var(--ease-out)
+      calc(var(--flow-pulse) / 2 + var(--bd, 0) * var(--flow-pulse) / 4) infinite;
+  }
+
+  @keyframes route-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes station-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes beacon {
+    0%,
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    15% {
+      opacity: var(--flow-station-opacity);
+      transform: scale(1);
+    }
+  }
+
+  .passes path {
+    stroke-dasharray: var(--flow-dash) 100;
+    stroke-dashoffset: 100;
+    animation: pass-along var(--flow-pulse) linear var(--delay, 0s) infinite;
+    animation-delay: calc(var(--flow-pulse) * 0.35 + var(--delay, 0s));
+  }
+
+  @keyframes pass-along {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .signal-flow {
+      display: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .signal-flow {
+      display: none;
+    }
+  }
+
+  @media print {
+    .signal-flow {
+      display: none;
+    }
+  }
+
+  /* The fields need the note gutter to stay clear of the lede. */
+  @media (max-width: 1179px) {
+    .signal-flow {
+      display: none;
+    }
+  }
+</style>

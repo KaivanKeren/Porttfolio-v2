@@ -1,0 +1,85 @@
+---
+/**
+ * REVISION-01 A4 — the inline schematic inside an expanded project row.
+ * Three to five nodes, token colours, 1px strokes, mono labels. It says "this
+ * person thinks in systems" faster than a sentence can.
+ *
+ * Renders nothing when the project has no schematic file. That is a decision,
+ * not a failure: a project whose honest diagram needs more than five nodes has
+ * it on the case-study page instead.
+ *
+ * Motion catalogue row 18 — stroke-dashoffset draw, 80ms stagger per node,
+ * triggered by the row expanding. CSS only; the `--n` index comes off each
+ * <g> in the SVG source.
+ */
+import { schematic } from '../../lib/build/svg.ts';
+
+interface Props {
+  slug: string;
+}
+
+const { slug }: Props = Astro.props;
+const svg = schematic(slug);
+---
+
+{svg && <div class="schematic" set:html={svg} />}
+
+<style>
+  /* set:html output carries no scope attribute, so everything inside the
+     injected SVG is reached with :global(). */
+  .schematic {
+    margin-top: var(--spacing-s4);
+  }
+
+  .schematic :global(svg) {
+    display: block;
+    overflow: visible;
+  }
+
+  /* Row 18. pathLength="1" on every stroke in the source makes one dash unit
+     the whole path, so a single keyframe draws shapes of any real length. */
+  .schematic :global(path) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .schematic :global(text) {
+    opacity: 0;
+  }
+
+  :global(.group:hover) .schematic :global(path),
+  :global(.group:focus-within) .schematic :global(path) {
+    animation: draw var(--d-slow) var(--ease-out) forwards;
+    animation-delay: calc(var(--draw-stagger) * var(--n, 0));
+  }
+
+  :global(.group:hover) .schematic :global(text),
+  :global(.group:focus-within) .schematic :global(text) {
+    animation: ink var(--d-slow) var(--ease-out) forwards;
+    animation-delay: calc(var(--draw-stagger) * var(--n, 0) + var(--d-fast));
+  }
+
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes ink {
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Nothing may be left invisible. Under reduced motion the schematic is
+     simply drawn, with no stagger and no draw. */
+  @media (prefers-reduced-motion: reduce) {
+    .schematic :global(path) {
+      stroke-dashoffset: 0;
+    }
+
+    .schematic :global(text) {
+      opacity: 1;
+    }
+  }
+</style>

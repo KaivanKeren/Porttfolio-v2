@@ -1,0 +1,348 @@
+---
+/**
+ * One dialog per page, filled from the row the reader clicked. The row keeps
+ * the sheet's register; the document opens above it without leaving the page.
+ *
+ * Both languages ship in the same dialog and are switched by `data-lang`, the
+ * same mechanism the rest of the site uses — no runtime translation here.
+ */
+---
+
+<dialog class="recognition-dialog" aria-labelledby="recognition-dialog-title">
+  <div class="dialog-inner">
+    <div class="flex items-start justify-between gap-s4">
+      <span class="font-mono text-micro uppercase text-tx-3" data-t="recognition.dialog-kicker">
+        Recognition / document preview
+      </span>
+      <button
+        type="button"
+        class="dialog-close control grid w-toggle h-toggle place-items-center border border-rule font-mono text-data text-tx-2"
+        data-dialog-close
+        aria-label="Close preview"
+        data-t-aria="recognition.dialog-close"
+      >
+        ×
+      </button>
+    </div>
+
+    <h2 id="recognition-dialog-title" class="mt-s4 font-mono text-title text-tx-1">
+      <span data-dialog="title-en" data-lang-only="en"></span>
+      <span data-dialog="title-id" data-lang-only="id"></span>
+    </h2>
+
+    <p class="mt-s2 font-mono text-data text-tx-2" data-dialog="meta"></p>
+
+    <p class="mt-s4 max-w-prose-measure text-body text-tx-2">
+      <span data-dialog="detail-en" data-lang-only="en"></span>
+      <span data-dialog="detail-id" data-lang-only="id"></span>
+    </p>
+
+    <ul class="mt-s4 flex flex-wrap gap-s2" data-dialog="tags"></ul>
+    <p class="mt-s3 font-mono text-data text-tx-1" data-dialog="metric"></p>
+
+    <div class="doc-preview mt-s5" data-dialog="frame"></div>
+
+    <p class="mt-s4">
+      <a class="link" data-dialog="open" data-t="recognition.open">Open document</a>
+    </p>
+
+    {/* The link's own text is overwritten for Drive documents. Keep both
+        labels here so the next row can restore the right one for its locale. */}
+    <span class="sr-only" data-dialog-label="open" data-t="recognition.open">Open document</span>
+    <span class="sr-only" data-dialog-label="drive" data-t="recognition.dialog-drive">Open on Google Drive</span>
+  </div>
+</dialog>
+
+<style>
+  /* A sheet laid over the sheet: hairline rule, no radius, no shadow. The
+     backdrop is a mix of the page token rather than a new literal colour. */
+  .recognition-dialog {
+    /* The UA rule is fixed + inset:0 + margin:auto, but the reset stylesheet
+       zeroes the margin, which parks the dialog at the top-left corner. */
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(760px, 92vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    border: var(--rule-base);
+    padding: var(--spacing-s5);
+    background-color: var(--sheet);
+    color: var(--tx-1);
+
+    /* A small entrance: the sheet lifts and settles, rather than appearing.
+       Closing is driven from the script — a `display` transition with
+       allow-discrete can leave the element displayed when a browser pauses
+       transitions, which would keep an invisible box over the page. */
+    opacity: 0;
+    translate: 0 var(--reveal-shift);
+    scale: 0.985;
+    transition:
+      opacity var(--d-base) var(--ease-out),
+      translate var(--d-base) var(--ease-out),
+      scale var(--d-base) var(--ease-out);
+  }
+
+  .recognition-dialog[open] {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  .recognition-dialog[open][data-closing] {
+    opacity: 0;
+    translate: 0 var(--reveal-shift);
+    scale: 0.985;
+  }
+
+  @starting-style {
+    .recognition-dialog[open] {
+      opacity: 0;
+      translate: 0 var(--reveal-shift);
+      scale: 0.985;
+    }
+  }
+
+  .recognition-dialog::backdrop {
+    background-color: color-mix(in srgb, var(--page) 82%, transparent);
+    opacity: 0;
+    transition: opacity var(--d-base) var(--ease-out);
+  }
+
+  .recognition-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  .recognition-dialog[open][data-closing]::backdrop {
+    opacity: 0;
+  }
+
+  @starting-style {
+    .recognition-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .dialog-inner {
+    max-width: var(--container-col);
+  }
+
+  .dialog-close {
+    flex-shrink: 0;
+  }
+
+  .doc-preview {
+    border: var(--rule-hair);
+    background-color: var(--raised);
+    min-height: var(--exhibit-min-h);
+    padding: var(--spacing-s4);
+  }
+
+  .doc-preview object,
+  .doc-preview img {
+    display: block;
+    width: 100%;
+  }
+
+  .doc-preview object {
+    height: min(60vh, var(--container-col));
+    border: 0;
+  }
+
+  .doc-preview img {
+    height: auto;
+  }
+
+  @media print {
+    .recognition-dialog {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  import { readCssMs } from '../../lib/client/css';
+
+  interface RecognitionData {
+    title?: string;
+    titleId?: string;
+    issuer?: string;
+    detail?: string;
+    detailId?: string;
+    metric?: string;
+    kind?: string;
+    year?: number;
+    tags?: string[];
+    document?: string;
+    documentType?: 'pdf' | 'image' | 'drive';
+  }
+
+  function bind(): void {
+    const dialog = document.querySelector<HTMLDialogElement>('.recognition-dialog');
+    if (dialog === null || dialog.dataset.bound !== undefined) return;
+    dialog.dataset.bound = '';
+
+    const find = (key: string): HTMLElement | null =>
+      dialog.querySelector<HTMLElement>(`[data-dialog="${key}"]`);
+
+    const text = (key: string, value: string): void => {
+      const el = find(key);
+      if (el !== null) el.textContent = value;
+    };
+
+    let closeTimer = 0;
+    let closing = false;
+
+    /* Duration comes from the token so a reduced-motion reader gets the
+       instant close the rest of the sheet gives them. */
+
+    /* Drive entries can hold either a bare file ID or a full share URL. */
+    const driveFileId = (value: string): string => {
+      const match = value.match(/\/d\/([^/?]+)/) ?? value.match(/[?&]id=([^&]+)/);
+      return match?.[1] ?? value.trim();
+    };
+
+    const closeDialog = (): void => {
+      if (!dialog.open || closing) return;
+      closing = true;
+      dialog.dataset.closing = '';
+      closeTimer = window.setTimeout(() => {
+        window.clearTimeout(closeTimer);
+        dialog.removeAttribute('data-closing');
+        dialog.close();
+        closing = false;
+        /* Do the cleanup here rather than in a `close` listener: focus
+           handling must not depend on an event some browsers omit. Focus the
+           content, not the row — the row's :focus-within treatment expands it
+           and turns the title accent, which reads as a stuck hover after the
+           dialog disappears. <main> already carries tabindex="-1". */
+        find('frame')?.replaceChildren();
+        document.getElementById('main')?.focus();
+      }, readCssMs('--d-base', 320));
+    };
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const row = target.closest<HTMLElement>('[data-recognition-open]');
+      if (row === null) return;
+
+      event.preventDefault();
+      let data: RecognitionData;
+      try {
+        data = JSON.parse(row.dataset.recognition ?? '{}') as RecognitionData;
+      } catch {
+        return;
+      }
+
+      if (closing) {
+        window.clearTimeout(closeTimer);
+        dialog.removeAttribute('data-closing');
+        closing = false;
+      }
+
+      text('title-en', data.title ?? '');
+      text('title-id', data.titleId ?? data.title ?? '');
+      text(
+        'meta',
+        [data.issuer, data.year, data.kind].filter(Boolean).join(' · '),
+      );
+      text('detail-en', data.detail ?? '');
+      text('detail-id', data.detailId ?? data.detail ?? '');
+      text('metric', data.metric ?? '');
+
+      const tagList = find('tags');
+      if (tagList !== null) {
+        tagList.replaceChildren(
+          ...(data.tags ?? []).map((tag) => {
+            const li = document.createElement('li');
+            li.className =
+              'border border-rule px-s2 py-tag font-mono text-micro uppercase text-tx-3';
+            li.textContent = tag;
+            return li;
+          }),
+        );
+      }
+
+      /* Clear the previous document before showing the next one: an embedded
+         PDF that stays mounted would keep its own scroll and load state. */
+      const frame = find('frame');
+      const openLink = find('open') as HTMLAnchorElement | null;
+      const openLabel =
+        dialog.querySelector<HTMLElement>('[data-dialog-label="open"]')?.textContent ??
+        'Open document';
+      const driveLabel =
+        dialog.querySelector<HTMLElement>('[data-dialog-label="drive"]')?.textContent ??
+        openLabel;
+
+      if (openLink !== null) {
+        openLink.removeAttribute('target');
+        openLink.removeAttribute('rel');
+        openLink.textContent = openLabel;
+      }
+
+      if (frame !== null) {
+        frame.replaceChildren();
+        if (data.document != null) {
+          if (data.documentType === 'drive') {
+            /* A thumbnail is enough for a preview and avoids pulling the
+               whole document into the page. The link opens the real file. */
+            const id = driveFileId(data.document);
+            const image = document.createElement('img');
+            image.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1200`;
+            image.alt = `${data.title ?? ''} — preview`;
+            image.loading = 'lazy';
+            frame.append(image);
+            if (openLink !== null) {
+              openLink.href = `https://drive.google.com/file/d/${encodeURIComponent(id)}/preview`;
+              openLink.target = '_blank';
+              openLink.rel = 'noopener';
+              openLink.textContent = driveLabel;
+            }
+          } else if (data.documentType === 'pdf') {
+            const object = document.createElement('object');
+            object.data = data.document;
+            object.type = 'application/pdf';
+            object.setAttribute('aria-label', `${data.title ?? ''} — preview`);
+            const fallback = document.createElement('a');
+            fallback.href = data.document;
+            fallback.className = 'link';
+            fallback.textContent = openLabel;
+            object.append(fallback);
+            frame.append(object);
+          } else {
+            const image = document.createElement('img');
+            image.src = data.document;
+            image.alt = `${data.title ?? ''} — preview`;
+            image.loading = 'lazy';
+            frame.append(image);
+          }
+        }
+      }
+
+      if (openLink !== null && data.document != null && data.documentType !== 'drive') {
+        openLink.href = data.document;
+      }
+
+      if (!dialog.open) dialog.showModal();
+      dialog.querySelector<HTMLElement>('[data-dialog-close]')?.focus();
+    });
+
+    dialog.querySelector<HTMLElement>('[data-dialog-close]')?.addEventListener('click', () => {
+      closeDialog();
+    });
+
+    dialog.addEventListener('cancel', (event) => {
+      /* Escape would close the dialog before the exit animation runs. */
+      event.preventDefault();
+      closeDialog();
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) closeDialog();
+    });
+
+  }
+
+  document.addEventListener('astro:page-load', bind);
+</script>
