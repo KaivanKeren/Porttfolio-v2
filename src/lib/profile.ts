@@ -15,7 +15,7 @@ export const profile = {
   email: 'x.iml.7122@gmail.com',
   domain: 'ismail-dev.my.id',
   timezone: 'Asia/Jakarta',
-  availability: 'Contract, full-time',
+  // availability: 'Open to work',
   response: 'Within one working day',
 } as const;
 

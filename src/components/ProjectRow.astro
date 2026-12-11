@@ -80,7 +80,7 @@ const RowTag = openDialog ? 'button' : 'a';
       }
     : { href })}
   class="group block w-full py-s5 text-left"
-  class:list={openDialog && 'row-button'}
+  class:list={openDialog ? ['row-button'] : []}
 >
   <div class="flex items-baseline gap-s4">
     <span

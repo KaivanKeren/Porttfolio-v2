@@ -69,6 +69,9 @@
        right for prose, but the experience and education rows now span the
        wide tier and their single-line summaries need a longer line. */
     --prose-wide: 68ch;
+    /* The CV is a document, not a page of the sheet: a plain sans face reads
+       better in a parser and matches the résumé the reader prints. */
+    --font-cv: Arial, Helvetica, 'Helvetica Neue', sans-serif;
     --tick-size: 11px;          /* §4 registration tick arm */
     --tick-inset: 18px;         /* §4 registration tick inset */
     --tick-opacity: 0.5;        /* §4 "accent at 50% opacity" */

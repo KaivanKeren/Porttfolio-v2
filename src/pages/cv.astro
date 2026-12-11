@@ -1,15 +1,13 @@
 ---
 /**
- * /cv — a one-page record built to be parsed first, then read.
+ * /cv — a résumé built to be parsed first, then read.
  *
- * ATS order and vocabulary: the name is the H1, contact details are plain text,
- * then Summary → Skills → Experience → Projects → Education → Awards →
- * Certifications. Section headings are the standard English ones an ATS looks
- * for; the web sheet is bilingual, but an exported PDF is always English.
+ * Layout follows a conventional one-column ATS sheet: left-aligned header,
+ * ruled section labels, role/date pairs, and plain-text contact details. The
+ * web sheet is bilingual; the printed file is always English.
  *
- * The layout is deliberately compact: a centred header, ruled section labels,
- * and entries with the date on the right. The print stylesheet flattens it to
- * A4 paper at a small point size so the whole record fits on one page.
+ * Links are styled for the screen only. In print they become plain dark-gold
+ * text with no underline or hover, so a parser sees a title, not a control.
  */
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
@@ -33,16 +31,19 @@ const recognition = (await getCollection('recognition')).sort(
   (a, b) => a.data.order - b.data.order,
 );
 
+/* The register splits the way a résumé does: competition results are honours,
+   learning programs are training. Both come from the same source of facts. */
+const honors = recognition.filter((entry) => entry.data.kind !== 'Certificate');
+const trainings = recognition.filter((entry) => entry.data.kind === 'Certificate');
+
 const qualifications = credentials
   .filter((entry) => entry.data.kind !== 'course')
   .sort((a, b) => b.data.issued.valueOf() - a.data.issued.valueOf());
 
 const links = activeLinks();
 
-/* Default file name for Save as PDF: "Full_Name_CV". No em dash, no spaces. */
 const pdfName = `${profile.name.trim().replace(/\s+/g, '_')}_CV`;
 
-/* ATS reads "July 2025 – Present", not "Jul 2025 – now". */
 const MONTHS: Record<string, string> = {
   Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April',
   May: 'May', Jun: 'June', Jul: 'July', Aug: 'August',
@@ -53,24 +54,15 @@ const period = (value: string): string =>
     .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, (m) => MONTHS[m] ?? m)
     .replace(/\bnow\b|\bpresent\b/gi, 'Present');
 
-/* One paragraph of prose per role is a wall to a parser. Sentences become
-   bullets; the last line always names the technologies. Abbreviations such as
-   "e.g." or "Inc." must not end a bullet early. */
-const bullets = (summary: string): string[] =>
-  summary
-    .split(/(?<=[.!?])(?<!\b(?:e\.g|i\.e|vs|etc|approx|Inc|Ltd|Dr|Mr|Ms)\.)\s+(?=[A-Z])/)
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
-
 const skills = [
   {
-    label: 'Languages and frameworks',
+    label: 'Languages & Frameworks',
     key: 'cv.skills-languages',
-    items: ['TypeScript', 'Go', 'Python', 'PHP', 'React', 'ASP.NET', 'Vue', 'Tailwind CSS', 'Bootstrap', 'JavaScript'],
+    items: ['TypeScript', 'Go', 'Python', 'PHP', 'Laravel', 'React', 'ASP.NET', 'Tailwind CSS', 'JavaScript'],
   },
-  { label: 'Data', key: 'cv.skills-data', items: ['PostgreSQL', 'MariaDB', 'MySQL', 'MongoDB'] },
+  { label: 'Databases', key: 'cv.skills-data', items: ['PostgreSQL', 'MariaDB', 'MySQL', 'MongoDB'] },
   {
-    label: 'Infrastructure and tools',
+    label: 'Infrastructure & Tools',
     key: 'cv.skills-infra',
     items: ['Docker Compose', 'Nginx', 'Debian', 'Ubuntu', 'Git', 'GitHub Actions', 'Cloudflare'],
   },
@@ -79,11 +71,9 @@ const skills = [
 
 <Base
   title={`${profile.name} — CV`}
-  description={`Curriculum vitae of ${profile.name}, ${profile.role}. Experience, projects, skills and education in a single page that prints to A4.`}
+  description={`Curriculum vitae of ${profile.name}, ${profile.role}. Experience, projects, skills and education in a single document that prints to A4.`}
 >
-  <div class="cv mt-s8 mb-s10">
-    <!-- Screen chrome. It forces English for the print snapshot and restores
-         the reader's language afterwards. -->
+  <div class="cv mt-s9 mb-s10">
     <div class="download-row">
       <button
         type="button"
@@ -112,7 +102,7 @@ const skills = [
           <>
             <span aria-hidden="true"> | </span>
             <a href={entry.href} rel="me noopener" class="link">
-              {entry.label}: {entry.href}
+              {(entry.href ?? '').replace(/^https?:\/\//, '').replace(/\/$/, '')}
             </a>
           </>
         ))}
@@ -123,9 +113,10 @@ const skills = [
       <h2 data-t="cv.summary">Professional Summary</h2>
       <p class="cv-prose" data-t="cv.summary-text">
         Software Engineer building and maintaining business software for small businesses and schools.
-        Works at both ends of a system: typed, accessible interfaces in TypeScript and Astro, Go and
-        Python services, and costing and balance rules enforced in PostgreSQL. Deploys on a single
-        server with Docker Compose and nginx, with restores that have actually been tested.
+        Works at both ends of a system: typed, accessible interfaces in TypeScript and React, backend services
+        in ASP.NET, Go, and Python, and costing and balance rules enforced in PostgreSQL. Deploying production
+        systems on single-server Linux setups with Docker Compose and Nginx, backed by tested restore
+        procedures.
       </p>
     </section>
 
@@ -147,23 +138,19 @@ const skills = [
         {experience.map((entry) => (
           <li class="entry">
             <div class="entry-head">
-              <h3>{entry.data.role}</h3>
+              <h3>
+                <strong>{entry.data.role}</strong> — {entry.data.organisation} ({entry.data.kind})
+              </h3>
               <span class="entry-date">{period(entry.data.period)}</span>
             </div>
-            <p class="cv-meta">{entry.data.organisation} · {entry.data.kind}</p>
-            <ul class="cv-bullets" data-lang-only="en">
-              {bullets(entry.data.summary).map((line) => <li>{line}</li>)}
-              {entry.data.stack && entry.data.stack.length > 0 && (
-                <li><span data-t="cv.technologies">Technologies</span>: {entry.data.stack.join(', ')}</li>
-              )}
-            </ul>
-            {experienceText[entry.id] && (
-              <ul class="cv-bullets" data-lang-only="id">
-                {bullets(experienceText[entry.id]).map((line) => <li>{line}</li>)}
-                {entry.data.stack && entry.data.stack.length > 0 && (
-                  <li><span data-t="cv.technologies">Technologies</span>: {entry.data.stack.join(', ')}</li>
-                )}
-              </ul>
+            <p class="cv-bullet">
+              <span data-lang-only="en">{entry.data.summary}</span>
+              {experienceText[entry.id] && <span data-lang-only="id">{experienceText[entry.id]}</span>}
+            </p>
+            {entry.data.stack && entry.data.stack.length > 0 && (
+              <p class="cv-meta">
+                <strong data-t="cv.technologies">Technologies</strong>: {entry.data.stack.join(', ')}
+              </p>
             )}
           </li>
         ))}
@@ -184,19 +171,11 @@ const skills = [
             <p class="cv-bullet">
               <span data-lang-only="en">{project.data.tagline}</span>
               {projectText[project.id] && <span data-lang-only="id">{projectText[project.id].tagline}</span>}
+              {' '}<strong data-t="cv.technologies">Technologies</strong>: {project.data.stack.join(', ')}
             </p>
-            <p class="cv-meta">
-              <span data-t="cv.technologies">Technologies</span>: {project.data.stack.join(', ')}
-            </p>
-            {/* Print only: the address on its own line keeps the title clean. */}
-            <p class="cv-print-url">{profile.domain}/work/{project.id}</p>
           </li>
         ))}
       </ul>
-      <p class="cv-note">
-        <span data-t="cv.selected-projects-note">Selected projects. The full list is at </span>
-        <a href="/work" class="link" data-t="work.title">work</a>.
-      </p>
     </section>
 
     {education.length > 0 && (
@@ -206,19 +185,26 @@ const skills = [
           {education.map((entry) => (
             <li class="entry">
               <div class="entry-head">
-                <h3>{entry.data.program}</h3>
+                <h3>
+                  <strong>
+                    <span data-lang-only="en">{entry.data.program}</span>
+                    <span data-lang-only="id">{educationText[entry.id]?.program}</span>
+                    {entry.data.status === 'in progress' && (
+                      <>
+                        <span data-lang-only="en"> (in progress)</span>
+                        <span data-lang-only="id"> (sedang berlangsung)</span>
+                      </>
+                    )}
+                  </strong>
+                  {' — '}{entry.data.institution}, {profile.country}
+                </h3>
                 <span class="entry-date">{period(entry.data.period)}</span>
               </div>
-              <p class="cv-meta">
-                {entry.data.institution}, {profile.country}
-                {entry.data.status === 'in progress' && (
-                  <> · <span data-t="cv.in-progress">in progress</span></>
-                )}
-              </p>
               {entry.data.focus && (
                 <p class="cv-bullet">
-                  <span data-lang-only="en">{entry.data.focus}</span>
-                  <span data-lang-only="id">{educationText[entry.id]?.focus}</span>
+                  <strong data-t="cv.focus-label">Focus</strong>:
+                  <span data-lang-only="en"> {entry.data.focus}</span>
+                  <span data-lang-only="id"> {educationText[entry.id]?.focus}</span>
                 </p>
               )}
             </li>
@@ -227,25 +213,44 @@ const skills = [
       </section>
     )}
 
-    {recognition.length > 0 && (
+    {honors.length > 0 && (
       <section class="cv-section">
-        <h2 data-t="cv.recognition">Awards</h2>
-        <ul class="entries awards">
-          {recognition.map((entry) => (
-            <li class="entry">
-              <div class="entry-head">
-                <h3>
+        <h2 data-t="cv.honors">Honors & Awards</h2>
+        <ul class="award-list">
+          {honors.map((entry) => (
+            <li class="award-row">
+              <span>
+                <strong>
                   <span data-lang-only="en">{entry.data.title}</span>
                   <span data-lang-only="id">{recognitionText[entry.id]?.title}</span>
-                </h3>
-                <span class="entry-date">{entry.data.year}</span>
-              </div>
-              <p class="cv-bullet">
-                <span data-lang-only="en">{entry.data.issuer} — {entry.data.detail}</span>
-                <span data-lang-only="id">
-                  {recognitionText[entry.id]?.issuer} — {recognitionText[entry.id]?.detail}
-                </span>
-              </p>
+                </strong>
+                {' — '}
+                <span data-lang-only="en">{entry.data.issuer}</span>
+                <span data-lang-only="id">{recognitionText[entry.id]?.issuer}</span>
+              </span>
+              <span class="award-year">{entry.data.year}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {trainings.length > 0 && (
+      <section class="cv-section">
+        <h2 data-t="cv.training">Certifications & Training</h2>
+        <ul class="award-list">
+          {trainings.map((entry) => (
+            <li class="award-row">
+              <span>
+                <strong>
+                  <span data-lang-only="en">{entry.data.title}</span>
+                  <span data-lang-only="id">{recognitionText[entry.id]?.title}</span>
+                </strong>
+                {' — '}
+                <span data-lang-only="en">{entry.data.issuer}</span>
+                <span data-lang-only="id">{recognitionText[entry.id]?.issuer}</span>
+              </span>
+              <span class="award-year">{entry.data.year}</span>
             </li>
           ))}
         </ul>
@@ -255,40 +260,33 @@ const skills = [
     {qualifications.length > 0 && (
       <section class="cv-section">
         <h2 data-t="cv.certs">Certifications</h2>
-        <ul class="entries">
+        <ul class="award-list">
           {qualifications.map((entry) => (
-            <li class="entry">
-              <div class="entry-head">
-                <h3>
-                  {entry.data.title}
-                  {entry.data.result && <span> — {entry.data.result}</span>}
-                </h3>
-                <span class="entry-date">{entry.data.issued.getUTCFullYear()}</span>
-              </div>
-              <p class="cv-meta">
-                {entry.data.issuer}
-                {entry.data.verifyUrl ? (
-                  <a href={entry.data.verifyUrl} rel="nofollow noopener" class="link">
-                    {' '}· {entry.data.credentialId ?? 'Verify'}
-                  </a>
-                ) : (
-                  entry.data.credentialId && ` · ID ${entry.data.credentialId}`
-                )}
-              </p>
-              {entry.data.note && <p class="cv-bullet">{entry.data.note}</p>}
+            <li class="award-row">
+              <span>
+                <strong>{entry.data.title}</strong> — {entry.data.issuer}
+                {entry.data.result && ` — ${entry.data.result}`}
+              </span>
+              <span class="award-year">{entry.data.issued.getUTCFullYear()}</span>
             </li>
           ))}
         </ul>
       </section>
     )}
+
+    <div class="cv-page-footer" aria-hidden="true">
+      <span>{profile.name} — {profile.role}</span>
+      <span data-lang-only="en">Page 1 of 1</span>
+      <span data-lang-only="id">Halaman 1 dari 1</span>
+    </div>
   </div>
 </Base>
 
 <style>
-  /* Web: a compact professional sheet. The DOM order is the ATS reading
-     order — nothing is generated into a heading except the trailing rule. */
+  /* A document face, not the sheet's editorial serif/mono pair. */
   .cv {
-    max-width: var(--container-wide);
+    max-width: 920px;
+    font-family: var(--font-cv);
   }
 
   .download-row {
@@ -296,57 +294,53 @@ const skills = [
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-s3);
-    margin-bottom: var(--spacing-s6);
+    margin-bottom: var(--spacing-s7);
   }
 
   .cv-header {
-    text-align: center;
     border-bottom: var(--rule-base);
     padding-bottom: var(--spacing-s4);
   }
 
   .cv-header h1 {
-    font-family: var(--font-mono);
-    font-size: var(--text-title);
-    letter-spacing: var(--text-title--letter-spacing);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
   .cv-role {
     margin-top: var(--spacing-s1);
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    color: var(--tx-2);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
   }
 
   .cv-contact {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--spacing-s2);
+    gap: var(--spacing-s1);
     margin-top: var(--spacing-s3);
-    font-size: var(--text-small);
-    color: var(--tx-2);
+    font-size: 13px;
+    line-height: 1.4;
     overflow-wrap: anywhere;
   }
 
   .cv-contact a {
-    color: inherit;
+    color: var(--accent);
   }
 
   .cv-section {
-    margin-top: var(--spacing-s6);
+    margin-top: var(--spacing-s7);
   }
 
   .cv-section > h2 {
     display: flex;
     align-items: center;
     gap: var(--spacing-s3);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    font-weight: var(--font-weight-medium);
-    letter-spacing: var(--text-micro--letter-spacing);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--tx-1);
   }
 
   .cv-section > h2::after {
@@ -355,39 +349,37 @@ const skills = [
     border-top: var(--rule-hair);
   }
 
-  .cv-prose {
+  .cv-prose,
+  .cv-bullet,
+  .cv-meta {
     margin-top: var(--spacing-s2);
-    max-width: var(--container-prose-measure);
+    font-size: 15px;
+    line-height: 1.35;
   }
 
   .skills {
-    margin-top: var(--spacing-s2);
+    margin-top: var(--spacing-s3);
   }
 
   .skill-row {
     display: grid;
-    grid-template-columns: var(--spacing-s10) minmax(0, 1fr);
-    gap: var(--spacing-s3);
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: var(--spacing-s4);
     padding-block: var(--spacing-s1);
+    font-size: 15px;
   }
 
   .skill-row dt {
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    color: var(--tx-3);
-  }
-
-  .skill-row dd {
-    font-size: var(--text-small);
+    font-weight: 700;
   }
 
   .entries {
-    margin-top: var(--spacing-s2);
+    margin-top: var(--spacing-s3);
   }
 
   .entry {
-    border-top: var(--rule-hair);
     padding-block: var(--spacing-s3);
+    break-inside: avoid;
   }
 
   .entry-head {
@@ -399,61 +391,74 @@ const skills = [
   }
 
   .entry-head h3 {
-    font-family: var(--font-mono);
-    font-size: var(--text-data);
+    font-size: 15px;
+    line-height: 1.3;
   }
 
   .entry-date {
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--text-micro--letter-spacing);
-    color: var(--tx-3);
+    font-size: 13px;
+    color: var(--tx-2);
     white-space: nowrap;
   }
 
-  .cv-meta {
-    margin-top: var(--spacing-s1);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--text-micro--letter-spacing);
-    text-transform: uppercase;
-    color: var(--tx-3);
+  .cv-meta strong {
+    font-weight: 700;
   }
 
-  .cv-bullets,
-  .cv-bullet,
-  .cv-note {
-    margin-top: var(--spacing-s1);
-    font-size: var(--text-small);
-  }
-
-  .cv-bullets {
+  .award-list {
+    margin-top: var(--spacing-s3);
     list-style: disc;
     padding-left: var(--spacing-s5);
+    font-size: 15px;
+    line-height: 1.4;
   }
 
-  .cv-bullets li {
-    margin-top: var(--spacing-s1);
+  .award-list li {
+    margin-bottom: var(--spacing-s2);
   }
 
-  .cv-print-url {
+  .award-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-s4);
+  }
+
+  .award-year {
+    color: var(--tx-2);
+    white-space: nowrap;
+  }
+
+  /* The page footer is a paper instrument, not screen content. */
+  .cv-page-footer {
     display: none;
+  }
+
+  .cv .link {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .cv .link:hover,
+  .cv .link:focus-visible {
+    text-decoration: underline;
   }
 
   @media (max-width: 819px) {
     .skill-row {
       grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-s1);
     }
   }
 
-  /* ── Print / PDF ───────────────────────────────────────────────────────
-     A4, paper palette from the global sheet, and no screen chrome. Type is
-     plain text for the parser: no tracking, no uppercase transform, no
-     ligatures. The whole record is sized to fit one page. */
+  /* ── Print ──────────────────────────────────────────────────────────────
+     A4, paper palette from the global sheet. Two pages at a readable 10pt,
+     with the same order and wording as the web sheet. Links are plain text:
+     no underline, no hover, no generated URL after the title. */
   @media print {
     @page {
       size: A4;
-      margin: 11mm;
+      margin: 10mm;
     }
 
     .download-row {
@@ -462,9 +467,8 @@ const skills = [
 
     .cv {
       max-width: none !important;
-      /* The web sheet carries mt-s8 / mb-s10; on paper that trailing 96px
-         margin is enough to emit an otherwise empty second page. */
       margin: 0 !important;
+      padding-bottom: 14pt;
       font-size: 9.5pt;
       line-height: 1.18;
     }
@@ -472,106 +476,107 @@ const skills = [
     .cv,
     .cv * {
       letter-spacing: normal !important;
-      text-transform: none !important;
       font-variant-ligatures: none;
       font-feature-settings: 'liga' 0, 'clig' 0, 'calt' 0;
     }
 
     .cv-header {
-      padding-bottom: 3pt;
+      padding-bottom: 6pt;
     }
 
     .cv-header h1 {
-      font-size: 18pt;
+      font-size: 20pt;
     }
 
     .cv-role {
-      font-size: 9pt;
-      margin-top: 0;
+      font-size: 10pt;
     }
 
     .cv-contact {
-      font-size: 9pt;
-      gap: 4pt;
+      font-size: 8.5pt;
+      gap: 3pt;
       margin-top: 3pt;
     }
 
     .cv-section {
-      margin-top: 5pt;
+      margin-top: 6pt;
       break-inside: auto;
     }
 
     .cv-section > h2 {
-      font-size: 9pt;
-      gap: 5pt;
-      margin-bottom: 3pt;
+      font-size: 10pt;
+      margin-bottom: 4pt;
+      text-transform: uppercase !important;
       break-after: avoid;
     }
 
     .cv-prose,
     .cv-bullet,
-    .cv-bullets,
-    .cv-note,
-    .skill-row dd {
-      font-size: 9pt;
+    .cv-meta,
+    .skill-row,
+    .award-list {
+      font-size: 9.5pt;
       max-width: none !important;
     }
 
     .skill-row {
-      /* A label column wide enough to keep "Languages and frameworks" on
-         one line — two wrapped labels cost the second printed page. */
-      grid-template-columns: 110pt minmax(0, 1fr);
+      grid-template-columns: 140pt minmax(0, 1fr);
       padding-block: 0;
     }
 
-    .skill-row dt {
-      font-size: 8pt;
-    }
-
     .entry {
-      padding-block: 1.5pt;
-      break-inside: avoid;
+      padding-block: 2pt;
     }
 
     .entry-head h3 {
-      min-width: 0;
-      overflow-wrap: anywhere;
+      font-size: 9.5pt;
     }
 
-    .entry-date {
-      /* The date must never be clipped by the right page edge. */
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-
-    .entry-head h3,
-    .cv-meta,
     .entry-date {
       font-size: 8.5pt;
     }
 
-    .cv-bullets {
-      padding-left: 14pt;
+    .award-list {
+      padding-left: 16pt;
     }
 
-    /* Project addresses already live in the web links and the contact line;
-       on paper they glue themselves to the stack row and cost four lines. */
-    .cv-print-url {
+    .award-list li {
+      margin-bottom: 2pt;
+    }
+
+    /* Screen-only affordance: on paper a project title is plain text. A gold
+       colour would paint it in a separate group and PDF extraction would emit
+       all titles after the rest of the page, breaking the ATS reading order. */
+    .cv .link,
+    .cv .link:hover,
+    .cv .link:focus-visible {
+      /* `.link` is position:relative for its underline. On paper that stacking
+         context makes PDF extraction emit linked titles at the end of the
+         page; remove it along with the hover affordance. */
+      position: static !important;
+      color: inherit !important;
+      text-decoration: none !important;
+    }
+
+    .cv .link::after,
+    .cv .link:hover::after,
+    .cv .link:focus-visible::after {
+      content: none !important;
       display: none !important;
     }
 
-    /* `.link` is position:relative with an ::after underline. Even with an
-       empty `content`, that stacking context makes PDF extraction emit linked
-       headings after the rest of the page. */
-    .cv .link {
-      position: static !important;
-    }
-
-    /* Contact addresses are already printed as text; internal links need no
-       URL in parentheses, and project addresses have their own line. */
-    .cv-contact a::after,
-    .cv a[href^='/']::after {
-      content: none !important;
+    /* Paper-only page furniture: the running footer, not the site footer. */
+    .cv-page-footer {
+      display: flex;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      justify-content: space-between;
+      border-top: var(--rule-hair);
+      padding-top: 4pt;
+      font-size: 8pt;
+      color: var(--tx-2);
     }
 
     a {
@@ -583,52 +588,30 @@ const skills = [
 
 <script>
   /**
-   * Export to PDF. The printed file must be the ATS language, whatever the
-   * reader chose on screen: save the choice, switch to English via the same
-   * `sheet:lang` event the toggle uses, print, and restore on `afterprint`.
-   * Listeners live on `window` and are registered once (module scripts run
-   * once), so `beforeprint` also covers Ctrl/Cmd+P and the browser menu.
+   * Export to PDF. The printed sheet uses whatever language the reader chose
+   * on the web page — English or Indonesian. No language swap happens here:
+   * `data-lang` and `data-lang-only` are already painted before `beforeprint`.
+   * The only thing this script changes is the document title, which browsers
+   * use for the PDF filename and its title metadata.
    */
-  type Saved = { lang: string | null; title: string };
+  type Saved = { title: string };
   let saved: Saved | null = null;
 
   const cvButton = (): HTMLButtonElement | null =>
     document.querySelector<HTMLButtonElement>('[data-cv-print]');
 
-  const announceLang = (): void => {
-    document.dispatchEvent(new Event('sheet:lang'));
-  };
-
   const prepare = (): void => {
     const button = cvButton();
     if (saved !== null || button === null) return;
 
-    let lang: string | null = null;
-    try {
-      lang = localStorage.getItem('lang');
-      localStorage.setItem('lang', 'en');
-    } catch {
-      /* Private mode — nothing can be stored, so nothing will be restored. */
-    }
-
-    saved = { lang, title: document.title };
+    saved = { title: document.title };
     document.title = button.dataset.cvFilename ?? 'CV';
-    announceLang();
   };
 
   const restore = (): void => {
     if (saved === null) return;
-    const { lang, title } = saved;
+    document.title = saved.title;
     saved = null;
-
-    document.title = title;
-    try {
-      if (lang === null) localStorage.removeItem('lang');
-      else localStorage.setItem('lang', lang);
-    } catch {
-      /* Nothing was stored, so nothing to undo. */
-    }
-    announceLang();
   };
 
   window.addEventListener('beforeprint', prepare);
@@ -639,8 +622,6 @@ const skills = [
     if (!(target instanceof Element) || target.closest('[data-cv-print]') === null) return;
 
     prepare();
-    /* Two frames: let the language swap reach the screen before the browser
-       takes its print snapshot, otherwise the PDF can mix both languages. */
     requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
   });
 </script>
