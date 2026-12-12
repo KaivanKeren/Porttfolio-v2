@@ -1,13 +1,4 @@
 ---
-/**
- * /work — case studies, then everything else.
- *
- * The year grouping was removed in the content refactor: ProjectRow already
- * prints the year on every row, so a year marker in the left margin repeated
- * it in a second place and broke one list into four short ones.
- *
- * No filters and no tag UI. A person with a dozen projects does not need search.
- */
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProjectRow from '../../components/content/ProjectRow.astro';
@@ -20,7 +11,6 @@ const projects = (await getCollection('projects')).sort(
 
 const register = (await getCollection('register')).sort((a, b) => b.data.year - a.data.year);
 ---
-
 <Base
   title="Work — Ismail"
   description="Systems built for small businesses and schools that had to keep running on one server without an operations team — each project with a screenshot, an explanation and the stack."

@@ -1,10 +1,4 @@
-/**
- * Read a CSS duration token as milliseconds.
- *
- * The CSS minifier rewrites `2400ms` to `2.4s` in the build, so a bare
- * parseFloat would return 2.4 and a confirmation would reset after two and a
- * half MILLISECONDS. The unit is therefore part of the parse, not optional.
- */
+/** The minifier rewrites `2400ms` to `2.4s`, so the unit must be parsed. */
 export function readCssMs(token: string, fallback: number): number {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
   const value = Number.parseFloat(raw);

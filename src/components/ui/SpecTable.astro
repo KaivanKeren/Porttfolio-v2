@@ -1,24 +1,9 @@
 ---
-/**
- * Key/value block at the top of a case study — docs/DESIGN.md §7.
- * This is the element that makes a case study read as documentation rather
- * than a blog post.
- *
- * REVISION-04, motion catalogue row 25. The rows are dense and the gap between
- * a key and its value is wide, which is exactly where an eye loses its line.
- * On hover or focus-within a row takes a 2px key-dim mark in the left margin
- * and its key label lifts one step of contrast.
- *
- * Three things make that an affordance rather than decoration: it tracks the
- * pointer to a specific row, it is paired with :focus-within so a keyboard
- * reader on the Repo link sees the same thing, and the mark hangs in the margin
- * rather than in the flow, so nothing moves.
- */
 export interface SpecRow {
   key: string;
   value: string;
   href?: string;
-  /** Optional translation key for the key label. */
+
   t?: string;
 }
 
@@ -28,7 +13,6 @@ interface Props {
 
 const { rows }: Props = Astro.props;
 ---
-
 <dl class="max-w-col">
   {
     rows.map((row) => (
@@ -54,9 +38,6 @@ const { rows }: Props = Astro.props;
     position: relative;
   }
 
-  /* Hangs in the margin, so the row cannot shift when it appears. Scales from
-     the centre rather than fading: a mark that grows reads as a pointer, and a
-     mark that fades reads as a hover colour. */
   .mark {
     position: absolute;
     left: calc(var(--row-mark-inset) * -1);
@@ -73,8 +54,6 @@ const { rows }: Props = Astro.props;
     transform: scaleY(1);
   }
 
-  /* One step of contrast, not two: the key is a label and must not start
-     competing with the value it labels. */
   .key {
     transition: color var(--d-fast) var(--ease-out);
   }

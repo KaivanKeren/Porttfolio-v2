@@ -1,8 +1,4 @@
 ---
-/**
- * /404 — the title block, one sentence and one link home. Nothing else.
- * A 404 that tries to be funny wastes the one screen it gets.
- */
 import Base from '../layouts/Base.astro';
 import TitleBlock from '../components/ui/TitleBlock.astro';
 import { profile } from '../lib/data/profile.ts';
@@ -14,7 +10,6 @@ const cells = [
   { label: 'Action', value: 'Return to index', t: '404.action' },
 ];
 ---
-
 <Base title="Page not found — Ismail" description="That page does not exist on this site.">
   <div class="mt-s10 mb-s10 max-w-col">
     <p class="font-mono text-micro uppercase text-tx-3" data-t="404.error">Error 404</p>

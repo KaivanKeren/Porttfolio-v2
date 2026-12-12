@@ -1,11 +1,4 @@
 ---
-/**
- * Base plus the drawing chrome for a page that is one sheet of prose under a
- * heading: an optional back link, title, lede, and a mono spec strip.
- *
- * Used by the /recognition register, and available to any future long-form
- * route that wants a heading, lede and spec strip without rebuilding them.
- */
 import Base from './Base.astro';
 
 export interface SheetSpec {
@@ -16,7 +9,7 @@ export interface SheetSpec {
 export interface SheetBack {
   href: string;
   label: string;
-  /** Optional dictionary key — the language script resolves it at runtime. */
+
   t?: string;
 }
 
@@ -24,7 +17,7 @@ interface Props {
   title: string;
   description: string;
   heading: string;
-  /** Dictionary keys for the two display lines, when the page is bilingual. */
+
   headingT?: string;
   ledeT?: string;
   lede?: string;
@@ -43,7 +36,6 @@ const {
   back,
 }: Props = Astro.props;
 ---
-
 <Base title={title} description={description} type="article">
   <article class="mt-s7">
     {
@@ -93,8 +85,6 @@ const {
 </Base>
 
 <style>
-  /* REVISION-01 B1 — the strip sits under the lede, so it separates within a
-     block rather than between sections: hairline, not the section weight. */
   .spec-strip {
     border-top: var(--rule-hair);
   }

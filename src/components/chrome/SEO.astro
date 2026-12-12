@@ -1,18 +1,11 @@
 ---
-/**
- * Per-route metadata — CLAUDE.md §6 requires every route to emit a unique
- * title, description, canonical URL and OG image.
- *
- * The OG image path is derived from the pathname by the same helper the
- * endpoint uses, so a page and its card cannot disagree (src/lib/build/og.ts).
- */
 import { ogKeyFor } from '../../lib/build/og.ts';
 import { og, site } from '../../lib/build/tokens.ts';
 
 interface Props {
   title: string;
   description: string;
-  /** 'article' for case studies and posts, 'website' for everything else. */
+
   type?: 'website' | 'article';
 }
 
@@ -22,7 +15,6 @@ const base = Astro.site ?? new URL('/', Astro.url);
 const canonical = new URL(Astro.url.pathname, base).href;
 const ogImage = new URL(`/og/${ogKeyFor(Astro.url.pathname)}.png`, base).href;
 ---
-
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
@@ -42,7 +34,3 @@ const ogImage = new URL(`/og/${ogKeyFor(Astro.url.pathname)}.png`, base).href;
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
-
-{/* No <link rel="alternate"> for a feed: the writing section is deferred and
-    rss.xml.ts is not built (REVISION-02 §4.4). Advertising a feed that 404s is
-    worse than advertising none. Restore both together when writing resumes. */}

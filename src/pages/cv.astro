@@ -1,14 +1,4 @@
 ---
-/**
- * /cv — a résumé built to be parsed first, then read.
- *
- * Layout follows a conventional one-column ATS sheet: left-aligned header,
- * ruled section labels, role/date pairs, and plain-text contact details. The
- * web sheet is bilingual; the printed file is always English.
- *
- * Links are styled for the screen only. In print they become plain dark-gold
- * text with no underline or hover, so a parser sees a title, not a control.
- */
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { profile, activeLinks } from '../lib/data/profile.ts';
@@ -31,8 +21,6 @@ const recognition = (await getCollection('recognition')).sort(
   (a, b) => a.data.order - b.data.order,
 );
 
-/* The register splits the way a résumé does: competition results are honours,
-   learning programs are training. Both come from the same source of facts. */
 const honors = recognition.filter((entry) => entry.data.kind !== 'Certificate');
 const trainings = recognition.filter((entry) => entry.data.kind === 'Certificate');
 
@@ -68,7 +56,6 @@ const skills = [
   },
 ];
 ---
-
 <Base
   title={`${profile.name} — CV`}
   description={`Curriculum vitae of ${profile.name}, ${profile.role}. Experience, projects, skills and education in a single document that prints to A4.`}
@@ -102,7 +89,7 @@ const skills = [
           <>
             <span aria-hidden="true"> | </span>
             <a href={entry.href} rel="me noopener" class="link">
-              {(entry.href ?? '').replace(/^https?:\/\//, '').replace(/\/$/, '')}
+              {(entry.href ?? '').replace(/^https?:\/\//, '').replace(/\/$/, '')}\
             </a>
           </>
         ))}
@@ -283,7 +270,6 @@ const skills = [
 </Base>
 
 <style>
-  /* A document face, not the sheet's editorial serif/mono pair. */
   .cv {
     max-width: 920px;
     font-family: var(--font-cv);
@@ -429,7 +415,6 @@ const skills = [
     white-space: nowrap;
   }
 
-  /* The page footer is a paper instrument, not screen content. */
   .cv-page-footer {
     display: none;
   }
@@ -451,10 +436,6 @@ const skills = [
     }
   }
 
-  /* ── Print ──────────────────────────────────────────────────────────────
-     A4, paper palette from the global sheet. Two pages at a readable 10pt,
-     with the same order and wording as the web sheet. Links are plain text:
-     no underline, no hover, no generated URL after the title. */
   @media print {
     @page {
       size: A4;
@@ -544,15 +525,9 @@ const skills = [
       margin-bottom: 2pt;
     }
 
-    /* Screen-only affordance: on paper a project title is plain text. A gold
-       colour would paint it in a separate group and PDF extraction would emit
-       all titles after the rest of the page, breaking the ATS reading order. */
     .cv .link,
     .cv .link:hover,
     .cv .link:focus-visible {
-      /* `.link` is position:relative for its underline. On paper that stacking
-         context makes PDF extraction emit linked titles at the end of the
-         page; remove it along with the hover affordance. */
       position: static !important;
       color: inherit !important;
       text-decoration: none !important;
@@ -565,7 +540,6 @@ const skills = [
       display: none !important;
     }
 
-    /* Paper-only page furniture: the running footer, not the site footer. */
     .cv-page-footer {
       display: flex;
       position: fixed;
@@ -587,13 +561,6 @@ const skills = [
 </style>
 
 <script>
-  /**
-   * Export to PDF. The printed sheet uses whatever language the reader chose
-   * on the web page — English or Indonesian. No language swap happens here:
-   * `data-lang` and `data-lang-only` are already painted before `beforeprint`.
-   * The only thing this script changes is the document title, which browsers
-   * use for the PDF filename and its title metadata.
-   */
   type Saved = { title: string };
   let saved: Saved | null = null;
 

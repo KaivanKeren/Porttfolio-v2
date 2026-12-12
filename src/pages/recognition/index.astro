@@ -1,9 +1,4 @@
 ---
-/**
- * The full recognition register. The front page shows at most three featured
- * entries and points here for the rest; every entry gets a row in the same
- * register, with a preview route when it actually has a document.
- */
 import { getCollection } from 'astro:content';
 import Sheet from '../../layouts/Sheet.astro';
 import ProjectRow from '../../components/content/ProjectRow.astro';
@@ -17,7 +12,6 @@ const entries = (await getCollection('recognition')).sort(
     a.data.order - b.data.order,
 );
 ---
-
 <Sheet
   title={`Recognition — ${profile.name}`}
   description="All recognition entries, with a document preview where one is available."

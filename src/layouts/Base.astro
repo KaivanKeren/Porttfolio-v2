@@ -1,14 +1,6 @@
 ---
-/**
- * The sheet. Every route renders through this layout.
- * docs/BUILD.md §3 — blocking theme script, SEO, skip link, registration
- * ticks, rail, slot, title-block footer, theme toggle.
- */
 import '../styles/global.css';
 
-/* Self-hosted fonts, docs/BUILD.md §2. IBM Plex Mono has no variable release,
-   so the three weights DESIGN.md §3 uses are three static latin files.
-   Newsreader ships variable with both the opsz and wght axes. */
 import '@fontsource-variable/newsreader/standard.css';
 import '@fontsource-variable/newsreader/standard-italic.css';
 import '@fontsource/ibm-plex-mono/latin-300.css';
@@ -27,70 +19,34 @@ import { profile, activeLinks } from '../lib/data/profile.ts';
 interface Props {
   title: string;
   description: string;
-  /** 'article' for case studies and posts; see SEO.astro. */
+
   type?: 'website' | 'article';
   sections?: RailSection[];
-  /** REVISION-03 §6.2 — the drafting grid is the home page's, not the site's. */
+
   grid?: boolean;
 }
 
 const { title, description, type = 'website', sections = [], grid = false }: Props = Astro.props;
 const isHome = Astro.url.pathname === '/';
 
-/* The footer's outbound links. Profiles with no URL set are filtered out, so
-   the row never carries a dead link. */
 const links = activeLinks();
 ---
-
 <!doctype html>
 <html lang="en" data-lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    {/* Kept in step with the resolved theme by the script below, so the
-        browser's own chrome — the mobile address bar, the tab strip — matches
-        the sheet instead of sitting in the OS default against it. It carries no
-        content until the script fills it from the computed --page, which is how
-        the palette stays declared exactly once in theme.css (CLAUDE.md §4).
-        It must precede the script that writes to it. */}
+    {/* Filled by the theme script from --page. */}
     <meta name="theme-color" />
     <link rel="icon" href="/icon.png" type="image/png" />
 
     <script is:inline>
-      /* Blocking and inline, before any paint — CLAUDE.md §6 requires no flash
-         of the wrong theme. The data-theme="dark" on <html> is the no-JS
-         default.
-
-         THIS SCRIPT OWNS THE THEME. It used to resolve the theme once, on a
-         full page load, and ThemeToggle.astro kept its own copy of the same
-         logic. That split is what broke, and it broke in the worst possible
-         way — silently, and only on the built site:
-
-           1. <ClientRouter /> copies the incoming document's <html> attributes
-              on every swap. Every page ships data-theme="dark", so ANY
-              client-side navigation threw away the reader's choice and
-              repainted the whole site dark. A reader on the light theme lost it
-              the moment they clicked a footer link, on every route, every time.
-           2. The toggle carries transition:persist, so the BUTTON survived that
-              swap with its old aria-pressed intact — leaving the control
-              announcing "light, pressed" while the sheet was dark.
-
-         `astro:after-swap` fires after the new DOM is in place and before it is
-         painted, which is the only hook that can undo (1) without a flash.
-
-         The other three bindings are what "owns the theme" has to mean:
-         `astro:page-load` re-syncs the button and the meta once stylesheets are
-         parsed and --page actually resolves; `sheet:theme` is how the toggle
-         asks for a re-apply, so the flip logic exists in one place rather than
-         two; and the matchMedia listener follows the OS while the reader has
-         made no explicit choice, which is the whole point of not storing one. */
+      /* Owns the theme; re-applies after every view transition. */
       (function () {
         var root = document.documentElement;
         var query = window.matchMedia('(prefers-color-scheme: light)');
 
-        /* null means "no explicit choice", which is different from "dark" —
-           only a null lets the OS listener below do anything. */
         function stored() {
           try {
             var value = localStorage.getItem('theme');
@@ -104,9 +60,6 @@ const links = activeLinks();
           var theme = stored() || (query.matches ? 'light' : 'dark');
           root.setAttribute('data-theme', theme);
 
-          /* Both are absent on the blocking pass — <body> is not parsed yet and
-             the stylesheet may not be either — so both are guarded and both are
-             filled in on astro:page-load. */
           var toggle = document.querySelector('[data-theme-toggle]');
           if (toggle) toggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
 
@@ -119,8 +72,6 @@ const links = activeLinks();
 
         apply();
 
-        /* This script re-executes on every swap, so the listeners are bound
-           once for the session or each navigation would add another set. */
         if (!window.__sheetThemeBound) {
           window.__sheetThemeBound = true;
           document.addEventListener('astro:after-swap', apply);
@@ -134,12 +85,7 @@ const links = activeLinks();
     </script>
 
     <script is:inline>
-      /* Blocking and inline, before any paint — the language script.
-         Mirrors the theme script's pattern: reads localStorage, applies
-         the locale to <html>, syncs the toggle buttons, and translates
-         all [data-t] elements in the DOM.
-
-         The data-lang="en" on <html> is the no-JS default. */
+      /* Applies the locale to <html> and every [data-t] node after each swap. */
       (function () {
         var root = document.documentElement;
 
@@ -152,7 +98,6 @@ const links = activeLinks();
           }
         }
 
-        /* ── The dictionary. One key set, both locales in step. ──────── */
         var dict = {
           en: {
             'skip': 'Skip to content',
@@ -395,14 +340,12 @@ const links = activeLinks();
           root.setAttribute('data-lang', lang);
           root.setAttribute('lang', lang === 'id' ? 'id' : 'en');
 
-          /* Sync toggle buttons. */
           var btns = document.querySelectorAll('[data-lang]');
           btns.forEach(function (btn) {
             var match = btn.dataset.lang === lang;
             btn.setAttribute('aria-pressed', match ? 'true' : 'false');
           });
 
-          /* Translate every [data-t] element in the document. */
           var strings = dict[lang] || dict.en;
           document.querySelectorAll('[data-t]').forEach(function (el) {
             var key = el.getAttribute('data-t');
@@ -411,7 +354,6 @@ const links = activeLinks();
             }
           });
 
-          /* Translate title attributes via data-t-title. */
           document.querySelectorAll('[data-t-title]').forEach(function (el) {
             var key = el.getAttribute('data-t-title');
             if (key && key in strings) {
@@ -419,7 +361,6 @@ const links = activeLinks();
             }
           });
 
-          /* Translate aria-label attributes via data-t-aria. */
           document.querySelectorAll('[data-t-aria]').forEach(function (el) {
             var key = el.getAttribute('data-t-aria');
             if (key && key in strings) {
@@ -430,8 +371,6 @@ const links = activeLinks();
 
         applyLang();
 
-        /* Listeners are bound once for the session — same guard pattern
-           as the theme script. */
         if (!window.__sheetLangBound) {
           window.__sheetLangBound = true;
           document.addEventListener('astro:after-swap', applyLang);
@@ -447,14 +386,8 @@ const links = activeLinks();
   </head>
 
   <body class="flex min-h-svh flex-col bg-page font-serif text-body text-tx-1">
-    {/* REVISION-03 §6.2 — FIRST child of <body>, and it has to stay first.
-        Both texture layers are fixed at z-index 0; `main` and `footer` below
-        are position:relative with z-index auto, which puts them in the same
-        painting layer and lets tree order decide. Move this after them and the
-        grain lands on top of the type. */}
+    {/* First in <body>: the fixed texture layers must sit under the content. */}
     <Grain grid={grid} />
-    {/* CLAUDE.md §2.1 — the drift field rides with the drafting grid: both are
-        the home page's, not the site's, and both are masked to the header. */}
     {grid && <Drift />}
 
     <a
@@ -469,14 +402,6 @@ const links = activeLinks();
       <span></span><span></span><span></span><span></span>
     </div>
 
-    {/* The X half of the cursor readout. Its Y counterpart lives on the rail
-        (chrome/Rail.astro), and one rAF loop in src/lib/client/motion.ts drives both — see
-        the note there on why the sheet needs a scale on each axis rather than
-        one tick that follows the mouse.
-
-        Hidden below --breakpoint-rail so it never appears without the rail
-        tick it is one half of. transition:persist keeps the loop's element
-        across navigation, exactly as the rail tick does. */}
     <span
       class="cursor-rule hidden rail:block"
       data-cursor-rule
@@ -485,26 +410,7 @@ const links = activeLinks();
 
     <Rail sections={sections} />
 
-    {/* REVISION-06 — the note gutter is applied here, and it had never been
-        applied anywhere. --spacing-note-gutter has existed in @theme since
-        REVISION-01 A8 (rail + marginalia + gap = 204px) and no template ever
-        consumed it, so `main` kept the plain 64px rail padding at every width.
-
-        The consequence was that every marginalia note and every section number
-        on the site rendered at `left: -76px` — present in the DOM, correctly
-        styled, display:block, and clipped entirely off the left edge by
-        `.main { overflow-x: clip }`. Two components whose whole purpose is to
-        hang in a left gutter, on a sheet that had no left gutter to hang them
-        in. They have never once been visible.
-
-        Nothing overflows as a result: every wide element is `max-width`, which
-        caps rather than forces, and the exhibit block's first track is
-        minmax(0, 1fr). Measured at 1180 / 1280 / 1440 / 1600 — document
-        scrollWidth equals innerWidth at all four. */}
     <main id="main" tabindex="-1" class="main relative flex-1 px-s5 rail:pl-rail note:pl-note-gutter">
-      {/* Every route but the front page opens with a way back. The rail has one
-          too, but it is hidden below --breakpoint-rail, so the sheet itself has
-          to carry the control on a phone. */}
       {!isHome && (
         <a
           href="/"
@@ -542,10 +448,6 @@ const links = activeLinks();
       </div>
     </footer>
 
-    {/* REVISION-06 — fixed chrome, not footer content. It sat at the end of the
-        row above, where the footer's own padding landed it inside the
-        bottom-right registration tick. It is an instrument like the rail and
-        the corner ticks, and it now sits in the same layer as them. */}
     <ThemeToggle />
     <LangToggle />
 
@@ -557,41 +459,11 @@ const links = activeLinks();
 </html>
 
 <style>
-  /* No route may scroll sideways. The exhibits and diagrams are deliberately
-     wider than a phone and scroll inside their own frames, which is correct —
-     but a table's intrinsic width still leaks into the page's scrollable
-     overflow even when an ancestor clips it, and /work/sistor scrolled 71px at
-     390px because of the ledger exhibit.
-
-     `clip` rather than `hidden`: hidden would make <main> a scroll container,
-     which would break the sticky spec strip on every case study. `clip` clips
-     without creating one, so the strip keeps sticking to the viewport.
-
-     This is containment, not a cure. The frames still scroll their own content;
-     this only guarantees the document itself never does. */
+  /* Not `hidden`: that would break the sticky spec strip on case studies. */
   .main {
     overflow-x: clip;
   }
 
-  /* docs/DESIGN.md §4 — registration ticks: 11px corner marks at all four
-     corners, 18px inset, accent at 50% opacity.
-
-     ── REVISION-06, motion catalogue row 35 ────────────────────────────
-     The arms draw out of each corner once, after the header stack has
-     finished. This is one of the two rows in this revision that is NOT a
-     response to the reader, so it owes an argument:
-
-     The ticks are the frame of the sheet. A drawing is drawn and then framed,
-     never framed and then drawn, and on this page the frame was the only thing
-     that arrived already finished while the content it registers was still
-     coming in — which is precisely backwards. --tick-draw-delay is set past
-     the end of the header stagger for that reason.
-
-     It costs nothing beyond first paint: the element carries
-     transition:persist, so it survives navigation and the animation plays once
-     per session, not once per page. Width and height rather than a transform,
-     because a scaled 1px border renders as a grey smear at fractional
-     lengths — the same reason the drift field plots on whole pixels. */
   .ticks span {
     position: fixed;
     width: var(--tick-size);
@@ -602,8 +474,6 @@ const links = activeLinks();
     animation: tick-draw var(--tick-draw) var(--ease-out) var(--tick-draw-delay) both;
   }
 
-  /* `both` holds the opening frame through the delay and lands on the resting
-     values declared above, so the 11px and the 0.5 are still written once. */
   @keyframes tick-draw {
     from {
       width: 0;
@@ -612,14 +482,6 @@ const links = activeLinks();
     }
   }
 
-  /* ── The X scale of the cursor readout ───────────────────────────────
-     A hairline hanging from the top edge of the sheet, tracking the pointer's
-     X while the rail tick tracks its Y. Both lengthen over anything clickable,
-     so the pair reports position and target at once.
-
-     `top: 0` rather than an inset: it reads as a mark on the sheet's edge,
-     which is where a drawing carries its scale. z-10 puts it with the rail and
-     under the skip link. */
   .cursor-rule {
     position: fixed;
     top: 0;
@@ -631,16 +493,12 @@ const links = activeLinks();
     opacity: 0;
     pointer-events: none;
     will-change: transform;
-    /* Never `all`: the rAF loop writes `transform` every frame, and a
-       transition on it would fight the lerp and turn a tracking mark into a
-       lagging one. */
+
     transition:
       height var(--d-base) var(--ease-out),
       background-color var(--d-base) var(--ease-out);
   }
 
-  /* Hidden until the first mousemove primes it, so it never sits in the
-     top-left corner waiting. */
   .cursor-rule[data-live] {
     opacity: 1;
   }
@@ -649,18 +507,12 @@ const links = activeLinks();
     height: var(--cursor-w-active);
   }
 
-  /* The loop never starts under reduced motion, so the mark never gets
-     `data-live` and is already absent. This makes that explicit rather than
-     leaving it to an implementation detail in motion.ts. */
   @media (prefers-reduced-motion: reduce) {
     .cursor-rule {
       display: none;
     }
   }
 
-  /* Nothing may be left invisible: under reduced motion the global rule
-     collapses the duration to --d-instant, and `both` resolves to the final
-     frame — the ticks are simply there, which is the correct resting state. */
   .ticks span:nth-child(1) {
     top: var(--tick-inset);
     left: var(--tick-inset);

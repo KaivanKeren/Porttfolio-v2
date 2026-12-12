@@ -1,12 +1,4 @@
-/**
- * OG image renderer — docs/DESIGN.md §9.
- * Template mirrors the sheet: --page background, registration ticks, title in
- * IBM Plex Mono, a single 1px accent rule, domain bottom-left.
- * No screenshots, no photographs, no gradient.
- *
- * Colours come from src/lib/build/tokens.ts, the one sanctioned duplication of
- * theme.css — Satori runs outside the browser and cannot read CSS variables.
- */
+
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import satori from 'satori';
@@ -15,8 +7,6 @@ import { colour, og, site } from './tokens.ts';
 
 const require = createRequire(import.meta.url);
 
-/** Satori accepts ttf/otf/woff — never woff2, which is why the .woff files are
- *  read rather than the .woff2 ones Base.astro loads for the browser. */
 const fontFile = (file: string): Buffer =>
   readFileSync(require.resolve(`@fontsource/ibm-plex-mono/files/${file}`));
 
@@ -25,7 +15,6 @@ const fonts = [
   { name: 'IBM Plex Mono', data: fontFile('ibm-plex-mono-latin-400-normal.woff'), weight: 400 as const, style: 'normal' as const },
 ];
 
-/** A registration tick: two 1px arms meeting at one corner, accent at 50%. */
 const tick = (corner: 'tl' | 'tr' | 'bl' | 'br') => ({
   type: 'div',
   props: {
@@ -127,7 +116,6 @@ const template = (title: string, kicker?: string) => ({
   },
 });
 
-/** Render one card to PNG bytes. */
 export async function renderOg(title: string, kicker?: string): Promise<Buffer> {
   const svg = await satori(template(title, kicker) as never, {
     width: og.width,
@@ -140,10 +128,6 @@ export async function renderOg(title: string, kicker?: string): Promise<Buffer> 
   );
 }
 
-/**
- * Map a page pathname to its OG key. Kept next to the endpoint's route list so
- * SEO.astro and src/pages/og/[...route].ts cannot disagree.
- */
 export function ogKeyFor(pathname: string): string {
   const trimmed = pathname.replace(/^\/+|\/+$/g, '');
   return trimmed === '' ? 'index' : trimmed;

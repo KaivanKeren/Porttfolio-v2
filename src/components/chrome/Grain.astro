@@ -1,33 +1,10 @@
 ---
-/**
- * The texture layers — REVISION-03 §6.2.
- *
- * Two fixed full-viewport layers that sit above the page background and below
- * every piece of content. They are the reason the home page reads as a surface
- * rather than as a blank field, and with imagery ruled out they carry a large
- * share of the ten-second impression on their own.
- *
- * Paint order is the whole trick. Both layers are `position: fixed` with
- * `z-index: 0`, and this component is rendered as the FIRST child of <body>.
- * `main` and `footer` are `position: relative`, so they land in the same
- * painting layer and win on tree order. Move this component after them and the
- * texture lands on top of the type.
- *
- * Neither layer is ever animated except by catalogue row 24, which is the grid
- * mask contracting on scroll and is CSS scroll-driven, not a listener. Grain is
- * never animated at all: it costs compositing every frame for no communicative
- * gain, and it is an immediately recognisable tell.
- *
- * Both are removed outright under `prefers-contrast: more` and in print.
- */
 interface Props {
-  /** The drafting grid is the home page's, not the site's — REVISION-03 §6.2. */
   grid?: boolean;
 }
 
 const { grid = false }: Props = Astro.props;
 ---
-
 <span class="grain" aria-hidden="true"></span>
 {grid && <span class="grid-minor" aria-hidden="true" />}
 {grid && <span class="grid-field" aria-hidden="true" />}
@@ -42,24 +19,12 @@ const { grid = false }: Props = Astro.props;
     pointer-events: none;
   }
 
-  /* feTurbulence as a data URI, held in theme.css with the rest of the design
-     values. `overlay` keeps the noise reading as tooth in the surface rather
-     than as a grey film laid over it, which is what a plain composite gives. */
   .grain {
     opacity: var(--grain-opacity);
     background-image: var(--grain-image);
     mix-blend-mode: overlay;
   }
 
-  /* REVISION-03 §6.2 supersedes REVISION-01 B2 and extends the grid past the
-     header. The lines are a repeating-linear-gradient with hard stops — a 1px
-     rule and then nothing, so it is a hairline pattern rather than a blend, and
-     CLAUDE.md non-negotiable 1 still holds on colour.
-
-     The radial mask is the part that is not optional. The grid never sits
-     behind body copy at full strength: it is strongest at the top-left, where
-     the name is, and is gone before the first paragraph. Legibility outranks
-     texture, always. */
   .grid-field {
     opacity: var(--grid-opacity);
     background-image:
@@ -77,8 +42,7 @@ const { grid = false }: Props = Astro.props;
         transparent var(--hairline),
         transparent var(--grid-pitch)
       );
-    /* A mask reads the alpha channel, so the colour is arbitrary —
-       currentColor keeps a literal out of a file that is not theme.css. */
+
     mask-image: radial-gradient(
       circle at 0 0,
       currentColor 0,
@@ -89,13 +53,6 @@ const { grid = false }: Props = Astro.props;
     mask-size: var(--grid-reach) var(--grid-reach);
   }
 
-  /* The minor division. A drafting sheet carries a major and a minor scale in
-     one drawing: the 32px major grid above sets the columns, and this finer
-     subdivision quarters them — one line at --grid-minor-opacity against the
-     major grid at --grid-opacity, so the eye is led to the columns while the
-     field still gains the depth a real sheet has. It shares the major grid's
-     element-level mask so it fades and contracts with it and needs no branch
-     of its own under reduced motion or contrast. */
   .grid-minor {
     position: fixed;
     inset: 0;
@@ -127,19 +84,6 @@ const { grid = false }: Props = Astro.props;
     mask-size: var(--grid-reach) var(--grid-reach);
   }
 
-  /* Edge coordinate index. Real drafting vellum graduates its edges so any
-     point on the sheet can be quoted by column and row, and the hero is the one
-     place that index would actually be read. Short ticks along the top and left
-     edges at each major interval, in the registration vocabulary of the corner
-     marks in Base.astro — an index, not a frame.
-
-     Two layers, each clipped by background-size into a single band: a full
-     width, --grid-index-length tall strip along the top carrying a tick every
-     major column, and a full height, --grid-index-length wide strip down the
-     left carrying one every major row. Both are no-repeat, so only the edge
-     band is painted; repeating them would tile ticks across the whole hero. The
-     width of a tick is 2px rather than the hairline, because a 1px tick read at
-     a glance under the fade reads as noise, not as a graduation. */
   .grid-index {
     position: fixed;
     inset: 0;
@@ -160,10 +104,7 @@ const { grid = false }: Props = Astro.props;
         transparent 2px,
         transparent var(--grid-pitch)
       );
-    /* The first background is the top band (clipped tall), the second the left
-       band (clipped wide). Both sit at the origin — the shared corner is inside
-       the strongest part of the fade, so the two meet where texture is already
-       at its most legible. */
+
     background-size:
       100% var(--grid-index-length),
       var(--grid-index-length) 100%;
@@ -180,20 +121,12 @@ const { grid = false }: Props = Astro.props;
     opacity: var(--grid-index-opacity);
   }
 
-  /* Motion catalogue row 24. Scroll-driven, never a scroll listener: it is
-     CSS-only, runs off the main thread, costs zero JS, and degrades to the
-     static mask above where `scroll()` is unsupported. `scroll(root block)`
-     rather than the bare default, for the same reason row 17 uses it — the
-     layer is fixed, and which scrollport `nearest` resolves to for a fixed
-     element is not worth relying on. */
   @supports (animation-timeline: scroll()) {
     .grid-field,
     .grid-minor,
     .grid-index {
       animation: grid-contract linear both;
-      /* !important keeps the minifier from folding this longhand into the
-         `animation` shorthand as `scroll(root)`, which Chromium rejects and
-         which silently disables the scroll-driven contract in production. */
+
       animation-timeline: scroll(root block) !important;
       animation-range: 0 100vh;
     }
@@ -205,8 +138,6 @@ const { grid = false }: Props = Astro.props;
     }
   }
 
-  /* Scroll-driven animations ignore animation-duration, so the global
-     reduced-motion rule cannot reach row 24. It is switched off by name. */
   @media (prefers-reduced-motion: reduce) {
     .grid-field,
     .grid-minor,
@@ -215,8 +146,6 @@ const { grid = false }: Props = Astro.props;
     }
   }
 
-  /* REVISION-03 §6.8 — the layers are removed entirely, not merely reduced.
-     A reader who has asked for more contrast has asked for no texture. */
   @media (prefers-contrast: more) {
     .grain,
     .grid-field,
@@ -235,13 +164,6 @@ const { grid = false }: Props = Astro.props;
     }
   }
 
-  /* The fine subdivision is legible only where there is room for a sheet.
-     Below the note breakpoint the page is the single narrow column it always
-     was, and an 8px division drawn against a 1px hairline collides into moiré
-     rather than resolving into an index — the one place where the texture
-     outruns the text it is meant to sit under. Literal, and necessarily so:
-     a media query cannot read a custom property. Keep in step with
-     --breakpoint-note in theme.css and index.astro. */
   @media (max-width: 1179px) {
     .grid-minor,
     .grid-index {

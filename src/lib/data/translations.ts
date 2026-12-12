@@ -1,15 +1,3 @@
-/**
- * Indonesian counterparts of the content stored in src/content/projects/*.mdx.
- *
- * This file is a translation, not a rewrite: tagline, problem and metric mirror
- * the MDX frontmatter, and `body` mirrors the MDX prose in the same order and
- * structure. When an MDX file changes, change its entry here in the same edit.
- *
- * Both languages ship in one document and are switched by the `data-lang`
- * attribute on <html> through the `[data-lang-only]` rule in global.css. The
- * block renderer in work/[...slug].astro keeps headings and bold feature
- * labels intact — unlike a textContent swap, which would flatten them.
- */
 
 export type ListItem = string | { label: string; text: string };
 
@@ -104,19 +92,16 @@ export const projects: Record<string, ProjectTranslation> = {
   },
 };
 
-/** The shallow /work register — one clause per entry. */
 export const register: Record<string, string> = {
   'absensi-plus': 'Sistem absensi sederhana untuk sekolah dan kantor dengan integrasi biometrik ZKTeco',
   'bsd-mart': 'bank sampah digital untuk masyarakat desa mengelola pengumpulan dan daur ulang sampah',
 };
 
-/** Experience summaries, shared by the home register and the CV. */
 export const experience: Record<string, string> = {
   'experience-1': 'Membangun dan memelihara aplikasi bisnis, berkontribusi pada layanan backend, implementasi basis data, antarmuka frontend, dan infrastruktur deployment.',
   'experience-2': 'Menyelesaikan program magang yang berfokus pada pengembangan sistem absensi berbasis web.',
 };
 
-/** Indonesian counterparts for the education register on the front page. */
 export const education: Record<string, { program: string; focus: string }> = {
   current: {
     program: 'Sistem Informasi',
@@ -124,9 +109,6 @@ export const education: Record<string, { program: string; focus: string }> = {
   },
 };
 
-/** Indonesian counterparts for the recognition register. Replace these
-    together with src/content/data/recognition.json — the rows ship in one
-    document and the language toggle only switches `data-lang`. */
 export const recognition: Record<string, {
   title: string;
   issuer: string;

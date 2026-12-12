@@ -1,19 +1,10 @@
 ---
-/**
- * The spec grid under the hero — docs/DESIGN.md §7.
- * Four to six cells. Values must be facts that change: role, focus,
- * availability, location. Never aspirational adjectives.
- *
- * REVISION-01 B3 — `brackets` swaps the full 1px border for four L-shaped
- * corner marks. Same registration language as the page corners, and it lightens
- * one of the two heaviest elements on the home page.
- */
 import Brackets from './Brackets.astro';
 
 export interface TitleBlockCell {
   label: string;
   value: string;
-  /** Optional translation key for the label, resolved at runtime. */
+
   t?: string;
 }
 
@@ -24,7 +15,6 @@ interface Props {
 
 const { cells, brackets = false }: Props = Astro.props;
 ---
-
 <div class:list={['frame', brackets && 'bracketed']}>
   {brackets && <Brackets />}
   <dl class="title-block gap-hair">
@@ -47,33 +37,17 @@ const { cells, brackets = false }: Props = Astro.props;
     border: var(--rule-hair);
   }
 
-  /* The brackets need clear space at the corners, so the grid insets by one
-     step rather than running to the block edge. */
   .bracketed {
     position: relative;
     border: 0;
     padding: var(--spacing-s2);
   }
 
-  /* §7 specifies `grid-cols-[repeat(auto-fit,minmax(128px,1fr))]`. Written here
-     against the token instead, so no arbitrary value reaches the template. */
   .title-block {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(var(--titleblock-min), 1fr));
   }
 
-  /* ── REVISION-06 — the ruled-row gesture, applied to a grid ───────────
-     Identical reasoning to SpecTable's ruled rows (catalogue row 25), and
-     deliberately the identical gesture rather than a new one: a 2px --key-dim mark and one step
-     of contrast on the label. In a two- or three-column grid of short mono
-     pairs the eye loses which label belongs to which value even faster than it
-     does across a wide ruled row.
-
-     The mark sits ON the cell's top edge rather than in a margin — a grid cell
-     has no margin to hang in — and it is absolutely positioned, so nothing
-     moves when it appears. Scale from the left, so it draws rather than
-     fades: a mark that grows reads as a pointer, one that fades reads as a
-     hover colour. */
   .cell {
     position: relative;
   }
@@ -94,8 +68,6 @@ const { cells, brackets = false }: Props = Astro.props;
     transform: scaleX(1);
   }
 
-  /* One step, not two. The label is a label and must not start competing with
-     the value it labels. */
   .label {
     transition: color var(--d-fast) var(--ease-out);
   }

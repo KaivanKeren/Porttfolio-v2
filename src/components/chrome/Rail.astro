@@ -1,16 +1,8 @@
 ---
-/**
- * Left dimension rail — docs/DESIGN.md §7.
- * Spine, section ticks (motion row 8), labels (row 9), cursor tick (row 10).
- * Hidden below 820px; on mobile the page relies on ordinary document order.
- *
- * `sections` is empty on routes that have no in-page navigation, in which case
- * only the spine and the cursor tick render.
- */
 export interface RailSection {
   id: string;
   label: string;
-  /** Optional translation key, resolved at runtime by the lang script. */
+
   t?: string;
 }
 
@@ -20,7 +12,6 @@ interface Props {
 
 const { sections = [] }: Props = Astro.props;
 ---
-
 <nav
   class="hidden rail:block fixed inset-y-0 left-0 z-10 w-rail"
   aria-label="Sections"
@@ -62,11 +53,6 @@ const { sections = [] }: Props = Astro.props;
 </nav>
 
 <style>
-  /* Motion catalogue row 17 — the spine fills as the page scrolls.
-     `animation-timeline: scroll()` and not a scroll listener: it is CSS-only,
-     runs off the main thread, costs zero JS, and degrades to the static spine
-     underneath in browsers without support. It also does real work — it tells
-     the reader how far through the page they are. */
   .spine::after {
     content: '';
     position: absolute;
@@ -79,12 +65,7 @@ const { sections = [] }: Props = Astro.props;
   @supports (animation-timeline: scroll()) {
     .spine::after {
       animation: fill linear both;
-      /* !important stops the minifier folding this into the `animation`
-         shorthand as `scroll(root)`, which Chromium rejects — that leaves the
-         spine static in the built site while it fills in dev. */
-      /* `root`, not the default `nearest`: the spine is position:fixed, and
-         which scrollport `nearest` resolves to for a fixed element is not
-         worth relying on. The page scroller is what the reader is measuring. */
+
       animation-timeline: scroll(root block) !important;
     }
   }
@@ -95,23 +76,12 @@ const { sections = [] }: Props = Astro.props;
     }
   }
 
-  /* Motion catalogue row 10. The transform is written by the rAF loop in
-     src/lib/client/motion.ts; this block only carries the tick's presentation.
-     It stays hidden until the first mousemove primes it.
-
-     The width lives here rather than as a `w-rail-tick` utility on the
-     element, so row 38 below can change it. A utility and a scoped rule would
-     be two sources for one value, and the scoped rule wins on layering — which
-     is the kind of conflict that is invisible until someone edits the class
-     list and cannot work out why nothing happened. */
   .cursor-tick {
     width: var(--rail-tick-w);
     height: var(--hairline);
     opacity: 0;
     will-change: transform;
-    /* Never `all`: the rAF loop writes `transform` every frame, and a
-       transition on it would fight the lerp and turn a tracking tick into a
-       lagging one. */
+
     transition:
       width var(--d-base) var(--ease-out),
       background-color var(--d-base) var(--ease-out);
@@ -121,27 +91,10 @@ const { sections = [] }: Props = Astro.props;
     opacity: 1;
   }
 
-  /* ── REVISION-06, motion catalogue row 38 ─────────────────────────────
-     The tick lengthens while the pointer is over something clickable. Row 10
-     gave the rail a tick that reported where the pointer WAS; this makes it
-     report what the pointer is ON, which is the difference between a decoration
-     that follows the mouse and an instrument.
-
-     It is not a substitute for a hover state on the control itself — every
-     control still has its own — and it is not a cursor replacement, which
-     non-negotiable 14 forbids. The system cursor is untouched; this is a
-     reading on a rail at the edge of the sheet, which is where a drawing puts
-     its instruments.
-
-     src/lib/client/motion.ts sets the attribute; the test there is one closest() call
-     on a pointer move that was already being handled. */
   .cursor-tick[data-over] {
     width: var(--cursor-w-active);
   }
 
-  /* CLAUDE.md §6 — reduced motion leaves nothing moving and nothing invisible.
-     The spine reverts to the plain rule it draws over; the section ticks still
-     say where the reader is. */
   @media (prefers-reduced-motion: reduce) {
     .spine::after {
       animation: none;

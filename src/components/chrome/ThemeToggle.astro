@@ -1,39 +1,3 @@
----
-/**
- * docs/DESIGN.md §7 — 30px square, 1px rule, a circle clipped to a half.
- * The circle is inline SVG geometry rather than a border-radius, so
- * CLAUDE.md non-negotiable 8 ("no border-radius above 2px anywhere") holds.
- * Motion: catalogue row 12 (clip-path flip), row 12a (the peek) and row 13
- * (root colour change).
- *
- * REVISION-06 — three fixes, and the first two were defects rather than taste:
- *
- *  1. FIXED, NOT IN FLOW. It sat at the end of the footer's last row, which put
- *     it inside the bottom-right registration tick — measured at 1440px the
- *     button spanned x 1386–1416 and the tick 1411–1422, so the frame of the
- *     sheet was drawn across the control. It is now fixed chrome inset clear of
- *     the tick, which is where it belonged anyway: the rail, the corner ticks
- *     and the cursor tick are all instruments rather than content, and this was
- *     the only one in the document flow.
- *
- *  2. THE ICON WAS BIGGER THAN THE BOX. Both the button and the <svg> carried
- *     `w-toggle h-toggle`, but the button is border-box with a 1px rule, so its
- *     content box is 28px and the 30px icon overflowed it by 2px — the half
- *     circle was drawn a pixel outside the border on every side. The icon now
- *     fills the content box instead of restating the button's own dimension.
- *
- *  3. It carries a `title`, because a 30px square with no visible label gave a
- *     sighted mouse user nothing to go on. Screen readers already had the
- *     sr-only name, which is why this is the only thing here that is a nicety.
- *
- * The state itself is NOT owned here. Base.astro's blocking script resolves,
- * applies and persists the theme; this dispatches `sheet:theme` and lets that
- * one place do the work. Keeping a second copy of the flip logic in this file
- * is exactly what desynced the control from the sheet across a navigation.
- * Preference is read before first paint, so there is no flash.
- */
----
-
 <button
   type="button"
   class="theme-toggle control z-30 grid w-toggle h-toggle place-items-center border border-rule bg-page text-tx-1"
@@ -50,40 +14,21 @@
 </button>
 
 <style>
-  /* Fixed chrome, inset clear of the bottom-right registration tick. The inset
-     is derived from the tick's own footprint in theme.css, so the two cannot
-     drift back into each other. */
   .theme-toggle {
-    /* `position` is declared HERE and not as a `fixed` utility, and that is not
-       a preference. The `.control` primitive is deliberately unlayered so its
-       hover colours can beat Tailwind's utilities (see global.css), and
-       `position: relative` rides along with them — so an unlayered
-       `.control` silently outranks a layered `.fixed` and the toggle stayed in
-       the flow, offset to x:-41 by the two insets below.
-
-       This rule is both unlayered AND more specific, so it wins cleanly. Any
-       future control that needs to be positioned has the same problem and the
-       same fix: position it from its own component style, not with a utility. */
     position: fixed;
     right: var(--toggle-inset);
     bottom: var(--toggle-inset);
-    /* The `.control` primitive reads these two for its corner brackets, so the
-       square retunes them rather than needing a rule of its own. An 11px arm on
-       a 30px box covers a third of each side and reads as a doubled, broken
-       border; 7px reads as a registration mark, which is the point of it. */
+
     --control-arm: var(--toggle-arm);
     --control-arm-active: var(--toggle-arm-active);
   }
 
-  /* Fix 2 — fill the content box rather than restating the button's border-box
-     width. `w-toggle` on both meant a 30px icon inside a 28px box. */
   .indicator-box {
     display: block;
     width: 100%;
     height: 100%;
   }
 
-  /* Row 12 — clip-path inset flip. */
   .indicator {
     clip-path: inset(0 0 0 50%);
     transition: clip-path var(--d-slow) var(--ease-out);
@@ -93,16 +38,6 @@
     clip-path: inset(0 50% 0 0);
   }
 
-  /* ── REVISION-06 — row 12a, the peek ──────────────────────────────────
-     Hovering or focusing the toggle uncovers a little more of the circle, in
-     the direction the click will take it. It is a preview of the flip rather
-     than a decoration: the control is a 30px square with no visible label, and
-     this is the only thing on it that says which way it goes before it goes.
-
-     The light rules repeat at higher specificity and come last, deliberately.
-     `.theme-toggle:hover .indicator` is (0,3,0) and outranks the light base
-     rule's (0,2,0), so without a light hover rule of its own the toggle would
-     peek the wrong way on paper — the failure this pattern always has. */
   .theme-toggle:hover .indicator,
   .theme-toggle:focus-visible .indicator {
     clip-path: inset(0 0 0 34%);
@@ -113,9 +48,6 @@
     clip-path: inset(0 34% 0 0);
   }
 
-  /* The toggle is an enhancement; without JS it would be a dead control.
-     `scripting` has three values — negating `enabled` covers both `none` and
-     `initial-only`, where a `(scripting: none)` rule would silently miss. */
   @media not (scripting: enabled) {
     .theme-toggle {
       display: none;
@@ -124,7 +56,7 @@
 </style>
 
 <style is:global>
-  /* Row 13 — theme colour change on the root. */
+
   html,
   body {
     transition:
@@ -134,15 +66,6 @@
 </style>
 
 <script>
-  /* The flip and nothing else. Base.astro's inline script resolves, applies and
-     syncs; this only records the choice and asks it to re-run. Two copies of
-     that logic is what left the button announcing "light, pressed" over a dark
-     sheet after a client-side navigation.
-
-     The element carries transition:persist, so it and its listener survive a
-     swap — hence the bound guard, or each navigation would add another click
-     handler to the same button and the theme would flip once per navigation
-     made. */
   function bind(): void {
     const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
     if (toggle === null) return;
@@ -155,7 +78,6 @@
       try {
         localStorage.setItem('theme', next);
       } catch {
-        /* Private mode — the choice applies now but does not persist. */
       }
       document.dispatchEvent(new Event('sheet:theme'));
     });

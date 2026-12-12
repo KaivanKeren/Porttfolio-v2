@@ -1,7 +1,4 @@
-/**
- * One OG card per route — docs/DESIGN.md §9: "Every route gets one; the
- * fallback is the site title." Generated at build, served as static PNG.
- */
+
 import type { APIContext } from 'astro';
 import { getCollection } from 'astro:content';
 import { renderOg } from '../../lib/build/og.ts';
@@ -13,9 +10,6 @@ interface OgTarget {
   kicker?: string;
 }
 
-/** One card per static route, plus every case study. The kicker is what the
- *  card says about the page before the title is read, so it names the work —
- *  never the site's own furniture. */
 async function targets(): Promise<OgTarget[]> {
   const projects = await getCollection('projects');
 
