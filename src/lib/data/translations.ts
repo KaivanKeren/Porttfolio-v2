@@ -116,30 +116,36 @@ export const recognition: Record<string, {
   metric: string;
 }> = {
   'recognition-1': {
+    title: 'Medal Silver — Elektronik dan IoT',
+    issuer: 'Indonesia International Invention Expo (I3E) 2026',
+    detail: 'Dianugerahkan Medal Silver untuk Binexa, proyek smart trash bin berbasis IoT, dalam kategori Elektronik dan IoT di Indonesia International Invention Expo 2026.',
+    metric: 'Medal Silver',
+  },
+  'recognition-2': {
     title: 'Juara 1 — Desain Web',
     issuer: 'Dekan Cup, Fakultas Teknik, Universitas Muria Kudus',
     detail: 'Meraih juara pertama dalam kompetisi Desain Web pada Dekan Cup Fakultas Teknik.',
     metric: 'Juara 1',
   },
-  'recognition-2': {
+  'recognition-3': {
     title: 'Juara 2 — Teknologi Web',
     issuer: 'Lomba Kompetensi Siswa (LKS), Kabupaten Kudus',
     detail: 'Meraih juara kedua dalam kategori Teknologi Web pada Lomba Kompetensi Siswa Kabupaten Kudus.',
     metric: 'Juara 2',
   },
-  'recognition-3': {
+  'recognition-4': {
     title: 'Visualisasi Data',
     issuer: 'Dicoding',
     detail: 'Menyelesaikan program belajar yang berfokus pada visualisasi data dan penyampaian data secara efektif.',
     metric: 'Sertifikat',
   },
-  'recognition-4': {
+  'recognition-5': {
     title: 'JavaScript Intermediate',
     issuer: 'Sololearn',
     detail: 'Menyelesaikan program belajar JavaScript Intermediate dan memperkuat keterampilan pemrograman JavaScript praktis.',
     metric: 'Sertifikat',
   },
-  'recognition-5': {
+  'recognition-6': {
     title: 'Pemrograman',
     issuer: 'Codepolitan',
     detail: 'Menyelesaikan program belajar pemrograman melalui Codepolitan.',

@@ -82,6 +82,8 @@ const recognition = defineCollection({
     detail: z.string().max(180),
     tags: z.array(z.string()).max(5).default([]),
     metric: z.string().max(48).optional(),
+    /** Slug of the project this recognition belongs to, when there is one. */
+    project: z.string().optional(),
     order: z.number().default(99),
 
     document: z.string().nullish(),

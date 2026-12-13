@@ -2,7 +2,8 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Prose from '../../components/ui/Prose.astro';
-import { projects as projectText } from '../../lib/data/translations.ts';
+import RecognitionDialog from '../../components/content/RecognitionDialog.astro';
+import { projects as projectText, recognition as recognitionText } from '../../lib/data/translations.ts';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -29,6 +30,11 @@ interface Props {
 const { project, previous, next }: Props = Astro.props;
 const { Content } = await render(project);
 const text = projectText[project.id];
+
+/* A recognition can point back to this project through its `project` field. */
+const related = (await getCollection('recognition')).filter(
+  (entry) => entry.data.project === project.id,
+);
 ---
 <Base title={`${project.data.title} — Ismail`} description={project.data.problem} type="article">
   <article class="mt-s7">
@@ -82,6 +88,43 @@ const text = projectText[project.id];
       </Prose>
     </div>
 
+    {related.length > 0 && (
+      <section class="related-recognition mt-s8 max-w-col">
+        <hr class="rule rule-mark" />
+        <h2 class="mt-s4 font-mono text-h3 text-tx-1" data-t="work.view-recognition">
+          View related recognition
+        </h2>
+        <ul class="mt-s4 flex flex-wrap gap-s3">
+          {related.map((entry) => (
+            <li>
+              <button
+                type="button"
+                class="control flex items-center gap-s3 border border-rule px-s4 py-s2 font-mono text-micro uppercase text-tx-2"
+                data-recognition-open
+                data-recognition={JSON.stringify({
+                  title: entry.data.title,
+                  titleId: recognitionText[entry.id]?.title,
+                  issuer: entry.data.issuer,
+                  detail: entry.data.detail,
+                  detailId: recognitionText[entry.id]?.detail,
+                  metric: entry.data.metric,
+                  kind: entry.data.kind,
+                  year: entry.data.year,
+                  tags: [...entry.data.tags, entry.data.kind],
+                  document: entry.data.document,
+                  documentType: entry.data.documentType,
+                })}
+              >
+                <span class="font-mono text-data text-accent" aria-hidden="true">DOC</span>
+                <span data-lang-only="en">{entry.data.title}</span>
+                <span data-lang-only="id">{recognitionText[entry.id]?.title}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
     <section class="mt-s9 max-w-col">
       <hr class="rule rule-mark" />
       <h2 id="stack" class="anchored mt-s4 font-serif text-title font-medium text-tx-1"><span data-t="work.stack-heading">Stack</span><a href="#stack" class="anchor" aria-label="Link to this section" data-t-aria="work.section-link">§</a></h2>
@@ -126,6 +169,8 @@ const text = projectText[project.id];
       }
     </nav>
   </article>
+
+  <RecognitionDialog />
 </Base>
 
 <style>

@@ -4,13 +4,23 @@ import Sheet from '../../layouts/Sheet.astro';
 import ProjectRow from '../../components/content/ProjectRow.astro';
 import RecognitionDialog from '../../components/content/RecognitionDialog.astro';
 import { profile } from '../../lib/data/profile.ts';
-import { recognition as recognitionText } from '../../lib/data/translations.ts';
+import { recognition as recognitionText, projects as projectText } from '../../lib/data/translations.ts';
 
 const entries = (await getCollection('recognition')).sort(
   (a, b) =>
     Number(b.data.featured) - Number(a.data.featured) ||
     a.data.order - b.data.order,
 );
+
+const allProjects = await getCollection('projects');
+const relatedProject = (slug?: string) => {
+  if (slug === undefined) return {};
+  return {
+    projectSlug: slug,
+    projectTitle: allProjects.find((item) => item.id === slug)?.data.title ?? slug,
+    projectTitleId: projectText[slug]?.title,
+  };
+};
 ---
 <Sheet
   title={`Recognition — ${profile.name}`}
@@ -50,6 +60,7 @@ const entries = (await getCollection('recognition')).sort(
           tags: [...entry.data.tags, entry.data.kind],
           document: entry.data.document,
           documentType: entry.data.documentType,
+          ...relatedProject(entry.data.project),
         })}
       />
     ))}

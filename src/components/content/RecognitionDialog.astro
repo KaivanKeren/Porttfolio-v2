@@ -30,6 +30,17 @@
     <ul class="mt-s4 flex flex-wrap gap-s2" data-dialog="tags"></ul>
     <p class="mt-s3 font-mono text-data text-tx-1" data-dialog="metric"></p>
 
+    <p class="related-project mt-s4" data-dialog="related-wrap" hidden>
+      <span class="font-mono text-micro uppercase text-tx-3" data-t="recognition.related-project">
+        Related project
+      </span>
+      {' '}
+      <a class="link" data-dialog="related" href="#">
+        <span data-dialog="related-en" data-lang-only="en"></span>
+        <span data-dialog="related-id" data-lang-only="id"></span>
+      </a>
+    </p>
+
     <div class="doc-preview mt-s5" data-dialog="frame"></div>
 
     <p class="mt-s4">
@@ -111,6 +122,10 @@
     flex-shrink: 0;
   }
 
+  .related-project[hidden] {
+    display: none !important;
+  }
+
   .doc-preview {
     border: var(--rule-hair);
     background-color: var(--raised);
@@ -155,6 +170,9 @@
     tags?: string[];
     document?: string;
     documentType?: 'pdf' | 'image' | 'drive';
+    projectSlug?: string;
+    projectTitle?: string;
+    projectTitleId?: string;
   }
 
   function bind(): void {
@@ -222,6 +240,17 @@
       text('detail-en', data.detail ?? '');
       text('detail-id', data.detailId ?? data.detail ?? '');
       text('metric', data.metric ?? '');
+
+      const relatedWrap = find('related-wrap');
+      const relatedLink = find('related') as HTMLAnchorElement | null;
+      if (relatedWrap !== null && relatedLink !== null) {
+        relatedWrap.hidden = data.projectSlug === undefined;
+        if (data.projectSlug !== undefined) {
+          relatedLink.href = `/work/${data.projectSlug}`;
+          text('related-en', data.projectTitle ?? data.projectSlug);
+          text('related-id', data.projectTitleId ?? data.projectTitle ?? data.projectSlug);
+        }
+      }
 
       const tagList = find('tags');
       if (tagList !== null) {

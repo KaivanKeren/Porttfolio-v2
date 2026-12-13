@@ -83,6 +83,18 @@ const featuredRecognitions = recognitions
   .filter((entry) => entry.data.featured)
   .slice(0, 3);
 
+/* A recognition can name the project it belongs to. Keep the lookup in one
+   place so the dialog gets both language variants of the project title. */
+const allProjects = await getCollection("projects");
+const relatedProject = (slug?: string) => {
+  if (slug === undefined) return {};
+  return {
+    projectSlug: slug,
+    projectTitle: allProjects.find((item) => item.id === slug)?.data.title ?? slug,
+    projectTitleId: projectText[slug]?.title,
+  };
+};
+
 const contactSpec = [
   {
     key: "Email",
@@ -406,6 +418,7 @@ const contactSpec = [
             tags: [...entry.data.tags, entry.data.kind],
             document: entry.data.document,
             documentType: entry.data.documentType,
+            ...relatedProject(entry.data.project),
           })}
         />
       ))}
