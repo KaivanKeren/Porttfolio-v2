@@ -1,4 +1,3 @@
-
 [
   {
     "id": "recognition-1",
@@ -28,7 +27,11 @@
     "year": 2024,
     "kind": "Award",
     "detail": "Achieved first place in the Web Design competition at the Faculty of Engineering Dekan Cup.",
-    "tags": ["Web Design", "UI/UX", "Competition"],
+    "tags": [
+      "Web Design",
+      "UI/UX",
+      "Competition"
+    ],
     "metric": "1st Place",
     "order": 2,
     "featured": true,
@@ -42,7 +45,11 @@
     "year": 2024,
     "kind": "Award",
     "detail": "Achieved second place in the Web Technology category at the Kudus Regency Student Competency Competition.",
-    "tags": ["Web Technology", "Web Development", "Competition"],
+    "tags": [
+      "Web Technology",
+      "Web Development",
+      "Competition"
+    ],
     "metric": "2nd Place",
     "order": 3,
     "featured": true,
@@ -51,12 +58,34 @@
   },
   {
     "id": "recognition-4",
+    "title": "Finalist — IT Business Case Competition",
+    "issuer": "IT Fest X FTJ 2025, Universitas Muria Kudus",
+    "year": 2025,
+    "kind": "Competition",
+    "detail": "Selected as a finalist in the IT Business Case Competition with the theme 'Digital Transformation for Creating Sustainable Business Value'.",
+    "tags": [
+      "Business Case",
+      "Digital Transformation",
+      "Business Analysis",
+      "Competition"
+    ],
+    "metric": "Finalist",
+    "order": 4,
+    "featured": false,
+    "document": "https://drive.google.com/file/d/1vjQVHZAV72-6XeG-9AvyIwb7Lo-1U_S_/view?usp=sharing",
+    "documentType": "drive"
+  },
+  {
+    "id": "recognition-5",
     "title": "Data Visualization",
     "issuer": "Dicoding",
     "year": 2024,
     "kind": "Certificate",
     "detail": "Completed a learning program focused on data visualization and presenting data effectively.",
-    "tags": ["Data Visualization", "Data"],
+    "tags": [
+      "Data Visualization",
+      "Data"
+    ],
     "metric": "Certificate",
     "order": 4,
     "featured": false,
@@ -64,13 +93,16 @@
     "documentType": "drive"
   },
   {
-    "id": "recognition-5",
+    "id": "recognition-6",
     "title": "JavaScript Intermediate",
     "issuer": "Sololearn",
     "year": 2024,
     "kind": "Certificate",
     "detail": "Completed the JavaScript Intermediate learning program, strengthening practical JavaScript programming skills.",
-    "tags": ["JavaScript", "Programming"],
+    "tags": [
+      "JavaScript",
+      "Programming"
+    ],
     "metric": "Certificate",
     "order": 5,
     "featured": false,
@@ -78,13 +110,16 @@
     "documentType": "drive"
   },
   {
-    "id": "recognition-6",
+    "id": "recognition-7",
     "title": "Programming",
     "issuer": "Codepolitan",
     "year": 2024,
     "kind": "Certificate",
     "detail": "Completed a programming learning program through Codepolitan.",
-    "tags": ["Programming", "Software Development"],
+    "tags": [
+      "Programming",
+      "Software Development"
+    ],
     "metric": "Certificate",
     "order": 6,
     "featured": false,

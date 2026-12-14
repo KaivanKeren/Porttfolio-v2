@@ -134,18 +134,24 @@ export const recognition: Record<string, {
     metric: 'Juara 2',
   },
   'recognition-4': {
+    title: 'Finalist — IT Business Case',
+    issuer: 'IT Fest X FTJ 2025, Universitas Muria Kudus',
+    detail: 'Terpilih sebagai finalis dalam kompetisi IT Business Case dengan tema "Digitalisasi Proses Bisnis"',
+    metric: 'Finalist',
+  },
+  'recognition-5': {
     title: 'Visualisasi Data',
     issuer: 'Dicoding',
     detail: 'Menyelesaikan program belajar yang berfokus pada visualisasi data dan penyampaian data secara efektif.',
     metric: 'Sertifikat',
   },
-  'recognition-5': {
+  'recognition-6': {
     title: 'JavaScript Intermediate',
     issuer: 'Sololearn',
     detail: 'Menyelesaikan program belajar JavaScript Intermediate dan memperkuat keterampilan pemrograman JavaScript praktis.',
     metric: 'Sertifikat',
   },
-  'recognition-6': {
+  'recognition-7': {
     title: 'Pemrograman',
     issuer: 'Codepolitan',
     detail: 'Menyelesaikan program belajar pemrograman melalui Codepolitan.',
