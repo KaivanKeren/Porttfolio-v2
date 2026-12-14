@@ -10,6 +10,7 @@ import SEO from '../components/chrome/SEO.astro';
 import Rail from '../components/chrome/Rail.astro';
 import type { RailSection } from '../components/chrome/Rail.astro';
 import ThemeToggle from '../components/chrome/ThemeToggle.astro';
+import ScrollScale from '../components/chrome/ScrollScale.astro';
 import LangToggle from '../components/chrome/LangToggle.astro';
 import Grain from '../components/chrome/Grain.astro';
 import Drift from '../components/chrome/Drift.astro';
@@ -191,6 +192,8 @@ const links = activeLinks();
             'label.focus': 'Focus',
             'label.location': 'Location',
             'rail.sections': 'Sections',
+            'scroll.scale': 'Scroll progress',
+            'scroll.scale-jump': 'Jump to scroll position',
             'instrument.station': 'Station, an occupied control point (STN 01)',
             'instrument.open': 'Open point, computed but not occupied (OPN 02)',
             'instrument.cross': 'Grid cross, a line intersection (X 03)',
@@ -310,6 +313,8 @@ const links = activeLinks();
             'label.focus': 'Fokus',
             'label.location': 'Lokasi',
             'rail.sections': 'Bagian',
+            'scroll.scale': 'Progres gulir',
+            'scroll.scale-jump': 'Lompat ke posisi gulir',
             'instrument.station': 'Stasiun, titik kontrol yang ditempati (STN 01)',
             'instrument.open': 'Titik terbuka, dihitung tetapi tidak ditempati (OPN 02)',
             'instrument.cross': 'Persilangan grid, titik potong dua garis (X 03)',
@@ -454,6 +459,7 @@ const links = activeLinks();
 
     <ThemeToggle />
     <LangToggle />
+    <ScrollScale />
 
     <script>
       import { initMotion } from '../lib/client/motion.ts';

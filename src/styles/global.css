@@ -22,50 +22,14 @@
     color: var(--page);
   }
 
+  /* The native scrollbar is replaced by ScrollScale. Only its chrome is
+     hidden — the document still scrolls normally on every route. */
   * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--accent-dim) var(--page);
+    scrollbar-width: none;
   }
 
   ::-webkit-scrollbar {
-    width: var(--scrollbar-size);
-    height: var(--scrollbar-size);
-  }
-
-  ::-webkit-scrollbar-track {
-    background-color: var(--page);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background-color: var(--accent-dim);
-    border: var(--hairline) solid var(--page);
-
-    box-shadow: inset var(--spacing-hair) 0 0 var(--accent);
-  }
-
-  ::-webkit-scrollbar-thumb:hover,
-  ::-webkit-scrollbar-thumb:active {
-    background-color: var(--accent);
-    box-shadow: inset var(--spacing-hair) 0 0 var(--tx-1);
-  }
-
-  ::-webkit-scrollbar-corner {
-    background-color: var(--page);
-  }
-
-  @media (prefers-contrast: more) {
-    * {
-      scrollbar-color: var(--tx-2) var(--page);
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background-color: var(--tx-2);
-    }
-
-    ::-webkit-scrollbar-thumb:hover,
-    ::-webkit-scrollbar-thumb:active {
-      background-color: var(--accent);
-    }
+    display: none;
   }
 
   [data-lang='en'] [data-lang-only='id'],
