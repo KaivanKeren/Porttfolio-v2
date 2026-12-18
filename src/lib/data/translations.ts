@@ -22,8 +22,19 @@ export const projects: Record<string, ProjectTranslation> = {
     metric: '1 aturan biaya untuk semua gudang',
     body: [
       { kind: 'p', text: 'SISTOR menyimpan stok dan biayanya dalam satu tempat. Sistem mencatat apa yang masuk dan keluar dari setiap gudang, lalu menilai sisanya dengan FIFO: unit tertua dikonsumsi lebih dulu, sehingga saldo adalah tumpukan lapisan biaya, bukan satu harga. Hal ini penting ketika barang yang sama dibeli dua kali dengan harga berbeda — pengeluaran harus membawa biaya lama, atau nilai stok akan menyimpang dari yang benar-benar dibayar.' },
-      { kind: 'p', text: 'Sistem ini dibuat untuk orang yang menutup pembukuan, bukan hanya untuk orang yang memindahkan barang. PostgreSQL menyimpan penerimaan, pengeluaran, dan lapisan biaya, dengan aturan costing ditegakkan di database sehingga klien kedua tidak dapat menulis saldo yang mengabaikan FIFO. ASP.NET melayani pergerakan, sementara Docker dan nginx menjaga seluruh sistem tetap di satu server — kendala yang sama dengan semua proyek di situs ini.' },
+      { kind: 'p', text: 'Sistem ini dibuat untuk orang yang menutup pembukuan, bukan hanya untuk orang yang memindahkan barang. MySQL menyimpan penerimaan, pengeluaran, dan lapisan biaya, dengan aturan costing ditegakkan di database sehingga klien kedua tidak dapat menulis saldo yang mengabaikan FIFO. Laravel melayani pergerakan, sementara Docker dan nginx menjaga seluruh sistem tetap di satu server — kendala yang sama dengan semua proyek di situs ini.' },
       { kind: 'p', text: 'Daftar stok adalah layar utama: tabel baris dengan jumlah dan nilai, serta satu baris yang dibuka ke lapisan FIFO di balik nilainya. Saat suatu barang tidak memiliki stok, kontrol lapisannya dinonaktifkan, bukan ditampilkan kosong, karena tidak ada lagi yang perlu dihitung.' },
+    ],
+  },
+  simpeg: {
+    title: 'SIMPEG',
+    tagline: 'Data kepegawaian dan pelacakan karier untuk organisasi yang mengelola sendiri tenaga kerjanya.',
+    problem: 'Data pegawai, kenaikan berkala, dan promosi jabatan dulu ditangani sebagai daftar terpisah; satu sistem harus menyatukannya dan menampilkan langkah berikutnya dalam setiap karier.',
+    metric: '1 aturan, 2 siklus promosi',
+    body: [
+      { kind: 'p', text: 'SIMPEG adalah sistem data kepegawaian. Profil, jabatan, golongan, dan riwayat masa kerja setiap pegawai disimpan di satu tempat, sehingga tim HR tidak perlu menyatukan beberapa spreadsheet untuk menjawab pertanyaan sederhana tentang karier seseorang.' },
+      { kind: 'p', text: 'Tugas utamanya adalah memantau perkembangan karier. Kenaikan berkala dan promosi jabatan mengikuti siklus tetap, dan keduanya bergantung pada masa kerja. Sistem menyimpan aturan-aturan itu di satu tempat dan menampilkan kapan pegawai berikutnya memenuhi syarat, sehingga tanggal kelayakan berasal dari datanya sendiri, bukan dari hitungan manual. Pembaruan data rutin, seperti pegawai yang memperbarui dokumen, sengaja dipisahkan dari syarat kenaikan atau promosi agar keduanya tidak tertukar.' },
+      { kind: 'p', text: 'PostgreSQL menyimpan data dan menegakkan aturan saat penulisan. Laravel melayani API, React merender layar data pegawai dan karier, dan nginx menjadi depan satu server. Versi saat ini adalah prototipe yang sudah berjalan: antarmuka dan layar pembacaan data sudah ada, sementara aturan bisnis yang tersisa terus dilengkapi.' },
     ],
   },
   'order-qr-cafe': {

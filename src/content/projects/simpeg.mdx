@@ -1,0 +1,27 @@
+---
+# ─────────────────────────────────────────────────────────────────────────────
+# Frontmatter feeds the index rows, /work and the social cards. See CONTENT.md
+# before changing a fact; a metric must be a number you would defend out loud.
+# ─────────────────────────────────────────────────────────────────────────────
+title: SIMPEG
+tagline: 'Staff records and career tracking for organizations that manage their own workforce.'
+problem: 'Employee records, periodic increments and rank promotions were handled as separate lists; one system had to keep them together and make the next step in each career visible.'
+year: 2026
+role: 'Architecture, backend, frontend'
+stack:
+  - MySQL
+  - Laravel
+  - Nginx
+featured: true
+order: 3
+metric: '1 rule set, 2 promotion cycles'
+mockup: /mockups/simpeg.png
+---
+
+## The project
+
+SIMPEG is a staff records system. It keeps each employee's profile, position, grade and service history in one place, so the people who run HR do not have to reconcile separate spreadsheets to answer a simple question about someone's career.
+
+Its main job is tracking progression. Periodic increments and rank promotions follow fixed cycles, and both depend on length of service. The system holds those rules in one place and shows when an employee is next due, so an eligibility date comes from the record itself rather than from someone counting by hand. Routine data updates, such as an employee refreshing their documents, are kept separate from the conditions that decide an increment or promotion, so neither is mistaken for the other.
+
+MySQL holds the records and enforces the rules on write. Laravel serves the API, while nginx and Docker keep the deployment on one server. The system is designed for the people who have to run HR, not for the people who have to write code, so the screens are simple and the rules are enforced in the database rather than left to each screen to remember.
