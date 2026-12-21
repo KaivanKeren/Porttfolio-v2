@@ -64,7 +64,8 @@ const stack = [
   },
 ];
 
-const projects = (await getCollection("projects"))
+const allProjects = await getCollection("projects");
+const projects = allProjects
   .filter((project) => project.data.featured)
   .sort((a, b) => a.data.order - b.data.order)
   .slice(0, 4);
@@ -85,7 +86,6 @@ const featuredRecognitions = recognitions
 
 /* A recognition can name the project it belongs to. Keep the lookup in one
    place so the dialog gets both language variants of the project title. */
-const allProjects = await getCollection("projects");
 const relatedProject = (slug?: string) => {
   if (slug === undefined) return {};
   return {
@@ -959,6 +959,11 @@ const contactSpec = [
 <script>
   import { readCssMs } from "../lib/client/css";
 
+  let clockTimer = 0;
+
+  /* The clock's interval must not outlive the home view under ClientRouter. */
+  document.addEventListener("astro:before-swap", () => clearInterval(clockTimer));
+
   document.addEventListener("astro:page-load", () => {
     const isId = document.documentElement.getAttribute("data-lang") === "id";
     const copyCopy = isId ? "Salin" : "Copy";
@@ -980,8 +985,9 @@ const contactSpec = [
       const paint = (): void => {
         clock.textContent = `${format.format(new Date())} ${localLabel}`;
       };
+      clearInterval(clockTimer);
       paint();
-      setInterval(paint, 30_000);
+      clockTimer = window.setInterval(paint, 30_000);
     }
 
     const button = document.querySelector<HTMLButtonElement>(".copy");

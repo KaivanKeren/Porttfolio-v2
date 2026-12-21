@@ -5,15 +5,13 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 /**
- * Code theme built from the design tokens rather than a stock theme — a Dracula
- * block on this page would break the whole system (docs/DESIGN.md §7).
+ * Code theme built from the design tokens rather than a stock theme — a stock
+ * block would break the palette. Colours are `var(--…)` references, not hex:
+ * Shiki writes them inline, so the block follows `data-theme` like everything
+ * else and no colour is duplicated outside theme.css.
  *
- * The colours are `var(--…)` references, not hex. Shiki writes them straight
- * into inline styles, so the block follows `data-theme` like everything else and
- * no hex code is duplicated outside theme.css (CLAUDE.md §4).
- *
- * Restraint is deliberate: the block is mono in --tx-1/2/3 and spends the accent
- * only on keywords, keeping it inside the rationing rule in DESIGN.md §2.
+ * Restraint is deliberate: the block is mono in --tx-1/2/3 and spends the
+ * accent only on keywords.
  */
 const sheetCode = {
   name: 'sheet',
@@ -35,21 +33,18 @@ const sheetCode = {
   ],
 };
 
-// https://astro.build/config
 export default defineConfig({
   site: 'https://ismail-dev.my.id',
   output: 'static',
   vite: { plugins: [tailwindcss()] },
   integrations: [
     mdx(),
-    /* The sitemap integration stays after REVISION-02 §4.4 — it was never tied
-       to writing. The filter drops the error page, which is a route but not a
-       destination. */
-    sitemap({
-      filter: (page) => !page.includes('/404'),
-    }),
+    // The error page is a route, not a destination.
+    sitemap({ filter: (page) => !page.includes('/404') }),
   ],
-  prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
+  // Prefetch every internal link, but only when it is actually considered —
+  // viewport prefetching downloaded whole pages while the reader scrolled.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   markdown: {
     shikiConfig: {
       theme: sheetCode,

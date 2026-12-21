@@ -205,13 +205,15 @@ export function drift(canvas: HTMLCanvasElement): () => void {
       return;
     }
 
-    context.beginPath();
-    context.moveTo(x + 0.5, top + 0.5);
-    context.lineTo(left + box + 0.5, top + box + 0.5);
-    context.lineTo(left + 0.5, top + box + 0.5);
-    context.closePath();
-    context.lineWidth = hairline;
-    context.stroke();
+    if (mark.kind === TRI) {
+      context.beginPath();
+      context.moveTo(x + 0.5, top + 0.5);
+      context.lineTo(left + box + 0.5, top + box + 0.5);
+      context.lineTo(left + 0.5, top + box + 0.5);
+      context.closePath();
+      context.lineWidth = hairline;
+      context.stroke();
+    }
   };
 
   const step = (now: number): void => {

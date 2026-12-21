@@ -1,5 +1,6 @@
 
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob, file } from 'astro/loaders';
 
 const projects = defineCollection({
@@ -17,21 +18,6 @@ const projects = defineCollection({
     metric: z.string().max(48).optional(),
 
     mockup: z.string(),
-  }),
-});
-
-const credentials = defineCollection({
-  loader: file('src/content/data/credentials.json'),
-  schema: z.object({
-    title: z.string().max(70),
-    issuer: z.string().max(40),
-    kind: z.enum(['certification', 'course', 'competition', 'award']),
-    issued: z.coerce.date(),
-    expires: z.coerce.date().optional(),
-    credentialId: z.string().optional(),
-    verifyUrl: z.string().url().optional(),
-    result: z.string().max(40).optional(),
-    note: z.string().max(90).optional(),
   }),
 });
 
@@ -67,7 +53,7 @@ const register = defineCollection({
     year: z.number().int().min(2020),
     clause: z.string().max(110),
     stack: z.array(z.string()).max(5),
-    href: z.string().url().optional(),
+    href: z.url().optional(),
   }),
 });
 
@@ -95,7 +81,6 @@ const recognition = defineCollection({
 
 export const collections = {
   projects,
-  credentials,
   education,
   experience,
   recognition,

@@ -16,17 +16,12 @@ const education = await getCollection('education');
 const projects = (await getCollection('projects'))
   .sort((a, b) => b.data.year - a.data.year || a.data.order - b.data.order)
   .slice(0, 4);
-const credentials = await getCollection('credentials');
 const recognition = (await getCollection('recognition')).sort(
   (a, b) => a.data.order - b.data.order,
 );
 
 const honors = recognition.filter((entry) => entry.data.kind !== 'Certificate');
 const trainings = recognition.filter((entry) => entry.data.kind === 'Certificate');
-
-const qualifications = credentials
-  .filter((entry) => entry.data.kind !== 'course')
-  .sort((a, b) => b.data.issued.valueOf() - a.data.issued.valueOf());
 
 const links = activeLinks();
 
@@ -238,23 +233,6 @@ const skills = [
                 <span data-lang-only="id">{recognitionText[entry.id]?.issuer}</span>
               </span>
               <span class="award-year">{entry.data.year}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-
-    {qualifications.length > 0 && (
-      <section class="cv-section">
-        <h2 data-t="cv.certs">Certifications</h2>
-        <ul class="award-list">
-          {qualifications.map((entry) => (
-            <li class="award-row">
-              <span>
-                <strong>{entry.data.title}</strong> — {entry.data.issuer}
-                {entry.data.result && ` — ${entry.data.result}`}
-              </span>
-              <span class="award-year">{entry.data.issued.getUTCFullYear()}</span>
             </li>
           ))}
         </ul>
