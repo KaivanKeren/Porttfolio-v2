@@ -33,34 +33,35 @@ const cells = [
   { label: "Location", value: profile.location, t: "label.location" },
 ];
 
+
 const stack = [
   {
     headingKey: "home.stack-interface",
     heading: "Interface",
     lineKey: "home.stack-interface-line",
-    line: "The screens staff work in, built with a minimal runtime and without unnecessary abstraction. The interface is the product, so the implementation stays close to the platform.",
-    items: ["React", "TypeScript", "Tailwind CSS"],
+    line: "User-facing applications built with modern frontend frameworks, focusing on maintainable components, clear interactions, and consistent data flow.",
+    items: ["React", "TypeScript", "Next.js", "Astro"],
   },
   {
     headingKey: "home.stack-services",
     heading: "Services",
     lineKey: "home.stack-services-line",
-    line: "The business logic and data model behind the interface. Services are self-contained, designed to run on a single server without requiring a dedicated operations team.",
-    items: ["ASP.NET", "Go", "Laravel"],
+    line: "Backend services responsible for business logic, API design, authentication, and system integration. Built with modular structures that support maintainability and independent development.",
+    items: ["ASP.NET", "Go", "Laravel", "Node.js"],
   },
   {
     headingKey: "home.stack-data",
     heading: "Data",
     lineKey: "home.stack-data-line",
-    line: "Costing and balance rules enforced in the database rather than above it, so a second client cannot break the invariant.",
-    items: ["PostgreSQL", "MariaDB", "MySQL"],
+    line: "Relational databases and data models designed around transactional consistency, structured relationships, and reliable business operations.",
+    items: ["PostgreSQL", "MariaDB", "MySQL", "SQLite"],
   },
   {
     headingKey: "home.stack-infra",
     heading: "Infrastructure",
     lineKey: "home.stack-infra-line",
-    line: "Single-server deployments that stay up without an operations team: one VPS, nginx in front, and a nightly restore that has actually been tested.",
-    items: ["Docker Compose", "Nginx", "Ubuntu"],
+    line: "Application deployment and infrastructure management using containerization, reverse proxies, Linux environments, and automated delivery workflows.",
+    items: ["Docker Compose", "Nginx", "Ubuntu", "GitHub Actions"],
   },
 ];
 

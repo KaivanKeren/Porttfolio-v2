@@ -67,12 +67,14 @@ export const projects: Record<string, ProjectTranslation> = {
     body: [
       { kind: 'p', text: 'Platform pembelajaran berbasis web yang dibangun khusus di sekitar bahasa Melayu sebagai bahasa utama untuk konten maupun antarmuka, ditujukan bagi pembelajar dan pembuat konten berbahasa Melayu.' },
       { kind: 'h3', text: 'Fitur utama' },
-      { kind: 'ul', items: [
-        { label: 'Manajemen Konten Modular', text: 'Memungkinkan pembuatan dan penerbitan bahan ajar dalam struktur modular, mendukung format teks, gambar, audio, dan video.' },
-        { label: 'Frontend Responsif', text: 'Antarmuka pengguna yang adaptif dan cepat, dibangun dengan Laravel Blade Templates dan JavaScript.' },
-        { label: 'Autentikasi & Kontrol Akses Berbasis Peran (RBAC)', text: 'Sistem keamanan dengan tiga peran utama: Pembelajar, Penulis (pembuat konten), dan Administrator.' },
-        { label: 'Pelacakan Progres & Evaluasi', text: 'Alat untuk memantau progres pembelajar dalam modul, beserta kuis dan penilaian dasar.' },
-      ] },
+      {
+        kind: 'ul', items: [
+          { label: 'Manajemen Konten Modular', text: 'Memungkinkan pembuatan dan penerbitan bahan ajar dalam struktur modular, mendukung format teks, gambar, audio, dan video.' },
+          { label: 'Frontend Responsif', text: 'Antarmuka pengguna yang adaptif dan cepat, dibangun dengan Laravel Blade Templates dan JavaScript.' },
+          { label: 'Autentikasi & Kontrol Akses Berbasis Peran (RBAC)', text: 'Sistem keamanan dengan tiga peran utama: Pembelajar, Penulis (pembuat konten), dan Administrator.' },
+          { label: 'Pelacakan Progres & Evaluasi', text: 'Alat untuk memantau progres pembelajar dalam modul, beserta kuis dan penilaian dasar.' },
+        ]
+      },
     ],
   },
   'vocational-graduation': {
@@ -83,11 +85,13 @@ export const projects: Record<string, ProjectTranslation> = {
     body: [
       { kind: 'p', text: 'Sistem berbasis web yang dibangun dengan Tailwind CSS dan diterapkan di Vercel, dirancang untuk mengelola pengumuman kelulusan sekolah, data siswa, dan jadwal akademik.' },
       { kind: 'h3', text: 'Fitur utama' },
-      { kind: 'ul', items: [
-        { label: 'Halaman Publik / Siswa', text: 'Daftar pengumuman, halaman dinamis per siswa (`/siswa/[nis]`), dan fitur ekspor PDF (melalui html2pdf).' },
-        { label: 'Dashboard Admin', text: 'Ringkasan statistik, pengelolaan data siswa, pengelolaan pengumuman/surat, dan pembaruan jadwal.' },
-        { label: 'Teknologi & Utilitas', text: 'Autentikasi token berbasis cookie (js-cookie), Axios untuk permintaan HTTP, unggah berkas (FilePond), ekspor PDF/Excel (jsPDF / xlsx), dan styling Tailwind CSS (`src/app/globals.css`).' },
-      ] },
+      {
+        kind: 'ul', items: [
+          { label: 'Halaman Publik / Siswa', text: 'Daftar pengumuman, halaman dinamis per siswa (`/siswa/[nis]`), dan fitur ekspor PDF (melalui html2pdf).' },
+          { label: 'Dashboard Admin', text: 'Ringkasan statistik, pengelolaan data siswa, pengelolaan pengumuman/surat, dan pembaruan jadwal.' },
+          { label: 'Teknologi & Utilitas', text: 'Autentikasi token berbasis cookie (js-cookie), Axios untuk permintaan HTTP, unggah berkas (FilePond), ekspor PDF/Excel (jsPDF / xlsx), dan styling Tailwind CSS (`src/app/globals.css`).' },
+        ]
+      },
     ],
   },
   lokakasir: {
@@ -128,7 +132,7 @@ export const recognition: Record<string, {
 }> = {
   'recognition-1': {
     title: 'Medal Silver — Elektronik dan IoT',
-    issuer: 'Indonesia International Invention Expo (I3E) 2026',
+    issuer: 'Indonesia International Invention Expo (IIIEX) 2026',
     detail: 'Dianugerahkan Medal Silver untuk Binexa, proyek smart trash bin berbasis IoT, dalam kategori Elektronik dan IoT di Indonesia International Invention Expo 2026.',
     metric: 'Medal Silver',
   },
@@ -328,14 +332,13 @@ export const ui = {
     'home.about-p2-cv-text': 'CV',
     'home.about-p2-end': '.',
     'home.stack-interface': 'Antarmuka',
-    'home.stack-interface-line': 'Layar yang dikerjakan staf, dibangun dengan runtime minimal dan tanpa abstraksi yang tidak perlu. Antarmuka adalah produknya, sehingga implementasinya tetap dekat dengan platform.',
+    'home.stack-interface-line': 'Aplikasi yang berinteraksi langsung dengan pengguna, dibangun menggunakan framework frontend modern dengan fokus pada komponen yang mudah dipelihara, interaksi yang jelas, dan alur data yang konsisten.',
     'home.stack-services': 'Layanan',
-    'home.stack-services-line': 'Logika bisnis dan model data di balik antarmuka. Layanan bersifat mandiri, dirancang untuk berjalan di satu server tanpa memerlukan tim operasional khusus.',
+    'home.stack-services-line': 'Layanan backend yang menangani logika bisnis, perancangan API, autentikasi, dan integrasi sistem. Dibangun dengan struktur modular untuk mendukung kemudahan pemeliharaan dan pengembangan secara independen.',
     'home.stack-data': 'Data',
-    'home.stack-data-line': 'Aturan biaya dan saldo ditegakkan di basis data daripada di atasnya, sehingga klien kedua tidak dapat melanggar invarian.',
+    'home.stack-data-line': 'Basis data relasional dan model data yang dirancang dengan mengutamakan konsistensi transaksi, relasi yang terstruktur, serta keandalan operasional bisnis.',
     'home.stack-infra': 'Infrastruktur',
-    'home.stack-infra-line': 'Deploy server tunggal yang tetap berjalan tanpa tim operasional: satu VPS, nginx di depan, dan pemulihan malam yang benar-benar telah diuji.',
-    'home.contact-desc': 'Saya menerima pekerjaan SaaS vertikal, alat internal, dan infrastruktur self-hosted \u2014 pekerjaan di mana satu orang memiliki antarmuka dan deploy sekaligus merupakan keunggulan daripada kompromi. Ceritakan seperti apa prosesnya di atas kertas hari ini dan saya akan memberitahu Anda dengan jujur apakah itu membutuhkan perangkat lunak.',
+    'home.stack-infra-line': 'Deployment aplikasi dan pengelolaan infrastruktur menggunakan containerization, reverse proxy, lingkungan Linux, serta alur kerja otomatis untuk proses integrasi dan pengiriman aplikasi.', 'home.contact-desc': 'Saya menerima pekerjaan SaaS vertikal, alat internal, dan infrastruktur self-hosted \u2014 pekerjaan di mana satu orang memiliki antarmuka dan deploy sekaligus merupakan keunggulan daripada kompromi. Ceritakan seperti apa prosesnya di atas kertas hari ini dan saya akan memberitahu Anda dengan jujur apakah itu membutuhkan perangkat lunak.',
     'home.contact-copy': 'Salin',
     'work.title': 'Karya',
     'work.desc': 'Sistem yang dibangun untuk bisnis kecil dan sekolah yang harus tetap berjalan di satu server tanpa tim operasional. Setiap halaman proyek menampilkan antarmuka saat dikirim, menjelaskan apa itu dan bagaimana ia dibangun, dan diakhiri dengan teknologi.',
