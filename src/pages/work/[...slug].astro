@@ -2,6 +2,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Prose from '../../components/ui/Prose.astro';
+import MockupViewer from '../../components/content/MockupViewer.astro';
 import RecognitionDialog from '../../components/content/RecognitionDialog.astro';
 import { projects as projectText, recognition as recognitionText } from '../../lib/data/translations.ts';
 
@@ -15,6 +16,8 @@ export async function getStaticPaths() {
     params: { slug: project.id },
     props: {
       project,
+      position: index + 1,
+      total: ordered.length,
       previous: ordered[index - 1] ?? null,
       next: ordered[index + 1] ?? null,
     },
@@ -23,13 +26,24 @@ export async function getStaticPaths() {
 
 interface Props {
   project: CollectionEntry<'projects'>;
+  position: number;
+  total: number;
   previous: CollectionEntry<'projects'> | null;
   next: CollectionEntry<'projects'> | null;
 }
 
-const { project, previous, next }: Props = Astro.props;
+const { project, position, total, previous, next }: Props = Astro.props;
 const { Content } = await render(project);
 const text = projectText[project.id];
+
+const step = (entry: CollectionEntry<'projects'> | null) =>
+  entry === null
+    ? null
+    : {
+        href: `/work/${entry.id}`,
+        title: entry.data.title,
+        titleId: projectText[entry.id]?.title,
+      };
 
 /* A recognition can point back to this project through its `project` field. */
 const related = (await getCollection('recognition')).filter(
@@ -55,11 +69,16 @@ const related = (await getCollection('recognition')).filter(
       {text && <span data-lang-only="id">{text.tagline}</span>}
     </p>
 
-    <figure class="mockup reveal mt-s7 max-w-wide transition duration-(--d-slow) ease-out">
-      <div class="frame">
-        <img src={project.data.mockup} alt={`${project.data.title} — interface mockup`} loading="lazy" />
-      </div>
-    </figure>
+    <MockupViewer
+      src={project.data.mockup}
+      alt={`${project.data.title} — interface mockup`}
+      title={project.data.title}
+      titleId={text?.title}
+      position={position}
+      total={total}
+      previous={step(previous)}
+      next={step(next)}
+    />
 
     <div class="reveal mt-s8 transition duration-(--d-slow) ease-out">
       <Prose>
@@ -174,21 +193,6 @@ const related = (await getCollection('recognition')).filter(
 </Base>
 
 <style>
-  .frame {
-    display: block;
-    background-color: var(--sheet);
-    border: var(--rule-hair);
-    padding: var(--spacing-s4);
-    transition: border-color var(--d-base) var(--ease-out);
-  }
-
-  .frame img {
-    display: block;
-    width: 100%;
-    height: auto;
-    background-color: var(--sheet);
-  }
-
   .chip {
     transition:
       color var(--d-base) var(--ease-out),

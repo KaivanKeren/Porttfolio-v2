@@ -1,0 +1,514 @@
+---
+interface Step {
+  href: string;
+  title: string;
+  titleId?: string;
+}
+
+interface Props {
+  src: string;
+  alt: string;
+  title: string;
+  titleId?: string;
+  position: number;
+  total: number;
+  previous?: Step | null;
+  next?: Step | null;
+}
+
+const {
+  src,
+  alt,
+  title,
+  titleId,
+  position,
+  total,
+  previous = null,
+  next = null,
+}: Props = Astro.props;
+
+const counter = `${String(position).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+---
+<div class="mockup-viewer" data-mockup-viewer>
+  <figure class="mockup reveal mt-s7 max-w-wide transition duration-(--d-slow) ease-out">
+    <div class="viewer-bar flex flex-wrap items-center justify-between gap-s3 font-mono text-micro uppercase text-tx-3">
+      <span aria-hidden="true">{counter}</span>
+      <span class="flex flex-wrap items-center gap-s4">
+        <span data-t="work.zoom-hint">Click image to enlarge</span>
+        <span class="keys flex items-center gap-s1" aria-hidden="true" data-t-title="work.keyboard-hint" title="Use ← → arrow keys to switch projects">
+          <kbd class="key">←</kbd><kbd class="key">→</kbd>
+        </span>
+      </span>
+    </div>
+
+    <button type="button" class="frame" data-mockup-open>
+      <img src={src} alt={alt} loading="lazy" />
+      <span class="zoom-badge font-mono text-micro uppercase" aria-hidden="true">
+        <span>⤢</span>
+        <span data-t="work.zoom">Enlarge</span>
+      </span>
+    </button>
+
+    <figcaption class="viewer-nav mt-s4 flex flex-wrap items-center justify-between gap-s4 font-mono text-data">
+      {
+        previous ? (
+          <a
+            href={previous.href}
+            class="step prev"
+            data-step="prev"
+          >
+            <span class="arrow" aria-hidden="true">←</span>
+            <span class="flex flex-col gap-s1 text-left">
+              <span class="dir text-micro uppercase text-tx-3" data-t="work.prev">Previous</span>
+              <span>
+                <span data-lang-only="en">{previous.title}</span>
+                {previous.titleId && <span data-lang-only="id">{previous.titleId}</span>}
+              </span>
+            </span>
+          </a>
+        ) : <span />
+      }
+
+      {
+        next ? (
+          <a
+            href={next.href}
+            class="step next ml-auto text-right"
+            data-step="next"
+          >
+            <span class="flex flex-col gap-s1 items-end">
+              <span class="dir text-micro uppercase text-tx-3" data-t="work.next">Next</span>
+              <span>
+                <span data-lang-only="en">{next.title}</span>
+                {next.titleId && <span data-lang-only="id">{next.titleId}</span>}
+              </span>
+            </span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        ) : <span />
+      }
+    </figcaption>
+  </figure>
+
+  <dialog class="mockup-lightbox" aria-labelledby="mockup-lightbox-title" data-mockup-dialog>
+    <div class="lightbox-top flex items-center justify-between gap-s4 border-b border-rule px-s5 py-s4">
+      <div class="min-w-0">
+        <span class="block font-mono text-micro uppercase text-tx-3" data-t="work.lightbox-kicker">
+          Enlarged project preview
+        </span>
+        <h2 id="mockup-lightbox-title" class="mt-s1 truncate font-mono text-data text-tx-1">
+          <span data-lang-only="en">{title}</span>
+          {titleId && <span data-lang-only="id">{titleId}</span>}
+        </h2>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-s2">
+        <button
+          type="button"
+          class="control border border-rule px-s3 py-s2 font-mono text-micro uppercase text-tx-2"
+          data-mockup-zoom
+          aria-pressed="false"
+        >
+          <span data-zoom-label="fit" data-t="work.zoom-actual">1:1</span>
+          <span data-zoom-label="actual" data-t="work.zoom-fit">Fit to screen</span>
+        </button>
+        <button
+          type="button"
+          class="control grid w-toggle h-toggle place-items-center border border-rule font-mono text-data text-tx-2"
+          data-mockup-close
+          aria-label="Close enlarged image"
+          data-t-aria="work.zoom-close"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+
+    <div class="lightbox-stage" data-mockup-stage>
+      <img class="lightbox-img" data-mockup-zoom-image src={src} alt={alt} />
+    </div>
+
+    <div class="lightbox-bottom flex flex-wrap items-center justify-between gap-s4 border-t border-rule px-s5 py-s4 font-mono text-micro uppercase text-tx-3">
+      {
+        previous ? (
+          <a
+            href={previous.href}
+            class="control flex items-center gap-s3 border border-rule px-s3 py-s2 text-tx-2"
+            data-lightbox-step="prev"
+            aria-label="Previous project"
+            data-t-aria="work.step-prev"
+          >
+            <span aria-hidden="true">←</span>
+            <span data-t="work.prev">Previous</span>
+          </a>
+        ) : <span />
+      }
+
+      <span class="font-mono text-micro uppercase text-tx-3" aria-hidden="true">{counter}</span>
+
+      {
+        next ? (
+          <a
+            href={next.href}
+            class="control flex items-center gap-s3 border border-rule px-s3 py-s2 text-tx-2"
+            data-lightbox-step="next"
+            aria-label="Next project"
+            data-t-aria="work.step-next"
+          >
+            <span data-t="work.next">Next</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        ) : <span />
+      }
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .viewer-bar {
+    border-bottom: var(--rule-hair);
+    padding-bottom: var(--spacing-s3);
+  }
+
+  .key {
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--spacing-s5);
+    border: var(--rule-hair);
+    padding: var(--spacing-tag) var(--spacing-s1);
+    font-family: var(--font-mono);
+    line-height: 1;
+  }
+
+  .frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin-top: var(--spacing-s3);
+    padding: var(--spacing-s4);
+    border: var(--rule-hair);
+    background-color: var(--sheet);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: zoom-in;
+    transition: border-color var(--d-base) var(--ease-out);
+  }
+
+  .frame:hover,
+  .frame:focus-visible {
+    border-color: var(--rule-strong);
+  }
+
+  .frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background-color: var(--sheet);
+  }
+
+  .zoom-badge {
+    position: absolute;
+    top: var(--spacing-s2);
+    right: var(--spacing-s2);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-s2);
+    padding: var(--spacing-s2) var(--spacing-s3);
+    border: var(--rule-hair);
+    background-color: var(--sheet);
+    color: var(--tx-2);
+    opacity: 0;
+    translate: 0 calc(var(--spacing-s1) * -1);
+    transition:
+      opacity var(--d-base) var(--ease-out),
+      translate var(--d-base) var(--ease-out),
+      color var(--d-base) var(--ease-out),
+      border-color var(--d-base) var(--ease-out);
+  }
+
+  .frame:hover .zoom-badge,
+  .frame:focus-visible .zoom-badge {
+    opacity: 1;
+    translate: 0 0;
+    color: var(--key);
+    border-color: var(--key-dim);
+  }
+
+  @media (hover: none), (prefers-contrast: more) {
+    .zoom-badge {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zoom-badge {
+      translate: none;
+    }
+  }
+
+  .step {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-s3);
+    color: var(--tx-2);
+    max-width: var(--container-prose-measure);
+    transition: color var(--d-base) var(--ease-out);
+  }
+
+  .step:hover,
+  .step:focus-visible {
+    color: var(--key);
+  }
+
+  .step .dir {
+    transition: color var(--d-base) var(--ease-out);
+  }
+
+  .step:hover .dir,
+  .step:focus-visible .dir {
+    color: var(--tx-2);
+  }
+
+  .step .arrow {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    transition: translate var(--d-base) var(--ease-out);
+  }
+
+  .step.prev:hover .arrow,
+  .step.prev:focus-visible .arrow {
+    translate: calc(var(--spacing-s1) * -1) 0;
+  }
+
+  .step.next:hover .arrow,
+  .step.next:focus-visible .arrow {
+    translate: var(--spacing-s1) 0;
+  }
+
+  .mockup-lightbox {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    padding: 0;
+    background-color: color-mix(in srgb, var(--page) 96%, transparent);
+    color: var(--tx-1);
+
+    opacity: 0;
+    translate: 0 var(--reveal-shift);
+    transition:
+      opacity var(--d-base) var(--ease-out),
+      translate var(--d-base) var(--ease-out);
+  }
+
+  .mockup-lightbox[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .mockup-lightbox[open][data-closing] {
+    opacity: 0;
+    translate: 0 var(--reveal-shift);
+  }
+
+  @starting-style {
+    .mockup-lightbox[open] {
+      opacity: 0;
+      translate: 0 var(--reveal-shift);
+    }
+  }
+
+  .mockup-lightbox::backdrop {
+    background-color: color-mix(in srgb, var(--page) 88%, transparent);
+    opacity: 0;
+    transition: opacity var(--d-base) var(--ease-out);
+  }
+
+  .mockup-lightbox[open]::backdrop {
+    opacity: 1;
+  }
+
+  .mockup-lightbox[open][data-closing]::backdrop {
+    opacity: 0;
+  }
+
+  @starting-style {
+    .mockup-lightbox[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .mockup-lightbox:not([data-zoom="actual"]) [data-zoom-label="actual"],
+  .mockup-lightbox[data-zoom="actual"] [data-zoom-label="fit"] {
+    display: none;
+  }
+
+  .lightbox-stage {
+    min-height: 0;
+    overflow: auto;
+    padding: var(--spacing-s5);
+  }
+
+  .lightbox-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    cursor: zoom-in;
+  }
+
+  .mockup-lightbox[data-zoom="actual"] .lightbox-img {
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    object-fit: none;
+    cursor: zoom-out;
+  }
+
+  @media (max-width: 640px) {
+    .lightbox-stage {
+      padding: var(--spacing-s3);
+    }
+  }
+
+  @media print {
+    .mockup-lightbox {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  import { readCssMs } from '../../lib/client/css';
+
+  let keydownBound = false;
+  let closeTimer = 0;
+
+  function closeLightbox(dialog: HTMLDialogElement, instant: boolean): void {
+    window.clearTimeout(closeTimer);
+    if (!dialog.open) return;
+
+    if (instant) {
+      dialog.removeAttribute('data-closing');
+      dialog.close();
+      return;
+    }
+
+    if (dialog.dataset.closing !== undefined) return;
+    dialog.dataset.closing = '';
+    closeTimer = window.setTimeout(() => {
+      dialog.removeAttribute('data-closing');
+      dialog.close();
+      document.querySelector<HTMLElement>('[data-mockup-open]')?.focus();
+    }, readCssMs('--d-base', 320));
+  }
+
+  function step(direction: 'prev' | 'next', event?: KeyboardEvent): void {
+    const link = document.querySelector<HTMLAnchorElement>(
+      `[data-mockup-viewer] [data-step="${direction}"]`,
+    );
+    if (link === null) return;
+
+    event?.preventDefault();
+    const dialog = document.querySelector<HTMLDialogElement>('[data-mockup-dialog]');
+    if (dialog !== null) closeLightbox(dialog, true);
+    link.click();
+  }
+
+  function onKeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.repeat) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest('input, textarea, select, [contenteditable], [role="textbox"]') !== null
+    ) {
+      return;
+    }
+
+    /* Another modal (e.g. recognition document) owns the keyboard. */
+    const lightbox = document.querySelector<HTMLDialogElement>('[data-mockup-dialog]');
+    for (const open of document.querySelectorAll<HTMLDialogElement>('dialog[open]')) {
+      if (open !== lightbox) return;
+    }
+
+    if (document.querySelector('[data-mockup-viewer]') === null) return;
+    step(event.key === 'ArrowRight' ? 'next' : 'prev', event);
+  }
+
+  function bind(): void {
+    const viewer = document.querySelector<HTMLElement>('[data-mockup-viewer]');
+    if (viewer === null || viewer.dataset.bound !== undefined) return;
+    viewer.dataset.bound = '';
+
+    const dialog = viewer.querySelector<HTMLDialogElement>('[data-mockup-dialog]');
+    const openButton = viewer.querySelector<HTMLButtonElement>('[data-mockup-open]');
+    const closeButton = viewer.querySelector<HTMLButtonElement>('[data-mockup-close]');
+    const zoomButton = viewer.querySelector<HTMLButtonElement>('[data-mockup-zoom]');
+    const zoomImage = viewer.querySelector<HTMLImageElement>('[data-mockup-zoom-image]');
+    const stage = viewer.querySelector<HTMLElement>('[data-mockup-stage]');
+
+    const setZoom = (actual: boolean): void => {
+      if (dialog === null) return;
+      if (actual) dialog.setAttribute('data-zoom', 'actual');
+      else dialog.removeAttribute('data-zoom');
+      zoomButton?.setAttribute('aria-pressed', actual ? 'true' : 'false');
+    };
+
+    const toggleZoom = (): void => {
+      setZoom(dialog?.getAttribute('data-zoom') !== 'actual');
+    };
+
+    openButton?.addEventListener('click', () => {
+      if (dialog === null || dialog.open) return;
+      setZoom(false);
+      dialog.showModal();
+      closeButton?.focus();
+    });
+
+    closeButton?.addEventListener('click', () => {
+      if (dialog !== null) closeLightbox(dialog, false);
+    });
+
+    dialog?.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeLightbox(dialog, false);
+    });
+
+    stage?.addEventListener('click', (event) => {
+      if (event.target === stage && dialog !== null) closeLightbox(dialog, false);
+    });
+
+    zoomButton?.addEventListener('click', toggleZoom);
+    zoomImage?.addEventListener('click', toggleZoom);
+
+    viewer.querySelectorAll<HTMLAnchorElement>('[data-lightbox-step]').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (dialog !== null) closeLightbox(dialog, true);
+      });
+    });
+
+    if (!keydownBound) {
+      keydownBound = true;
+      document.addEventListener('keydown', onKeydown);
+    }
+  }
+
+  document.addEventListener('astro:page-load', bind);
+  document.addEventListener('astro:before-swap', () => {
+    window.clearTimeout(closeTimer);
+    const dialog = document.querySelector<HTMLDialogElement>('[data-mockup-dialog]');
+    if (dialog !== null && dialog.open) closeLightbox(dialog, true);
+  });
+</script>
