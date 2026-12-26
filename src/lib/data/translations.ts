@@ -34,7 +34,7 @@ export const projects: Record<string, ProjectTranslation> = {
     body: [
       { kind: 'p', text: 'SIMPEG adalah sistem data kepegawaian. Profil, jabatan, golongan, dan riwayat masa kerja setiap pegawai disimpan di satu tempat, sehingga tim HR tidak perlu menyatukan beberapa spreadsheet untuk menjawab pertanyaan sederhana tentang karier seseorang.' },
       { kind: 'p', text: 'Tugas utamanya adalah memantau perkembangan karier. Kenaikan berkala dan promosi jabatan mengikuti siklus tetap, dan keduanya bergantung pada masa kerja. Sistem menyimpan aturan-aturan itu di satu tempat dan menampilkan kapan pegawai berikutnya memenuhi syarat, sehingga tanggal kelayakan berasal dari datanya sendiri, bukan dari hitungan manual. Pembaruan data rutin, seperti pegawai yang memperbarui dokumen, sengaja dipisahkan dari syarat kenaikan atau promosi agar keduanya tidak tertukar.' },
-      { kind: 'p', text: 'PostgreSQL menyimpan data dan menegakkan aturan saat penulisan. Laravel melayani API, React merender layar data pegawai dan karier, dan nginx menjadi depan satu server. Versi saat ini adalah prototipe yang sudah berjalan: antarmuka dan layar pembacaan data sudah ada, sementara aturan bisnis yang tersisa terus dilengkapi.' },
+      { kind: 'p', text: 'MySQL menyimpan data dan menegakkan aturan saat penulisan. Laravel melayani API, sementara Docker dan nginx menjaga seluruh sistem tetap di satu server, kendala yang sama dengan semua proyek di situs ini.' },
     ],
   },
   'order-qr-cafe': {
